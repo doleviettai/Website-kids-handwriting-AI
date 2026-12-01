@@ -31,6 +31,26 @@ Schema tham chiếu ở [database.dbml](../project-memory/database.dbml). V1 t�
 
 Tất cả bảng dùng `utf8mb4_0900_as_cs`, giữ khác biệt `a/ă/â`, `o/ô/ơ` và chữ hoa/thường. NFC trước khi lưu. Model seed có `model_path=NULL`, chỉ là metadata. Hibernate chỉ validate schema; Flyway không tự baseline hoặc clean database.
 
+### Lỗi V7 sau khi đồng bộ nhánh dinhphuong — 27/11/2026
+
+Nếu gặp `Illegal mix of collations` tại `V7__Seed_demo_teachers_classrooms_and_parents.sql`, nguyên nhân là bảng tạm `tmp_seed_students` trước đây kế thừa collation của database. Database mặc định `utf8mb4_0900_ai_ci` trong khi các bảng nghiệp vụ dùng `utf8mb4_0900_as_cs`, làm các phép JOIN email/tên bé thất bại. V7 đã đặt rõ `CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs` cho bảng tạm; không đổi collation hay dữ liệu của bảng nghiệp vụ.
+
+Trên máy hiện tại đã sao lưu database vào `build/migration-backups/` (Git bỏ qua), gỡ đúng bản ghi V7 thất bại và chạy lại V7 thành công. Chỉ cần khởi động lại backend bằng code mới.
+
+Máy khác đang có **V7 thất bại**: dừng backend, sao lưu database, lấy code đã sửa rồi chạy SQL sau trong đúng schema phát triển. Các câu INSERT của V7 có kiểm tra tồn tại/khóa unique để có thể chạy lại; kiểm tra dữ liệu còn sót nếu lần lỗi trên máy đó khác log collation đã mô tả.
+
+```sql
+USE kids_handwriting;
+SELECT version, script, success FROM flyway_schema_history ORDER BY installed_rank;
+DELETE FROM flyway_schema_history
+WHERE version = '7' AND success = 0
+  AND script = 'V7__Seed_demo_teachers_classrooms_and_parents.sql';
+```
+
+Sau đó chạy `./gradlew.bat bootRun`. Không xóa bảng/schema, không tắt Flyway/validation, không sửa lịch sử V1–V6. Nếu V7 **đã thành công** ở máy khác, câu DELETE trên không thay đổi lịch sử; cần đối chiếu checksum và dùng Flyway repair có kiểm soát nếu chỉ V7 khác vì bản sửa này, không tự cập nhật checksum hàng loạt.
+
+`DemoSeedMigrationTests` chạy toàn bộ V1–V7 trên hai schema UUID độc lập có default collation `utf8mb4_0900_ai_ci` / `utf8mb4_0900_as_cs`, kiểm tra 5 giáo viên, 50 phụ huynh, 67 bé/ghi danh/đánh giá, 5 lớp/bài tập và chạy lại SQL V7 không sinh trùng. Test cần quyền CREATE/DROP DATABASE cho schema thử; tự dọn trong `finally`, không clean database ứng dụng.
+
 Tài khoản admin local: email `admin@netxinh.local`, mật khẩu xem `app.bootstrap.admin.password` trong file local. Đổi fallback trong YAML không đổi mật khẩu đã seed vào MySQL. Tài khoản đăng ký qua web luôn là PARENT, không nhận role từ request.
 
 ## API hiện có

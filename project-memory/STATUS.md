@@ -1,16 +1,5 @@
 # Trạng thái và bàn giao
 
-## Nâng cấp giọng đọc, Vương quốc số và học nâng cao — 01/12/2026 (đã nghiệm thu phần QA hiện có)
-
-- Đã đọc trạng thái/source, giữ phần đã hoàn thành và không thiết kế lại website. Thứ tự: sửa audio → học số → hoạt động nâng cao; các mốc chặng được ghi tại đây, chưa tuyên bố toàn bộ hoàn thành trước khi đủ kiểm thử.
-- **Chặng 1 audio:** kiểm tra đủ8MP3 cũ:0,968–1,053giây, decode hữu hạn, đuôi còn dữ liệu nhưng không có bằng chứng cắt bởiplayer đối với từ ngắn. Player trước phát1x và có timeoutdừng. Đã bỏ timeoutkếtthúc, chỉ statusended khi nhận ended/onend thực; thêm ReadingAudioPlayer với pause/resume/replay/progressthật/seek và rate0,88x mặc định giữpitch. TTS hỗ trợ pitch1,08, ưu tiên voiceViệtFemaleHoàiMy nếu có. Không đổiPhoWhisper hoặc model viết.
-- Thêm `requirements-learning-audio.txt` ghim edge-tts7.4.2 dùng tạo học liệu ngoài runtime, cùng dependency tối thiểu đã cài vào venv. Chỉ gửi văn bản học liệu công khai; không gửi bản ghi/hồ sơ/token. `tools/generate_learning_voice.py` chỉ lưu khi providerstream đầy đủ+wordboundary bao phủ toàncâu+decodeallframes; thêm0,25sđầu/0,45scuối, khôngcắtnguồn. Metadata ghi rõ synthesized=true, Femalevi-VN-HoaiMyNeural,pitch+4Hz; khônggọi đây làgiọngngườithậthoặcCC0.
-- Đã tạo và Chrome phát đủ8từ/câu ưu tiên mèo,bò,chim,chó,cá,quảtáo,bônghoa,Conmèođangnằmngủ; fileword2,572s,câu2,98s (nguồn1,872/2,28s+các khoảngnghỉ). TestUIthực8nútnghethửxácnhận khôngautoplay,rate0,88,thờigianpháttăng,đếnsựkiệnendedvịtríbằngduration. **1/1testfemalepriorityPASS27s**; bộ9testcontrols/mute/micPASS21,5s trướcđó.
-- ASRkiểmchấtlượng nguồn8file: nhậnđúng CHÓ,QUẢTÁO,BÔNGHOA,CONMÈOĐANGNẰMNGỦ; một số từđơn ra MỀ/BỜ/CHIÊM/CÁC. Giữbằngchứng này, không suyra ASRkhác làđánhgiáâmvịchuẩn, khôngbáomọi từđềuđúnggiáodục. Cầnngườilớn/ngườichuyênmôn nghethẩmđịnh; trọngsố khôngđổi.
-- Chặng2backendNumbers đã **50/50Javatest+bootJarPASS**, V10 compatible tạo preferences/sessions/answers/progress, số0–100 và9hoạtđộng cóđápánserver. Chặng3backendAdvanced sauđó **56/56Javatest+bootJarPASS**, V11 memoryledger,18vídụphonics,8hoạtđộng gồmtrueflipmemory/dailychallenge. KhôngsửaV1–V9 hoặcresetdata.
-- Frontend numbers/advanced đã có; sửa lỗi thông báo lưu bị unmount, alt ảnh lựa chọn lặp và tràn ngang phần vần. Kiểm tra cuối: `npm run build` và `npm run lint` đạt; `node e2e/run-local-suite.cjs e2e/learning.spec.ts` đạt **5/5 E2E** trong 52,6 giây. Năm bài bao phủ cấu hình số theo tuổi và 4 viewport, 9 hoạt động số với đáp án/phần thưởng server, 7 hoạt động phonics/thử thách hằng ngày, 5 vòng memory, responsive/navigation và hồi quy mở khu luyện viết. Harness đã xóa admin UUID tạm và fixture tự dọn gia đình UUID; dữ liệu tài khoản có sẵn không bị đụng đến.
-
-Cập nhật cuối **01/12/2026**: bổ sung âm đọc mẫu local và sửa vòng đời âm thanh/micro; **21/21 E2E đạt**. Module đọc/viết dùng chung hệ thống như trước. Báo cáo file/route/API, kết quả và giới hạn tại [READING_ACCEPTANCE.md](READING_ACCEPTANCE.md).
 
 ## Chặng âm đọc mẫu và ổn định âm thanh — 01/12/2026
 
@@ -155,6 +144,15 @@ Cập nhật: 27/11/2026 — khảo sát và hoàn thiện skill, không triển
 - Không sửa code Backend/Frontend/AI, database, dependency; không tạo agent/command. Không chạy test/build/lint/E2E ứng dụng trong lượt chỉ sửa skill/tài liệu. Giữ các kết quả test trước ở những mục lịch sử bên dưới.
 - Workspace hiện không có metadata Git ở gốc, không có diff nền. Chỉ ghi skill, một tài liệu tham chiếu và cập nhật hai file bộ nhớ.
 - Quyết định để lần triển khai xác định: quyền Admin sửa nhận xét người khác/đọc ghi chú riêng, quy tắc thời gian báo cáo, engine/font PDF, backfill trạng thái/audit bài cũ, điều kiện xuất bản và lịch sử/kế hoạch khi thu hồi bài. Không xem các mục này là tính năng đã làm.
+
+## Sửa migration V7 sau merge — 27/11/2026
+
+- Log và database thật khớp: MySQL 8.0.16, schema default `utf8mb4_0900_ai_ci`, bảng nghiệp vụ `utf8mb4_0900_as_cs`, V1–V6 success=1 và V7 success=0. `tmp_seed_students` kế thừa default khác nên JOIN email/tên bé lỗi 1267 tại INSERT students.
+- Sửa duy nhất khai báo bảng tạm trong V7: `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs`. Không đổi V1–V6, schema/FK hay collation bảng thật. Không bật tự repair/clean/baseline.
+- Đã sao lưu local vào `backend/build/migration-backups/` (Git ignore), xóa đúng history V7 failed bằng điều kiện version/script/success=0, rồi Spring/Flyway migrate lại thành công. Checksum V1–V6 giữ nguyên. Database sau migrate có 5 giáo viên, 5 lớp, 67 ghi danh, 5 bài tập và 67 đánh giá demo. Những bản ghi gia đình có trước vẫn giữ; không ghi danh tính vào tài liệu.
+- Thêm `DemoSeedMigrationTests`: hai schema UUID dùng default ai_ci/as_cs, migrate thật V1–V7, kiểm tra đúng số lượng/liên kết demo và chạy lại SQL V7 không tạo trùng, tự DROP schema thử trong finally. Hai trường hợp đã đạt; không còn schema thử sau kiểm tra.
+- Kiểm tra hoàn tất: `./gradlew.bat test bootJar` đạt **34/34 test Java**, 0 lỗi/bỏ qua; JAR mới khởi động trên cổng kiểm tra 18080, `GET /api/system/health` trả HTTP200, status UP và đủ V1–V7. Đã dừng server kiểm tra; không khởi động/chiếm cổng IDE8080. Người dùng chạy lại backend trong IDE hoặc bootRun để tiếp tục dùng.
+- Chưa chạy lại frontend/AI vì bản sửa chỉ nằm trong migration backend. Hướng dẫn recovery cho máy khác và lưu ý checksum máy đã chạy V7 cũ thành công tại backend/README.md. Không commit hoặc đưa file backup vào Git.
 
 ## Lớp học, Bài tập về nhà, Sổ điểm & Luồng Phụ huynh–Giáo viên (Pha 1 + Pha 2) — 26/11/2026
 

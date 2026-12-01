@@ -1,6 +1,15 @@
 # Trạng thái và bàn giao
 
-Cập nhật: 26/11/2026. Yêu cầu mới nhất: hoàn thành **Pha 1 + Pha 2 mở rộng lớp học, bài tập về nhà (Toán & Tiếng Việt), nộp ảnh vở nhiều trang, chấm điểm thủ công + hẹn giờ gửi điểm, sổ điểm giáo viên, tìm/xin vào lớp & mời phụ huynh, và Admin xem lớp giáo viên dạy** (migration `V6`, mở rộng cấp học Mẫu giáo → Lớp 5). Pha 3 (nút "Chấm nhanh AI" gọi model V5+Kids sau khi train xong trên Colab) đã chừa sẵn trạng thái chờ tích hợp trên UI và DB (`grading_mode`, `ai_metrics_json`).
+Cập nhật: 27/11/2026. Yêu cầu mới nhất: sửa backend không khởi động sau đồng bộ dinhphuong vào master (Flyway V7 lỗi collation). Các chức năng lớp học/bài tập của nhánh đã merge được giữ nguyên; phần model camera mới vẫn chờ tích hợp.
+
+## Sửa migration V7 sau merge — 27/11/2026
+
+- Log và database thật khớp: MySQL 8.0.16, schema default `utf8mb4_0900_ai_ci`, bảng nghiệp vụ `utf8mb4_0900_as_cs`, V1–V6 success=1 và V7 success=0. `tmp_seed_students` kế thừa default khác nên JOIN email/tên bé lỗi 1267 tại INSERT students.
+- Sửa duy nhất khai báo bảng tạm trong V7: `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs`. Không đổi V1–V6, schema/FK hay collation bảng thật. Không bật tự repair/clean/baseline.
+- Đã sao lưu local vào `backend/build/migration-backups/` (Git ignore), xóa đúng history V7 failed bằng điều kiện version/script/success=0, rồi Spring/Flyway migrate lại thành công. Checksum V1–V6 giữ nguyên. Database sau migrate có 5 giáo viên, 5 lớp, 67 ghi danh, 5 bài tập và 67 đánh giá demo. Những bản ghi gia đình có trước vẫn giữ; không ghi danh tính vào tài liệu.
+- Thêm `DemoSeedMigrationTests`: hai schema UUID dùng default ai_ci/as_cs, migrate thật V1–V7, kiểm tra đúng số lượng/liên kết demo và chạy lại SQL V7 không tạo trùng, tự DROP schema thử trong finally. Hai trường hợp đã đạt; không còn schema thử sau kiểm tra.
+- Kiểm tra hoàn tất: `./gradlew.bat test bootJar` đạt **34/34 test Java**, 0 lỗi/bỏ qua; JAR mới khởi động trên cổng kiểm tra 18080, `GET /api/system/health` trả HTTP200, status UP và đủ V1–V7. Đã dừng server kiểm tra; không khởi động/chiếm cổng IDE8080. Người dùng chạy lại backend trong IDE hoặc bootRun để tiếp tục dùng.
+- Chưa chạy lại frontend/AI vì bản sửa chỉ nằm trong migration backend. Hướng dẫn recovery cho máy khác và lưu ý checksum máy đã chạy V7 cũ thành công tại backend/README.md. Không commit hoặc đưa file backup vào Git.
 
 ## Lớp học, Bài tập về nhà, Sổ điểm & Luồng Phụ huynh–Giáo viên (Pha 1 + Pha 2) — 26/11/2026
 

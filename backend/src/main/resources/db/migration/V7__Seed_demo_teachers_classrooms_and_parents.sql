@@ -89,7 +89,7 @@ CREATE TEMPORARY TABLE tmp_seed_students (
     grade_level  VARCHAR(20)  NOT NULL,
     join_code    VARCHAR(16)  NOT NULL,
     parent_phone VARCHAR(30)  NOT NULL
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs;
 
 INSERT INTO tmp_seed_students (parent_email, nickname, birth_year, grade_level, join_code, parent_phone) VALUES
 -- 36 phụ huynh có 1 con (ph01..ph36)

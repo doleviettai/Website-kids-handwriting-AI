@@ -1,6 +1,14 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
-Cập nhật: 25/11/2026. Nguồn: yêu cầu người dùng và code đã triển khai/kiểm tra trong repo.
+Cập nhật: 27/11/2026. Nguồn: yêu cầu người dùng và code đã triển khai/kiểm tra trong repo.
+
+## Sau đồng bộ dinhphuong vào master — 27/11/2026
+
+Code hiện tại đã có V1–V7: mục tiêu/kế hoạch luyện tập, thông báo có trạng thái đã đọc và nhận xét (V4); giáo viên/lớp học/báo cáo (V5); cấp học đến lớp 5, bài tập Toán/Tiếng Việt, nộp ảnh vở nhiều trang, chấm thủ công/hẹn giờ gửi, lời mời và xin vào lớp (V6); dữ liệu demo giáo viên/gia đình/lớp học (V7). Các mục mô tả giới hạn ở dưới được viết từ phiên tích hợp canvas trước merge; xem STATUS.md và code mới để phân biệt. Ảnh bài tập hiện dùng cho giáo viên chấm thủ công, chưa có model camera tự chấm và không thay thế ba model nét online.
+
+Đã xác minh lỗi khởi động local: schema default `utf8mb4_0900_ai_ci`, các bảng nghiệp vụ `utf8mb4_0900_as_cs`; bảng tạm trong V7 không khai báo collation nên JOIN email/tên bé lỗi 1267. Đã sửa riêng V7 đang thất bại để bảng tạm dùng `utf8mb4_0900_as_cs`, không đổi V1–V6 hoặc collation bảng thật. Đã sao lưu local (file trong backend/build/migration-backups, Git ignore), gỡ đúng history V7 success=0 và migrate lại V7 thành công. Không tự repair/clean/baseline khi app khởi động.
+
+Máy từng áp dụng bản V7 cũ thành công có thể khác checksum: kiểm tra chỉ V7 khác trước khi repair; không sửa checksum các migration khác. Hướng dẫn phục hồi máy bị V7 failed ở backend/README.md. Regression test migrate V1–V7 trên hai schema thử độc lập (ai_ci/as_cs), kiểm tra liên kết và retry seed không trùng, rồi dọn schema thử.
 
 ## Chính sách xóa bài học mới nhất
 

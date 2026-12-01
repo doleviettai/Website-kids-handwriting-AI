@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { api } from '../api/client'
 
 /** Measure visible, recently interactive reading sessions; never award points for time. */
-export function useReadingActivity(studentId: number | null) {
+export function useReadingActivity(studentId: number | null, domain: 'reading' | 'learning' = 'reading') {
   useEffect(() => {
     if (!studentId) return
     let sessionId = crypto.randomUUID()
@@ -13,7 +13,7 @@ export function useReadingActivity(studentId: number | null) {
     const send = (event: 'START' | 'PULSE' | 'END') => {
       const eventSessionId = sessionId
       queue = queue.catch(() => undefined).then(() => api.post(
-        `/reading/students/${studentId}/activity`, { sessionId: eventSessionId, event }, { timeout: 8000 },
+        `/${domain}/students/${studentId}/activity`, { sessionId: eventSessionId, event }, { timeout: 8000 },
       )).catch(() => { if (!stopped) active = false })
     }
     const update = () => {
@@ -41,5 +41,5 @@ export function useReadingActivity(studentId: number | null) {
       document.removeEventListener('visibilitychange', update)
       if (active) send('END')
     }
-  }, [studentId])
+  }, [domain, studentId])
 }

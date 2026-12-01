@@ -46,13 +46,14 @@ test.afterAll(() => {
 
 test('a local Vietnamese recording plays without any installed Vietnamese TTS voice', async ({ page, request }) => {
   await page.goto('/hoc-doc/luyen-doc/animal-cat')
-  const manifest = await (await request.get('/reading-samples/manifest.json')).json()
+  const teaching = await request.get('/learning-voice/manifest.json')
+  const manifest = teaching.ok() && teaching.headers()['content-type']?.includes('json') ? await teaching.json() : await (await request.get('/reading-samples/manifest.json')).json()
   const cat = manifest.entries.find((entry: { text: string }) => entry.text === 'mèo')
   expect(cat, 'A sourced recording for mèo is available').toBeTruthy()
   const received = page.waitForResponse((response) => response.url().endsWith(cat.src))
   await page.getByRole('button', { name: 'Nghe đọc mẫu', exact: true }).click()
   expect((await received).ok()).toBeTruthy()
-  await expect.poll(() => page.evaluate(() => (window as TestWindow).readingAudioElements?.some((element) => element.src.includes('/reading-samples/') && element.currentTime > 0 && Number.isFinite(element.duration)))).toBeTruthy()
+  await expect.poll(() => page.evaluate(() => (window as TestWindow).readingAudioElements?.some((element) => /reading-samples|learning-voice/.test(element.src) && element.currentTime > 0 && Number.isFinite(element.duration)))).toBeTruthy()
   await expect(page.locator('.rd-audio-message')).toContainText(/bản đọc mẫu tiếng Việt|Đã nghe xong/)
   await expect(page.getByRole('button', { name: 'Nghe đọc mẫu', exact: true })).toBeVisible({ timeout: 15000 })
   expect(await page.evaluate(() => (window as TestWindow).readingSpeechCalls)).toBe(0)
@@ -204,6 +205,7 @@ test('a rejection from an old permission request cannot stop the new recording',
 
 test('missing recordings report an honest fallback and primary touch controls remain accessible', async ({ page }) => {
   await page.route('**/reading-samples/*.mp3', (route) => route.abort())
+  await page.route('**/learning-voice/*.mp3', (route) => route.abort())
   await page.goto('/hoc-doc/luyen-doc/animal-cat')
   await page.getByRole('button', { name: 'Nghe đọc mẫu', exact: true }).click()
   await expect(page.locator('.rd-audio-message')).toContainText('chưa có giọng tiếng Việt')
@@ -215,4 +217,58 @@ test('missing recordings report an honest fallback and primary touch controls re
     expect(box?.width).toBeGreaterThanOrEqual(44)
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+})
+
+test('audio controls pause, resume and replay without claiming an early ending', async ({ page }) => {
+  await page.goto('/hoc-doc/luyen-doc/animal-cat')
+  await expect(page.getByRole('combobox', { name: 'Tốc độ đọc' })).toHaveValue('0.88')
+  await page.getByRole('button', { name: /Nghe tiếng con vật/ }).click()
+  const player = page.getByTestId('reading-audio-player')
+  await expect(player).toContainText('Đang phát')
+  await player.getByRole('button', { name: 'Tạm dừng âm thanh', exact: true }).click()
+  await expect(player).toContainText('Đang tạm dừng')
+  const time = await page.evaluate(() => (window as TestWindow).readingAudioElements?.find((element) => element.src.includes('/reading-audio/'))?.currentTime)
+  await page.waitForTimeout(500)
+  const paused = await page.evaluate(() => (window as TestWindow).readingAudioElements?.find((element) => element.src.includes('/reading-audio/'))?.currentTime)
+  expect(paused).toBeCloseTo(time!, 1)
+  await page.getByRole('combobox', { name: 'Tốc độ đọc' }).selectOption('0.75')
+  await player.getByRole('button', { name: 'Tiếp tục âm thanh', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => (window as TestWindow).readingAudioElements?.find((element) => !element.paused)?.currentTime ?? 0)).toBeGreaterThan(time!)
+  expect(await page.evaluate(() => (window as TestWindow).readingAudioElements?.find((element) => !element.paused)?.playbackRate)).toBe(0.75)
+  await expect(player).not.toContainText('Đã nghe hết bản đọc')
+  await player.getByRole('button', { name: 'Nghe lại từ đầu', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => (window as TestWindow).readingAudioElements?.filter((element) => !element.paused).length)).toBe(1)
+  const end = await page.evaluate(() => {
+    const audio = (window as TestWindow).readingAudioElements?.find((element) => !element.paused)
+    if (!audio || !Number.isFinite(audio.duration)) throw new Error('No real audio duration')
+    audio.currentTime = Math.max(0, audio.duration - 0.3)
+    return audio.duration
+  })
+  await expect(player).toContainText('Đã nghe hết bản đọc')
+  const ended = await page.evaluate(() => (window as TestWindow).readingAudioElements?.find((element) => element.src.includes('/reading-audio/') && element.ended))
+  expect(end).toBeGreaterThan(1)
+  expect(ended).toBeTruthy()
+})
+
+test('the Vietnamese female teaching voice plays all priority words and the whole sentence to the actual end', async ({ page,request }) => {
+  test.setTimeout(120000)
+  const texts=['mèo','bò','chim','chó','cá','quả táo','bông hoa','Con mèo đang nằm ngủ']
+  const response=await request.get('/learning-voice/manifest.json');expect(response.ok()).toBeTruthy()
+  const manifest=await response.json()
+  await page.goto('/hoc-doc/luyen-doc/animal-cat')
+  await page.getByText('Nghe thử giọng đọc',{exact:true}).click()
+  expect(await page.evaluate(()=>(window as TestWindow).readingAudioElements?.every(element=>element.paused))).toBeTruthy()
+  for(const text of texts){
+    const entry=manifest.entries.find((value:{text:string;complete:boolean;providerStreamCompleted:boolean})=>value.text===text&&value.complete&&value.providerStreamCompleted)
+    expect(entry,'A complete provider recording for '+text).toBeTruthy()
+    expect(entry.voice).toBe('vi-VN-HoaiMyNeural');expect(entry.gender).toBe('Female')
+    expect(entry.trailingSilenceSeconds).toBeGreaterThanOrEqual(.4)
+    await page.getByRole('button',{name:`Nghe mẫu: ${text}`,exact:true}).click()
+    await expect.poll(()=>page.evaluate(()=>(window as TestWindow).readingAudioElements?.some(element=>!element.paused&&element.currentTime>0))).toBeTruthy()
+    await expect(page.getByTestId('reading-audio-player')).toContainText(text)
+    await expect(page.getByTestId('reading-audio-player')).toContainText('Đã nghe hết bản đọc',{timeout:15000})
+    const ended=await page.evaluate(()=>(window as TestWindow).readingAudioElements?.filter(element=>element.ended).map(element=>({duration:element.duration,current:element.currentTime,rate:element.playbackRate})).at(-1))
+    expect(ended).toBeTruthy();expect(ended!.duration).toBeCloseTo(entry.durationSeconds,1);expect(ended!.current).toBeCloseTo(ended!.duration,1);expect(ended!.rate).toBe(.88)
+  }
+  await page.screenshot({path:'test-results/voice-female-full-sentence.png',fullPage:true,animations:'disabled'})
 })

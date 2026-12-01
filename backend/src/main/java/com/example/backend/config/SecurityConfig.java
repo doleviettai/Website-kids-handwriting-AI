@@ -32,6 +32,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/teacher/**").hasRole("TEACHER")
                         .requestMatchers("/api/parent/**").hasRole("PARENT")
+                        .requestMatchers("/api/learning/**").hasRole("PARENT")
                         .requestMatchers(HttpMethod.POST,"/api/reading/**").hasRole("PARENT")
                         .requestMatchers("/api/reading/students/**","/api/reading/attempts/**","/api/reading/games/**").hasRole("PARENT")
                         .requestMatchers(HttpMethod.POST, "/api/submissions").hasRole("PARENT")

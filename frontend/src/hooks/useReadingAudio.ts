@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import {
   audioSnapshot, playReadingAnimal, playRecordedAudio, preloadReadingSamples, readingEffect, setReadingMusic,
   setReadingMuted, setReadingVolume, speakReadingText, stopOwnedAudio, stopReadingAudio, subscribeAudio,
+  pauseReadingAudio, resumeReadingAudio, replayReadingAudio, seekReadingAudio, setReadingRate,
 } from '../audio/readingAudio'
 
 export function useReadingAudio() {
@@ -18,9 +19,13 @@ export function useReadingAudio() {
   const stopAll = useCallback(() => stopReadingAudio(), [])
   return {
     muted: state.muted, volume: state.volume, musicEnabled: state.musicEnabled,
+    status: state.status, text: state.text, duration: state.duration, position: state.position,
+    progress: state.progress, kind: state.kind, rate: state.rate,
     busy: state.owner === owner && state.busy,
     message: state.owner === owner ? state.message : '',
     speak, playAnimal, playRecording, effect: readingEffect, setMuted: setReadingMuted,
     setVolume: setReadingVolume, stopAll, setMusicEnabled,
+    pause: pauseReadingAudio, resume: resumeReadingAudio, replay: replayReadingAudio,
+    seek: seekReadingAudio, setRate: setReadingRate,
   }
 }

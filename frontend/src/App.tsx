@@ -49,6 +49,8 @@ import './ConnectedApp.css'
 import './pages/ReadingPage.css'
 
 const ReadingPage = lazy(() => import('./pages/ReadingPage').then((module) => ({ default: module.ReadingPage })))
+const NumbersPage = lazy(() => import('./pages/NumbersPage').then((module) => ({ default: module.NumbersPage })))
+const AdvancedLearningPage = lazy(() => import('./pages/AdvancedLearningPage').then((module) => ({ default: module.AdvancedLearningPage })))
 
 function ProtectedWorkspace() {
   const auth = useAuth(),
@@ -240,6 +242,8 @@ function Shell() {
       : [
         { to: '/', icon: 'home', label: 'Góc học tập', end: true },
         { to: '/hoc-doc', icon: 'volume', label: 'Thế giới học đọc', end: false },
+        { to: '/vuong-quoc-so', icon: 'grid', label: 'Vương quốc số', end: false },
+        { to: '/hoc-nang-cao', icon: 'sparkles', label: 'Xưởng khám phá', end: false },
         { to: '/bai-hoc', icon: 'book', label: 'Bài học của bé', end: false },
         {
           to: '/luyen-tap/chu-don',
@@ -543,6 +547,8 @@ export default function App() {
             />
             <Route path="/bai-hoc" element={<LessonsPage />} />
             <Route path="/hoc-doc/*" element={<RolePage role="PARENT"><Suspense fallback={<Loading message="Đang mở thế giới học đọc…" />}><ReadingPage /></Suspense></RolePage>} />
+            <Route path="/vuong-quoc-so/*" element={<RolePage role="PARENT"><Suspense fallback={<Loading message="Đang mở vương quốc số…" />}><NumbersPage /></Suspense></RolePage>} />
+            <Route path="/hoc-nang-cao/*" element={<RolePage role="PARENT"><Suspense fallback={<Loading message="Đang mở xưởng khám phá…" />}><AdvancedLearningPage /></Suspense></RolePage>} />
             <Route path="/bai-hoc/:lessonId" element={<LessonDetailPage />} />
             <Route path="/luyen-viet" element={<LegacyPracticeRoute />} />
             <Route

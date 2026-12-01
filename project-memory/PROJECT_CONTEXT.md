@@ -1,6 +1,47 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
-Cập nhật: 27/11/2026. Nguồn: yêu cầu người dùng và code đã triển khai/kiểm tra trong repo.
+Cập nhật: 01/12/2026 — hợp nhất bản sửa backend local với module đọc từ origin/master. Nguồn: code, kiểm tra merge trong STATUS.md và kết quả nghiệm thu nhánh nguồn tại READING_ACCEPTANCE.md.
+
+## Gộp master local và origin/master — 01/12/2026
+
+Đã hợp nhất tài liệu của commit sửa backend `64bc5ce` với module đọc từ `origin/master`, giữ cả lịch sử sửa V7 và phần đọc/PhoWhisper/âm thanh. Các kết quả test, cấu hình MySQL 8.4.4/cổng3307 và server QA trong phần học đọc bên dưới là bàn giao từ nhánh nguồn, chưa được xác minh lại trên máy này sau merge; lượt sửa V7 local trước đó dùng MySQL8.0.16/cổng3306. Không suy ra môi trường, model hoặc server của nhánh nguồn đang có sẵn ở máy hiện tại.
+
+Code sau gộp có V8–V9; `DemoSeedMigrationTests` giới hạn target7 để tiếp tục kiểm tra riêng V1–V7. V7 tự gộp có cả collation cấp cột từ nhánh nguồn và cấp bảng từ local: máy đã chạy một trong các bản V7 trước đây cần đối chiếu checksum trước khi khởi động, không tự sửa history hoặc chạy repair khi chưa kiểm tra. Tiến độ xử lý merge và kiểm tra tại STATUS.md.
+
+## Trạng thái mới nhất: học đọc cùng học viết
+
+- Yêu cầu MASTER PROMPT và lượt tiếp tục sau gián đoạn đã cho phép triển khai đầy đủ module đọc; giới hạn chỉ Giai đoạn 2 trong mục lịch sử bên dưới đã được thay thế.
+- Cùng một website, auth/JWT và hồ sơ PARENT; `/hoc-doc/*` dùng giao diện riêng, có cổng chuyển sang luyện viết giữ phiên/hồ sơ. Không tạo database hoặc tài khoản đăng nhập riêng. Catalog đọc có 109 nội dung/9 nhóm, gồm đủ29chữ với tên chữ và từ ví dụ riêng; học liệu nằm ở backend resource, không phải tiến độ demo.
+- React MediaRecorder/upload → Spring `/api/reading/attempts` → FastAPI `/speech/transcribe` → PhoWhisper local → Spring đối chiếu văn bản và lưu thật. Backend lấy đáp án từ catalog, giữ dấu tiếng Việt, căn chỉnh từ thiếu/thừa/thay thế; idempotency UUID/payload, ownership và transaction. Không lưu audio thô, không có điểm phát âm/âm vị tự tạo.
+- V8 thêm bốn bảng đọc/trò chơi; V9 thêm phiên hoạt động, tổng26bảng nghiệp vụ, FlywayV1–V9success. MySQL8.4.4, cấu hình local hiện dùng127.0.0.1:3307/kids_handwriting. Không sửa V1–V7, không reset dữ liệu. Các lệch DBML/V6 đã ghi trước đó vẫn cần đối chiếu riêng, không suy ra DBML là schema duy nhất.
+- Bảy trò có phiên/câu hỏi/đáp án/thưởng server; hai trò đọc cần attempt ASR thật. Sao từ trò hoàn thành, XP có phần tham gia thực theo nội dung/ngày, không dùng confidence/độ khớp để tạo điểm phát âm. Huy hiệu, bộ sưu tập, ngày học, lịch sử và góc ba mẹ lấy API; thống kê đọc/viết phân biệt.
+- Thời gian học đang hoạt động (`studySeconds`) tách khỏi thời lượng bản ghi (`recordedSeconds`): heartbeat15s khi tab hiện và có thao tác trong60s; server đếm/cap30s mỗi khoảng, chống cộng chồng giữa các tab, không nhận số giây tùy ý và không thưởng theo thời gian. Đây là ước lượng hoạt động, không đo sự tập trung.
+- Sáu tiếng con vật thật local có OGG/MP3 và nguồn/giấy phép. Âm đọc từ ưu tiên MP3 local trong `frontend/public/reading-samples/manifest.json`, hiện có8bảnCC0(ba,bò,chim,chó,cá,giày,hoa,mèo), còn thiếu117/125văn bản mẫu/ví dụ; không thay âm/thanh khác cho tênchữ. Chưa có bản thu thì dùng TTSgiọngViệt hoặc báo rõ nếu thiếu. WikimediaHTTP429 đang ngăn tải thêm; script resume/verify-only có tại `ai-server/tools/fetch_reading_samples.py`.
+- Audio dùng controller dùng chung có globalgeneration/owner: pending ở component khác bị hủy khi dừng/ghi âm, nativeplayer nghelạicũngđượcquảnlý, volume/mute tácđộngfileđangphát, khôngphátchồng. Quyềnmicrequestcũkhôngđượcdừngrequestmới; tabẩnkhôngtựghikhipermissionđếnmuộn. Nhạc/hiệuứngtựtạochỉpháttheothao tác. SVG/emoji phù hợp từ, không dùng hình mặc định sai nghĩa.
+- Đã có WAV CC0 từ đơn mèo, PhoWhisper trả MÈO và luồng browser→server→lưu→reload thành công. Đây là smoke test, chưa đánh giá giọng trẻ. Kết quả trước:44Javađạt, AI31đạt/1SKIPnguồntrainngoàiD. Lượt01/12frontendbuild/lint và toàn bộ21/21E2Eđạt(gồm13cũ+8audio), cả8MP3mẫuphátđượctrênChrome. Chi tiết và screenshot ở [READING_ACCEPTANCE.md](READING_ACCEPTANCE.md).
+- Chưa kiểm thử micro vật lý, Android/iPhone thật, Safari/WebKit; Chrome4viewport và microảo dùng bản thu thật đã chạy. ChromeQAkhôngvoicevi:8MP3localđãphátthậtvàphầnthiếuvẫnkiểmfallback;khôngbáoTTSViệttựphátthànhcông. MainbundlecònwarningVite~540KB. ChưaCRUDcatalogđọc,bảnthumẫuchomọitừhoặctruyệndài.
+- Server QA để xem đang chạy: Vite15173→Spring18080→AI18000; đăng nhập PARENT/chọn bé tại `/hoc-doc`. JWT allowlist trong RAM nên restart Spring cần login lại. Không ghi credential/token vào tài liệu. Các tài khoản/dữ liệu UUID E2E đã dọn; giữ nguyên thay đổi có sẵn của người dùng.
+
+## Lịch sử PhoWhisper/FastAPI Giai đoạn 2 — 30/11/2026
+
+- Theo Agent `.claude/agents/vietnamese-reading-ai.md` và Skill `.claude/skills/vietnamese-reading/SKILL.md`, người dùng chỉ cho triển khai Giai đoạn 2: module speech trong ai-server. Frontend, Spring Boot và database chưa được tích hợp luyện đọc; không tự chuyển Giai đoạn 3.
+- Bộ local `ai-server/model/phowhisper-vivos-final-clean/` đã có và model/WhisperProcessor đã tải thực tế thành công trên CPU. SHA-256 trọng số: `68be1132662ee33a22d8ad80f59daf4825175e088fc698f5ae102cbd8c10ab9a`. Không train, không tải model trên mạng, không đọc `training_args.bin`; chưa có trainer_state/log xác minh global step 2079.
+- `app/speech/` độc lập với recognizers viết tay. `GET /speech/health` báo trạng thái riêng; `POST /speech/transcribe` nhận multipart một trường `file`, trả transcript/thời gian xử lý/định danh model hoặc lỗi có mã. Load một lần mỗi process lúc startup, lỗi speech không đổi readiness handwriting; không reload mỗi request.
+- Audio giới hạn 10 MiB, 0,25–30 giây; kiểm MIME/container, giải mã WAV/FLAC bằng SoundFile và Ogg/WebM/MP3/M4A bằng PyAV, chuyển mono/16kHz, từ chối rỗng/hỏng/im lặng/video. Body riêng speech cho phép thêm 64 KiB multipart; các endpoint viết giữ giới hạn 3.000.000 byte và hợp đồng cũ.
+- Dependency speech ghim riêng ở `ai-server/requirements-speech.txt`: torch 2.9.1, transformers 5.22.1, safetensors 0.8.0, soundfile 0.13.1, av 16.0.1, python-multipart 0.0.22. Không nâng cấp hàng loạt stack cũ. Đã khôi phục TensorFlow đúng 2.21.0 do venv cũ thiếu tensorflow.python; dùng Windows extended path để vượt lỗi cài đường dẫn dài, không đổi registry/kiến trúc.
+- Nhận dạng và so sánh nội dung là hai việc riêng: Giai đoạn 2 chỉ trả ASR, không có điểm phát âm/confidence tự tạo, chưa so sánh đáp án hay lưu DB. Timeout sinh 90 giây là giới hạn mềm theo bước generate, không phải hard cancellation.
+- Khi hồi quy phát hiện 10 JSON metadata viết tay đang LF nhưng hash gốc dùng CRLF, gồm nhãn snapshot lồng ở `model/ghep/data/label_map.json`. Chỉ khôi phục đúng xuống dòng sau khi xác nhận giá trị JSON không đổi và byte khớp hash đã có; không đổi trọng số/logic/provenance. Không bỏ qua kiểm tra hash. Test parity nguồn train ngoài repo bỏ qua nếu ổ D: không truy cập được.
+- Chưa có `audio.wav` lời nói tiếng Việt trong workspace: test transcription thật phải SKIP và chưa được tuyên bố hoàn thành Giai đoạn 2. Cần WAV lời nói thật 0,25–30 giây, đặt `SPEECH_TEST_AUDIO` hoặc dùng audio.wav; lời chép tham chiếu giúp đối chiếu chất lượng. Sóng test tổng hợp chỉ dùng kiểm tra decoder/lỗi.
+
+## Đối chiếu code và database khi tạo skill — 27/11/2026
+
+Phạm vi lượt này chỉ khảo sát và hoàn thiện skill `.claude/skills/learning-management/SKILL.md`, kèm `references/project-map.md`; chưa triển khai các tính năng quản lý học tập mới. Các mô tả cũ bên dưới cần đọc cùng kết quả đối chiếu này.
+
+- Code hiện có ba role PARENT/TEACHER/ADMIN, cấp học MAU_GIAO đến LOP_5, lớp/đợt chấm/bài tập giáo viên, mục tiêu/kế hoạch, nhận xét Admin tạo/xem, thông báo lưu DB có đã đọc và ảnh vở nhiều trang có kiểm tra quyền. Model nét online đã nối thật; model V5+Kids chấm ảnh vở vẫn chờ tích hợp. Không suy ra việc upload ảnh đồng nghĩa ba model online hỗ trợ CAMERA.
+- Metadata chỉ đọc xác nhận MySQL **8.4.4**, database kids_handwriting, **21 bảng nghiệp vụ**, Flyway V1–V7 success. Con số MySQL 8.0.16, schema chỉ tới V4, “chưa có đã đọc/upload” ở phần mô tả cũ không còn phản ánh đầy đủ workspace hiện tại.
+- DBML là tham chiếu và hiện lệch V6/database ở một số cột/bảng: classroom_invitations, homework_submission_pages, graded_at của student_evaluations, độ dài ghi chú liên hệ lớp và kiểu description của review_batches. Tên cột/kiểu/index thật ghi tại tài liệu tham chiếu của skill; không sửa migration hay schema theo DBML chưa khớp.
+- Ba nhóm nghiệp vụ của skill là mục tiêu cho lần triển khai được giao: (A) mở rộng sửa nhận xét Admin và lịch sử phụ huynh hỗ trợ/ghi chú riêng, (B) báo cáo học tập PDF theo bé/khoảng ngày từ backend, (C) bài học DRAFT/PUBLISHED có audit. Các phần mới này **chưa triển khai**; không có cột/endpoint/dependency PDF hoặc status bài học trong code hiện tại.
+- Báo cáo phải phân biệt predicted_text/confidence, text_accuracy/is_correct, tiêu chí geometry nullable và total_score đã kết hợp nội dung với geometry. Không có một cột “điểm nhận dạng” độc lập; không đổi công thức/model để bổ sung số liệu báo cáo.
 
 ## Sau đồng bộ dinhphuong vào master — 27/11/2026
 
@@ -55,7 +96,7 @@ Luồng đã chạy: frontend → Vite proxy `/api` → Spring Boot → FastAPI/
 
 ## Database
 
-Schema thật **`kids_handwriting`**, MySQL 8.0.16, local `127.0.0.1:3306`, user local `root`. Không ghi mật khẩu trong bộ nhớ. Config local ở `backend/config/local.properties`, bị Git bỏ qua; có `.example` cho máy khác. App tìm file ở cả cwd backend và cwd gốc repo.
+Schema thật **`kids_handwriting`**, MySQL 8.4.4; cấu hình local hiệu lực hiện dùng `127.0.0.1:3307`. Không ghi mật khẩu trong bộ nhớ. App hỗ trợ `backend/config/local.properties` hoặc `local.yaml`, đều bị Git bỏ qua; có `.example` cho máy khác. App tìm file ở cả cwd backend và cwd gốc repo.
 
 Schema tham chiếu [database.dbml](database.dbml) gồm 9 bảng nền (`users`, `students`, `lessons`, `writing_items`, `ai_models`, `submissions`, `error_types`, `submission_errors`, `student_progress`) và 5 bảng mới ở V4 (`student_goals`, `practice_plans`, `practice_plan_items`, `submission_comments`, `notifications`). V1/V2/V3 giữ nguyên, không đổi cột bảng cũ. Có bảng kỹ thuật `flyway_schema_history`.
 

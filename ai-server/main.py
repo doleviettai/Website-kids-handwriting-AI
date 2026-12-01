@@ -17,6 +17,11 @@ from app.contracts import (
 )
 from app.recognition import Recognizers
 from app.evaluation import evaluate
+from app.speech.audio import MAX_REQUEST_BYTES
+from app.speech.contracts import SpeechError
+from app.speech.loader import speech
+from app.speech.routes import failure as speech_failure, router as speech_router
+from fastapi.concurrency import run_in_threadpool
 
 models = Recognizers()
 
@@ -32,18 +37,24 @@ async def lifespan(app):
                 for task in ("SINGLE_CHAR", "COMPOUND", "PARAGRAPH")
             }
         )
+    await run_in_threadpool(speech.load)
     yield
 
 
 app = FastAPI(title="NétXinh Handwriting AI", version="1.0.0", lifespan=lifespan)
+app.include_router(speech_router)
 
 
 @app.middleware("http")
 async def limit_body(request: Request, call_next):
+    is_speech = request.url.path.rstrip("/") == "/speech/transcribe"
+    limit = MAX_REQUEST_BYTES if is_speech else 3_000_000
     total, chunks = 0, []
     async for chunk in request.stream():
         total += len(chunk)
-        if total > 3_000_000:
+        if total > limit:
+            if is_speech:
+                return speech_failure(SpeechError("AUDIO_TOO_LARGE", "Bản ghi âm tối đa 10 MiB.", 413))
             return JSONResponse(
                 status_code=413,
                 content={"message": "Bài viết vượt giới hạn dung lượng."},
@@ -55,6 +66,8 @@ async def limit_body(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, error):
+    if request.url.path.rstrip("/") == "/speech/transcribe":
+        return speech_failure(SpeechError("INVALID_AUDIO_REQUEST", "Yêu cầu âm thanh chưa hợp lệ.", 422))
     return JSONResponse(
         status_code=422,
         content={

@@ -2,6 +2,12 @@
 
 Web dành cho trẻ mẫu giáo/lớp 1, phụ huynh và admin. Stack React/Vite, Spring Boot/Java 21, MySQL và FastAPI/TensorFlow/Keras.
 
+Đã bổ sung **Thế giới học đọc** tại `/hoc-doc`: 29 chữ cái, các thế giới từ vựng,
+ghi âm/nhận dạng PhoWhisper, đối chiếu và lưu kết quả, 7 trò chơi, thành tích và góc
+ba mẹ. Dùng chung tài khoản/hồ sơ/database với luyện viết. Chi tiết triển khai,
+kiểm thử trình duyệt, screenshot và giới hạn tại
+[báo cáo học đọc](project-memory/READING_ACCEPTANCE.md).
+
 ## Chạy trên máy hiện tại
 
 Mở ba terminal riêng tại gốc repo:

@@ -49,6 +49,8 @@ class DemoSeedMigrationTests {
                 Flyway flyway = Flyway.configure().dataSource(isolated)
                         .locations("classpath:db/migration")
                         .javaMigrations(new V2__SeedLearningContent(seedEnvironment, passwordEncoder))
+                        // This regression covers the demo seed, independently of later feature migrations.
+                        .target("7")
                         .cleanDisabled(true).load();
 
                 assertThat(flyway.migrate().migrationsExecuted).isEqualTo(7);

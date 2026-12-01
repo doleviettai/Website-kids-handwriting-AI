@@ -83,11 +83,11 @@ INSERT IGNORE INTO users (email, password_hash, full_name, role) VALUES
 -- 4. 67 học sinh (36 phụ huynh x 1 con = 36; 11 phụ huynh x 2 con = 22; 3 phụ huynh x 3 con = 9)
 -- Phân bổ đúng độ tuổi & lớp: 40 bé Mầm non (MAU_GIAO) + 27 bé Lớp 1 (LOP_1)
 CREATE TEMPORARY TABLE tmp_seed_students (
-    parent_email VARCHAR(255) NOT NULL,
-    nickname     VARCHAR(50)  NOT NULL,
+    parent_email VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
+    nickname     VARCHAR(50)  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
     birth_year   SMALLINT     NOT NULL,
-    grade_level  VARCHAR(20)  NOT NULL,
-    join_code    VARCHAR(16)  NOT NULL,
+    grade_level  VARCHAR(20)  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
+    join_code    VARCHAR(16)  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
     parent_phone VARCHAR(30)  NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs;
 

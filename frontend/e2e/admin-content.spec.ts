@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { settings } from './local-settings'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
@@ -10,15 +10,6 @@ const changedTitle = `Bài đã sửa E2E ${marker}`
 const text = `bé ${marker}`
 const changedText = `em ${marker}`
 const code = `E2E_${marker.replaceAll('-', '').toUpperCase()}`
-const settings = Object.fromEntries(
-  readFileSync('../backend/config/local.properties', 'utf8')
-    .split(/\r?\n/)
-    .filter((line) => line.includes('=') && !line.startsWith('#'))
-    .map((line) => [
-      line.slice(0, line.indexOf('=')),
-      line.slice(line.indexOf('=') + 1),
-    ]),
-)
 
 test.afterAll(() => {
   if (!/^[a-f0-9-]{36}$/.test(marker))

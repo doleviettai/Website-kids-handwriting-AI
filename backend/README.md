@@ -1,6 +1,6 @@
 # NétXinh backend
 
-Spring Boot 4.2.0, Java 21, Gradle Wrapper, MySQL `kids_handwriting`. Đã có Flyway V1/V2, entity/repository, API auth JWT, hồ sơ bé, bài học và dữ liệu tiến độ để frontend dùng trực tiếp. Không gọi model Python hoặc sinh điểm giả.
+Spring Boot 4.2.0, Java 21, Gradle Wrapper, MySQL `kids_handwriting`, Flyway V1–V9. Backend quản lý tài khoản/hồ sơ, lớp/bài tập, luyện viết và luyện đọc; gọi FastAPI cho nhận dạng chữ viết tay hoặc PhoWhisper. Kết quả đọc lưu riêng, không cộng vào điểm hình học hay tiến độ viết tay.
 
 ## Chạy
 
@@ -130,4 +130,32 @@ Tọa độ lưu chuẩn 900 × 420 để xem lại. Model CTC train theo từ: 
 
 Phản hồi ghép từ `error_types` trong database; câu khích lệ khi không lỗi nằm ở `app.scoring.positive-feedback`. Hệ số nằm trong `ScoringProperties`/application.yaml. `LOW_CONFIDENCE` là yêu cầu người lớn kiểm tra, không kết luận bé viết sai. Thông báo là trang/chuông trong web, có nút làm mới; chưa có email, push, trạng thái đã đọc hoặc thông báo thời gian thực.
 
-Kiểm tra Java hiện có **22 test**: thêm test xóa bài có nội dung/lịch sử/lỗi/tiến độ, rollback transaction khôi phục đầy đủ và giữ bài/hồ sơ khác; PARENT không được xóa bài. Test tổng danh mục dùng số lượng thực tế thay vì ép DB giữ nguyên số bài seed. Một số test còn dùng nội dung seed tham khảo, nên dùng DB phát triển. Có E2E xóa bài có lịch sử thật trên dữ liệu fixture UUID; các test AI khác không cần chạy lại khi chỉ đổi xóa bài. Không reset DB để chạy test.
+Kiểm tra Java ngày 30/11/2026: `./gradlew.bat test bootJar` đạt **44/44 test**, bao gồm 9 test API luyện đọc/trò chơi/thời gian hoạt động và 3 test HTTP speech gateway mới. Sau bổ sung kiểm tra trường `seconds` do client tự gửi không ảnh hưởng thời gian, chạy lại 9 test ReadingApiTests đạt. Test DB rollback; boundary tests dùng test double được khai báo rõ, không dùng dữ liệu giả trong ứng dụng. Một số test viết còn dùng nội dung seed tham khảo, nên dùng DB phát triển. Không reset DB để chạy test.
+
+## Luyện đọc, PhoWhisper và trò chơi (V8)
+
+FastAPI tải model local; Java chuyển tiếp audio qua multipart, kiểm tra response DTO rồi so sánh nội dung **phía server**. Chỉ đánh giá độ khớp văn bản nhận diện, không chấm âm vị/thanh điệu hoặc tự tạo confidence. Giữ dấu tiếng Việt, chuẩn hóa NFC/hoa thường/dấu câu/khoảng trắng, căn chỉnh từ khớp, thay thế, thiếu và thừa. Với chữ cái có tên chữ và các dạng đọc chấp nhận rõ trong học liệu; `ă` và `â` không bị đổi thành `á` hay `ớ`.
+
+Học liệu có phiên bản trong `src/main/resources/reading/catalog.json`: 9 bài, 109 nội dung, gồm đủ 29 chữ cái và từ/câu/động vật/cây/hoa/quả/đồ vật/thiên nhiên. Chữ cái có `exampleText` là ví dụ minh họa riêng, còn `sampleText` là nội dung nghe/đọc và `acceptedTexts` là những dạng đọc được chấp nhận; ví dụ không tự trở thành đáp án. Đây là nội dung đọc riêng, không khôi phục hoặc sửa bài viết admin đã xóa. ID học liệu phải giữ ổn định vì lịch sử V8 tham chiếu ID này và lưu snapshot nội dung mẫu.
+
+| API | Chức năng |
+| --- | --- |
+| `GET /api/speech/health` | PARENT: trạng thái speech được lọc thông tin nội bộ |
+| `POST /api/speech/transcribe` | PARENT: multipart `file`, chỉ nhận transcript, không lưu lượt |
+| `GET /api/reading/lessons`, `/lessons/{id}`, `/items/{id}` | JWT: đọc học liệu từ catalog server |
+| `POST /api/reading/attempts` | PARENT: multipart `file`, `studentId`, `itemId`, `requestId` UUID; nhận dạng, đối chiếu và lưu |
+| `GET /api/reading/attempts/{id}` | PARENT sở hữu: chi tiết lượt đọc |
+| `GET /api/reading/students/{id}/history?page=0` | PARENT sở hữu: lịch sử 20 lượt/trang |
+| `GET /api/reading/students/{id}/summary` | PARENT sở hữu: tiến độ, thời lượng bản ghi, 7 ngày, streak, phần thưởng và bộ sưu tập |
+| `POST /api/reading/students/{id}/activity` | PARENT sở hữu: JSON `sessionId` UUID và `event` START/PULSE/END, ghi thời gian bằng đồng hồ server |
+| `POST /api/reading/games` | PARENT: JSON `studentId`, `type`, `difficulty` 1–3; tạo 5 câu hỏi server-owned |
+| `GET /api/reading/games/{id}` | PARENT sở hữu: tiếp tục phiên trò chơi |
+| `POST /api/reading/games/{id}/answers` | PARENT sở hữu: JSON `requestId`, `questionIndex` và đáp án phù hợp; server kiểm tra |
+
+Giới hạn audio 10 MiB, tối đa 30 giây; Java kiểm tra MIME allowlist, FastAPI đối chiếu container/codec và giải mã. HTTP connect timeout 5 giây, request speech 100 giây. Không chuyển nguyên error body nội bộ sang trình duyệt. Lỗi AI/transcript rỗng/kết quả không hợp lệ không ghi lượt hoặc tiến độ. Bản ghi âm thô được xử lý tạm thời, không lưu trong DB hay đĩa backend.
+
+V8 tạo `reading_attempts`, `reading_progress`, `reading_game_sessions`, `reading_game_answers`; dùng chung hồ sơ `students`. Không thêm AUDIO vào source của bài viết và không thay model task viết tay. Gọi inference ngoài transaction; lưu attempt/progress trong transaction, khóa hồ sơ bé. Unique `(student_id,request_id)` và hash payload cho phép retry cùng bản ghi trả lại đúng attempt, tái sử dụng mã cho payload khác trả 409. Lượt game cũng có request UUID/hash và unique câu hỏi; bản ghi đọc làm bằng chứng game chỉ được dùng một lần. PARENT không xóa hồ sơ đã có đọc/game; ADMIN xóa tài khoản thì FK V8 dọn dữ liệu tương ứng.
+
+7 trò chơi: `LISTEN_CHOOSE`, `PICTURE_READ`, `FIND_LETTER`, `SPELL_WORD`, `LISTEN_REPEAT`, `SECRET`, `MATCH_PAIRS`. SECRET dùng 6 động vật có tiếng kêu; hai trò đọc cần attempt mới của đúng bé/nội dung sau lúc tạo phiên, server xác minh kết quả. Không nhận cờ đúng/sai hoặc điểm thưởng từ client. Phiên hoàn thành mới nhận sao (1/2/3 khi đúng ít nhất 1/3/5 câu), XP = 5 + 5 × số câu đúng; lượt luyện đọc góp 2 XP cho mỗi nội dung/ngày có bản ghi thực. Không thưởng sao chỉ vì ASR nhận ra từ. Thời lượng báo cáo là tổng thời lượng **bản ghi**, không phải tổng thời gian học; bài hoàn thành khi mọi nội dung trong bài có lượt luyện thực, không đồng nghĩa phát âm chuẩn.
+
+V9 bổ sung `reading_activity_sessions` và `summary.studySeconds`: ước lượng tổng thời gian học đang hoạt động, tách khỏi `recordedSeconds`. START chỉ mở phiên, không cộng thời gian; mỗi PULSE/END dùng chênh lệch đồng hồ server, tối đa 30 giây; START/END gửi lại không cộng trùng. Khóa hồ sơ và mốc `credited_until_at` tránh cộng chồng khoảng thời gian khi nhiều tab cùng mở. Frontend chỉ gửi heartbeat 15 giây khi trang hiện và có tương tác gần đây; tab ẩn/đóng gửi END. Server không nhận số giây tùy ý từ client, không cộng XP/sao theo thời gian và không thể xác nhận mức độ tập trung của trẻ từ heartbeat. Chỉ mở trang mà chưa đọc/chơi không khiến hồ sơ bị khóa xóa; FK dọn phiên tương ứng khi hồ sơ được xóa.

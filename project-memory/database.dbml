@@ -358,3 +358,81 @@ Table homework_submission_pages {
     (evaluation_id, page_number) [unique]
   }
 }
+
+// ============ LUYỆN ĐỌC & TRÒ CHƠI (V8) ============
+// Học liệu có ID ổn định tại backend/src/main/resources/reading/catalog.json.
+// Không dùng submissions/student_progress viết tay để ghi kết quả đọc.
+// Các FK V8 tới students có ON DELETE CASCADE; xóa hồ sơ qua PARENT vẫn chặn khi có lịch sử.
+Table reading_attempts {
+  id bigint [pk, increment]
+  student_id bigint [not null, ref: > students.id]
+  request_id char(36) [not null]
+  payload_sha256 char(64) [not null]
+  item_id varchar(80) [not null]
+  lesson_id varchar(80) [not null]
+  expected_text varchar(255) [not null]
+  transcript text [not null]
+  comparison_json json [not null, note: 'Đối chiếu văn bản giữ dấu, không phải chấm phát âm']
+  is_matched boolean [not null]
+  duration_seconds double [not null]
+  processing_time_ms double [not null]
+  model_name varchar(128) [not null]
+  model_sha256 char(64) [not null]
+  created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  indexes {
+    (student_id, request_id) [unique]
+    (student_id, created_at, id)
+  }
+}
+
+Table reading_progress {
+  student_id bigint [not null, ref: > students.id]
+  item_id varchar(80) [not null]
+  attempts int [not null, default: 0]
+  matched_attempts int [not null, default: 0]
+  last_attempt_at datetime(6) [not null]
+  indexes { (student_id, item_id) [pk] }
+}
+
+Table reading_game_sessions {
+  id char(36) [pk]
+  student_id bigint [not null, ref: > students.id]
+  game_type varchar(30) [not null]
+  difficulty tinyint [not null]
+  plan_json json [not null]
+  answered tinyint [not null, default: 0]
+  correct tinyint [not null, default: 0]
+  stars tinyint [not null, default: 0]
+  xp int [not null, default: 0]
+  started_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  completed_at datetime(6)
+  indexes { (student_id, started_at) }
+}
+
+Table reading_game_answers {
+  id bigint [pk, increment]
+  session_id char(36) [not null, ref: > reading_game_sessions.id]
+  question_index tinyint [not null]
+  request_id char(36) [not null]
+  payload_sha256 char(64) [not null]
+  is_correct boolean [not null]
+  reading_attempt_id bigint [unique, ref: > reading_attempts.id]
+  created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  indexes {
+    (session_id, question_index) [unique]
+    (session_id, request_id) [unique]
+  }
+}
+
+// V9: Ước lượng thời gian học đang hoạt động từ heartbeat bằng đồng hồ server.
+// Không nhận số giây từ client, không dùng thời gian để cộng phần thưởng.
+Table reading_activity_sessions {
+  id char(36) [pk]
+  student_id bigint [not null, ref: > students.id]
+  started_at datetime(6) [not null]
+  last_seen_at datetime(6) [not null]
+  credited_until_at datetime(6) [note: 'Mốc chống cộng trùng giữa các tab']
+  ended_at datetime(6)
+  total_seconds double [not null, default: 0]
+  indexes { (student_id, started_at) }
+}

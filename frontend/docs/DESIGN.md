@@ -44,11 +44,11 @@ JWT dùng sessionStorage của tab; ID bé được chọn gắn theo ID tài kh
 - `submissions`, `student_progress`: lưu bài/kết quả/lỗi và cập nhật lượt/điểm theo bé; lỗi AI không tạo bài hoàn thành giả. Có trang xem lại riêng.
 - `error_types`: CRUD mã/tên/mẫu phản hồi, xem trước lời nhắn cho bé. Lỗi đã dùng được bảo toàn.
 - `ai_models`: gắn model path/version đã xử lý và hiển thị readiness; chưa có CRUD phiên bản model.
-- `submission_errors`: báo từng lỗi trong chi tiết, nhóm lỗi trên trang phụ huynh, danh sách bài cần xem lại cho admin. Chuông dẫn tới báo cáo trong app, chưa có push/email/đã đọc.
+- `submission_errors`: báo từng lỗi trong chi tiết, nhóm lỗi trên trang phụ huynh, danh sách bài cần xem lại cho admin. Thông báo lưu DB, có đếm chưa đọc/polling/đánh dấu đã đọc; chưa có email/push.
 
 Model word là CTC mức từ, UI chốt từng từ để tránh gán nhầm toàn trang cho model từ. Các tiêu chí thiếu dữ liệu để NULL và hiển thị “—”; không dùng confidence làm điểm đẹp chữ. Điểm từ hình học mẫu được chú thích là tham khảo, nhận dạng-only không được coi là thành thạo viết. Độ tin cậy thấp nhắc phụ huynh kiểm tra, không khẳng định lỗi của trẻ.
 
-Backend hiện không đổi schema. Chưa có cột daily_goal nên không hiển thị form lưu mục tiêu vào database.
+Mục tiêu hằng ngày và kế hoạch ở `/ke-hoach` đã dùng API/database V4 (`student_goals`, `practice_plans`, `practice_plan_items`), có `DailyGoal`/`TodayPlan` trên dashboard và phần viết. Không áp dụng mô tả cũ “chưa có form lưu mục tiêu”.
 
 Ngày 25/11/2026: người dùng đổi chính sách xóa bài học. Hộp xác nhận ghi “Xóa vĩnh viễn”, số nội dung của bài và toàn bộ bài viết/kết quả/lỗi/tiến độ liên quan sẽ bị xóa, không thể hoàn tác. ADMIN không cần chuyển nội dung trước khi xóa bài. Sau khi xóa, thư viện được tải lại; số liệu parent thay đổi theo dữ liệu còn lại khi tải lại trang. Quyền PARENT vẫn giới hạn hồ sơ riêng và không được gọi API xóa bài. Xóa riêng item/error type chưa thay đổi chính sách.
 
@@ -56,4 +56,31 @@ Các trang admin ở `src/pages/admin/`, canvas dùng lại ở `src/components/
 
 ## Xác minh
 
-Build/lint, kiểm tra API trên MySQL thật và E2E bằng Google Chrome. E2E kiểm tra đăng ký/CRUD/reload/chuyển bé/đăng xuất, lỗi mạng và tràn ngang ở 375px. Màn AI chưa triển khai, không coi kết quả kiểm tra auth/dữ liệu là kiểm tra nhận dạng chữ.
+Build/lint và E2E có các bộ auth/gia đình/admin, mô hình viết thật và ba chế độ canvas. Module đọc có bộ E2E riêng; kết quả chạy cụ thể ở `project-memory/STATUS.md`. Kiểm tra auth/dữ liệu không thay thế kiểm tra inference, micro và chất lượng nhận dạng.
+
+## Module học đọc — 30/11/2026
+
+`/hoc-doc/*` được lazy-load bên cạnh phần viết trong `App.tsx`, giữ React/Vite/CSS hiện tại. `ReadingPage.css` scope `.reading-module` và tiền tố `rd-`; không đổi canvas hoặc công thức chấm viết. Cùng JWT/WorkspaceProvider, nhưng thư viện đọc, lịch sử đọc, thống kê và game là DTO/API riêng. Bản đồ có 6 khu: chữ cái, động vật, cây/hoa/thiên nhiên, hoa quả, đồ vật, từ/câu; các trang trò chơi, thành tích, hành trình và góc ba mẹ nối từ cùng menu.
+
+Thẩm mỹ: nền sáng ấm, card bo tròn, lavender/peach/mint/rose/blue/yellow, Fredoka + Nunito và Pip có chuyển động nhẹ. Cảnh bản đồ và minh họa SVG local không cần tải ảnh bên ngoài. Minh họa phải đúng đối tượng: các trường hợp như cá/cá heo, tôm/cua, hươu/hươu cao cổ, cây/quả, quả thông/thanh long có hình riêng; fallback sử dụng ký hiệu đúng của catalog, không lấy sách thay đồ vật chưa vẽ. Chuyển động tôn trọng tùy chọn sẵn có và prefers-reduced-motion. Layout có breakpoint điện thoại/tablet/desktop; ảnh kiểm tra lưu trong test-results được Git bỏ qua.
+
+| File | Trách nhiệm |
+| --- | --- |
+| `pages/ReadingPage.tsx` | Bản đồ, thư viện và bộ lọc, route luyện đọc, thành tích, thống kê/nhật ký và góc phụ huynh |
+| `pages/ReadingGames.tsx` | 7 trò với phiên/câu/đáp án/thưởng server, chạm/kéo thả, tiếp tục phiên khi tải lại |
+| `components/ReadingPractice.tsx` | Học liệu mẫu, ghi/nghe lại/chọn file, multipart, trạng thái lỗi/xử lý/kết quả, hủy khi rời màn |
+| `components/ReadingArt.tsx` | SVG phong cảnh và minh họa có nghĩa, dùng lại ở bài và trò chơi |
+| `components/reading-types.ts` | DTO cho catalog/attempt/summary/game |
+| `hooks/useAudioRecorder.ts` | Quyền micro, MediaRecorder, Blob/object URL, giới hạn, cleanup track |
+| `hooks/useReadingAudio.ts` | Một nguồn âm đang phát, TTS Việt có kiểm tra hỗ trợ, tiếng con vật, effect/nhạc tự tạo, mute/volume |
+| `hooks/useReadingActivity.ts` | Heartbeat START/PULSE/END theo hồ sơ, hiển thị trang và tương tác gần đây; thời gian tính ở server |
+
+Chữ cái phân biệt tên chữ (`sampleText`, dùng khi ghi âm) với từ ví dụ (`exampleText`, nghe riêng). Khi bé học từ/câu, `text` là nội dung cần đọc. Máy chủ quyết định transcript/đối chiếu/lưu; client không dùng tên mẫu để tạo transcript. RequestId giữ cho retry cùng bản ghi; lỗi không thể đánh giá được hiển thị thân thiện, không chấm sai phát âm. Kết quả có màu cho từ khớp, thiếu, thừa, chưa khớp và raw transcript. Ngôn ngữ UI tránh gọi đây là điểm phát âm chuẩn.
+
+Nghe mẫu ưu tiên bản thu local khớp nguyên văn trong `public/reading-samples/manifest.json`; hiện có 8 MP3 CC0, còn thiếu 117/125 văn bản mẫu/ví dụ. Nếu không có hoặc không phát được bản thu, thử giọng vi-VN trên thiết bị rồi báo rõ nếu chưa hỗ trợ; không chọn ngôn ngữ khác hoặc từ khác. Tiếng con vật có nguồn và giấy phép local riêng, luôn phân biệt với đọc tên. Nhạc nền chỉ bắt đầu khi chọn bật. Controller `audio/readingAudio.ts` chung có generation/owner để hủy cả âm đang chờ, quản lý native player cùng nguồn mẫu/nhạc; volume/mute tác động ngay, không để bản ghi và âm khác phát chồng. Bài giọng nói trong trò chơi chỉ sang câu bằng attempt thật còn hiệu lực của kết quả hiện tại.
+
+Chặng 01/12 tăng các vùng chạm chính lên tối thiểu 44 px, làm tối chữ/nút để tăng tương phản và giữ màu pastel ở nền. Lỗi mạng/5xx khi mở lại trò chơi giữ phiên và có nút thử lại; chỉ bỏ phiên không tồn tại (404/410). Quyền micro còn chờ bị hủy khi tab ẩn, phản hồi request cũ không ảnh hưởng stream mới. Kiểm tra trình duyệt mới bao gồm phát local khi thiếu voice, hủy giữa các component và kiểm kích thước control ở 390 px.
+
+Huy hiệu, sao, XP, level, bộ sưu tập, lịch sử và biểu đồ lấy từ backend theo hồ sơ. Dữ liệu chưa tải hiển thị “—”/loading/lỗi; không dùng số tiến độ minh họa. Góc ba mẹ phân biệt “Thời gian học đang hoạt động” (`studySeconds`, heartbeat server đo) và “Thời lượng bản ghi” (`recordedSeconds`, tổng độ dài audio), cùng chữ/từ đã luyện, chuỗi ngày, nhật ký phân trang và kết nối thống kê viết. Chỉ theo dõi thời gian trên trang học đọc đang hiển thị và có tương tác gần đây; không thưởng theo thời gian hoặc tự tăng đồng hồ client. Summary tải mới khi đổi màn; nút Làm mới lấy giá trị server hiện tại. Hoàn thành hoạt động không đồng nghĩa đạt chuẩn phát âm.
+
+Giới hạn kiểm chứng: micro ảo trong automation chỉ kiểm tra API trình duyệt/lifecycle; vẫn cần thử micro vật lý, Safari/iOS, giọng TTS và khả năng nhận tiếng trẻ trên thiết bị đích. Không coi screenshot responsive hoặc transcript từ một audio thử là benchmark độ chính xác giáo dục.

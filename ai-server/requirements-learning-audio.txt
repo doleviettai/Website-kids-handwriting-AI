@@ -1,0 +1,2 @@
+# Offline generation of teaching audio only; ASR/handwriting dependencies stay pinned.
+edge-tts==7.4.2

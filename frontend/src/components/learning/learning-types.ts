@@ -1,0 +1,13 @@
+import type { ReadingItem } from '../reading-types'
+
+export type AgeBand = '3-4' | '5-6' | '6-7'
+export type LearningDomain = 'NUMBERS' | 'VIETNAMESE'
+export type LearningPreferences = { ageBand: AgeBand; difficulty: number; dailyMinutes: number }
+export type NumberItem = { id: string; value: number; text: string; spokenText: string; quantity: number; illustration: string; writingItemId: number | null; writingLessonId: number | null }
+export type NumberCatalog = { ageBand: AgeBand; maxNumber: number; items: NumberItem[]; activities: string[] }
+export type LearningChoice = { id: string; label: string; audioText: string | null; illustration: string | null; quantity: number | null }
+export type LearningQuestion = { index: number; type: string; promptText: string; audioText: string | null; illustration: string | null; quantity: number | null; numbers: (number | null)[]; operator: string | null; expression: string | null; parts: string[]; maskedText: string | null; choices: LearningChoice[]; readingItem: ReadingItem | null; leftItems: LearningChoice[]; rightItems: LearningChoice[]; memoryCards?: { id: string; faceUp: boolean; matched: boolean; label: string | null; audioText: string | null; illustration: string | null }[] }
+export type LearningSessionData = { id: string; studentId: number; domain: LearningDomain; activityType: string; ageBand: AgeBand; difficulty: number; totalQuestions: number; answered: number; correct: number; completed: boolean; stars: number; xp: number; question: LearningQuestion | null; lastAnswerCorrect: boolean | null; lastFeedback: string | null }
+export type LearningAnswer = { selectedId?: string; answer?: string; orderedIds?: string[]; pairs?: { leftId: string; rightId: string }[]; readingAttemptId?: number }
+export type LearningSummary = { studentId: number; numbers: { attempts: number; correctAttempts: number; practicedItems: number; completedSessions: number }; vietnamese: { attempts: number; correctAttempts: number; practicedItems: number; completedSessions: number }; rewards: { stars: number; xp: number; level: number }; preferences: LearningPreferences; studySeconds: number; recordedSeconds: number; dailyActiveMinutes: number; recommendedRemainingMinutes: number; days: { date: string; numberAnswers: number; vietnameseAnswers: number }[]; progress: { domain: string; itemId: string; attempts: number; correctAttempts: number; lastAttemptAt: string }[] }
+export type LearningHistory = { content: { id: string; domain: LearningDomain; activityType: string; answered: number; correct: number; stars: number; xp: number; startedAt: string; completedAt: string | null }[]; page: number; totalPages: number; totalElements: number }

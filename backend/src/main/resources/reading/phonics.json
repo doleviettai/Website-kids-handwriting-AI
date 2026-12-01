@@ -1,0 +1,20 @@
+[
+ {"itemId":"word-ba","onset":"b","rhyme":"a","parts":["bờ","a","ba"]},
+ {"itemId":"word-me","onset":"m","rhyme":"e","parts":["mờ","e","me","nặng","mẹ"]},
+ {"itemId":"word-be","onset":"b","rhyme":"e","parts":["bờ","e","be","sắc","bé"]},
+ {"itemId":"word-nha","onset":"nh","rhyme":"a","parts":["nhờ","a","nha","huyền","nhà"]},
+ {"itemId":"animal-cat","onset":"m","rhyme":"eo","parts":["mờ","eo","meo","huyền","mèo"]},
+ {"itemId":"animal-dog","onset":"ch","rhyme":"o","parts":["chờ","o","cho","sắc","chó"]},
+ {"itemId":"animal-chicken","onset":"g","rhyme":"a","parts":["gờ","a","ga","huyền","gà"]},
+ {"itemId":"animal-duck","onset":"v","rhyme":"it","parts":["vờ","it","vit","nặng","vịt"]},
+ {"itemId":"animal-cow","onset":"b","rhyme":"o","parts":["bờ","o","bo","huyền","bò"]},
+ {"itemId":"animal-fish","onset":"c","rhyme":"a","parts":["cờ","a","ca","sắc","cá"]},
+ {"itemId":"animal-shrimp","onset":"t","rhyme":"ôm","parts":["tờ","ôm","tôm"]},
+ {"itemId":"animal-crab","onset":"c","rhyme":"ua","parts":["cờ","ua","cua"]},
+ {"itemId":"animal-elephant","onset":"v","rhyme":"oi","parts":["vờ","oi","voi"]},
+ {"itemId":"animal-bee","onset":"","rhyme":"ong","parts":["ong"]},
+ {"itemId":"fruit-orange","onset":"c","rhyme":"am","parts":["cờ","am","cam"]},
+ {"itemId":"fruit-grape","onset":"nh","rhyme":"o","parts":["nhờ","o","nho"]},
+ {"itemId":"plant-leaf","onset":"l","rhyme":"a","parts":["lờ","a","la","sắc","lá"]},
+ {"itemId":"object-pen","onset":"b","rhyme":"ut","parts":["bờ","ut","but","sắc","bút"]}
+]

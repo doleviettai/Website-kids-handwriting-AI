@@ -1,6 +1,6 @@
 # NétXinh backend
 
-Spring Boot 4.2.0, Java 21, Gradle Wrapper, MySQL `kids_handwriting`, Flyway V1–V9. Backend quản lý tài khoản/hồ sơ, lớp/bài tập, luyện viết và luyện đọc; gọi FastAPI cho nhận dạng chữ viết tay hoặc PhoWhisper. Kết quả đọc lưu riêng, không cộng vào điểm hình học hay tiến độ viết tay.
+Spring Boot 4.2.0, Java 21, Gradle Wrapper, MySQL `kids_handwriting`, Flyway V1–V11. Backend quản lý tài khoản/hồ sơ, lớp/bài tập, luyện viết, luyện đọc, học số và hoạt động tiếng Việt mở rộng; gọi FastAPI cho nhận dạng chữ viết tay hoặc PhoWhisper. Kết quả đọc/số/hoạt động lưu riêng, không cộng vào điểm hình học hay tiến độ viết tay.
 
 ## Chạy
 
@@ -130,7 +130,7 @@ Tọa độ lưu chuẩn 900 × 420 để xem lại. Model CTC train theo từ: 
 
 Phản hồi ghép từ `error_types` trong database; câu khích lệ khi không lỗi nằm ở `app.scoring.positive-feedback`. Hệ số nằm trong `ScoringProperties`/application.yaml. `LOW_CONFIDENCE` là yêu cầu người lớn kiểm tra, không kết luận bé viết sai. Thông báo là trang/chuông trong web, có nút làm mới; chưa có email, push, trạng thái đã đọc hoặc thông báo thời gian thực.
 
-Kiểm tra Java ngày 30/11/2026: `./gradlew.bat test bootJar` đạt **44/44 test**, bao gồm 9 test API luyện đọc/trò chơi/thời gian hoạt động và 3 test HTTP speech gateway mới. Sau bổ sung kiểm tra trường `seconds` do client tự gửi không ảnh hưởng thời gian, chạy lại 9 test ReadingApiTests đạt. Test DB rollback; boundary tests dùng test double được khai báo rõ, không dùng dữ liệu giả trong ứng dụng. Một số test viết còn dùng nội dung seed tham khảo, nên dùng DB phát triển. Không reset DB để chạy test.
+Kiểm tra Java ngày 01/12/2026: `./gradlew.bat test bootJar` đạt **57/57 test**, gồm 44 test trước và 7 test học số + 6 test hoạt động tiếng Việt/thẻ nhớ mới. Có kiểm tra từ chối ADD/ORDER cho nhóm tuổi nhỏ và thử thách mỗi ngày đúng nhóm tuổi. Các test dùng MySQL thật và rollback dữ liệu thử; boundary tests AI dùng test double được khai báo rõ, không dùng dữ liệu giả trong ứng dụng. Một số test viết còn dùng nội dung seed tham khảo, nên dùng DB phát triển. Không reset DB để chạy test.
 
 ## Luyện đọc, PhoWhisper và trò chơi (V8)
 
@@ -159,3 +159,28 @@ V8 tạo `reading_attempts`, `reading_progress`, `reading_game_sessions`, `readi
 7 trò chơi: `LISTEN_CHOOSE`, `PICTURE_READ`, `FIND_LETTER`, `SPELL_WORD`, `LISTEN_REPEAT`, `SECRET`, `MATCH_PAIRS`. SECRET dùng 6 động vật có tiếng kêu; hai trò đọc cần attempt mới của đúng bé/nội dung sau lúc tạo phiên, server xác minh kết quả. Không nhận cờ đúng/sai hoặc điểm thưởng từ client. Phiên hoàn thành mới nhận sao (1/2/3 khi đúng ít nhất 1/3/5 câu), XP = 5 + 5 × số câu đúng; lượt luyện đọc góp 2 XP cho mỗi nội dung/ngày có bản ghi thực. Không thưởng sao chỉ vì ASR nhận ra từ. Thời lượng báo cáo là tổng thời lượng **bản ghi**, không phải tổng thời gian học; bài hoàn thành khi mọi nội dung trong bài có lượt luyện thực, không đồng nghĩa phát âm chuẩn.
 
 V9 bổ sung `reading_activity_sessions` và `summary.studySeconds`: ước lượng tổng thời gian học đang hoạt động, tách khỏi `recordedSeconds`. START chỉ mở phiên, không cộng thời gian; mỗi PULSE/END dùng chênh lệch đồng hồ server, tối đa 30 giây; START/END gửi lại không cộng trùng. Khóa hồ sơ và mốc `credited_until_at` tránh cộng chồng khoảng thời gian khi nhiều tab cùng mở. Frontend chỉ gửi heartbeat 15 giây khi trang hiện và có tương tác gần đây; tab ẩn/đóng gửi END. Server không nhận số giây tùy ý từ client, không cộng XP/sao theo thời gian và không thể xác nhận mức độ tập trung của trẻ từ heartbeat. Chỉ mở trang mà chưa đọc/chơi không khiến hồ sơ bị khóa xóa; FK dọn phiên tương ứng khi hồ sơ được xóa.
+
+## Học số và hoạt động tiếng Việt mở rộng (V10/V11)
+
+V10 tạo `learning_preferences`, `learning_sessions`, `learning_answers`, `learning_progress`; V11 tạo `learning_memory_moves` để lưu chính xác từng lượt lật thẻ và chống gửi lặp. Dùng chung `users/students`, giữ toàn bộ migration V1–V9 và chức năng viết/đọc. Tổng 31 bảng nghiệp vụ, không tính `flyway_schema_history`.
+
+| API | Quyền/chức năng |
+| --- | --- |
+| `GET /api/learning/numbers?ageBand=3-4` | PARENT: số 0–10/20/100 theo nhóm tuổi 3–4/5–6/6–7 |
+| `GET /api/learning/vietnamese` | PARENT: 8 hoạt động và 18 ví dụ âm đầu/vần/đánh vần đã biên soạn |
+| `GET/PUT /api/learning/students/{id}/preferences` | PARENT sở hữu: nhóm tuổi, độ khó 1–3, thời lượng gợi ý 5–30 phút/ngày |
+| `POST /api/learning/sessions` | PARENT: `studentId,domain,activityType,ageBand,difficulty,requestId` UUID |
+| `GET /api/learning/sessions/{id}` | PARENT sở hữu: tiếp tục phiên 5 câu hỏi |
+| `POST /api/learning/sessions/{id}/answers` | PARENT sở hữu: `requestId,questionIndex` và `selectedId`/`answer`/`orderedIds`/`pairs` phù hợp |
+| `POST /api/learning/sessions/{id}/reveal` | PARENT sở hữu: `requestId,questionIndex,cardId`; server quản lý lật/ghép thẻ |
+| `GET /api/learning/students/{id}/summary` | PARENT sở hữu: tiến độ số/tiếng Việt, phần thưởng tổng hợp đọc+hoạt động, thời gian thật, thời lượng gợi ý còn lại |
+| `GET /api/learning/students/{id}/history?page=0` | PARENT sở hữu: 20 phiên/trang |
+| `POST /api/learning/students/{id}/activity` | Alias heartbeat dùng cùng bộ đếm V9; không tạo thời gian hoặc thưởng từ số giây client gửi |
+
+Số có tên đọc tiếng Việt chính xác 0–100 (`mười lăm`, `hai mươi mốt`, `hai mươi tư`, `một trăm`). Nhóm tuổi giới hạn nội dung, độ khó có thể giảm phạm vi; không tự suy đoán tuổi từ hồ sơ. Liên kết luyện viết số chỉ trả `writingItemId/writingLessonId` nếu có nội dung DIGIT thật từ 0–9 trong DB; số 10 trở lên không được đưa vào model chữ đơn để giả chấm đúng. Nội dung số mà admin đã xóa không được tự seed lại. Tracing không được ghi đúng/sai hoặc thưởng nếu chưa qua model thật.
+
+Domain `NUMBERS` hỗ trợ COUNT, MATCH, COMPARE, ORDER_ASC, ORDER_DESC, LISTEN, MISSING_NUMBER, ADD, SUB và DAILY_CHALLENGE. Nhóm 3–4 chỉ COUNT/LISTEN; nhóm 5–6 thêm MATCH/COMPARE/MISSING_NUMBER; nhóm 6–7 mới mở sắp xếp và cộng/trừ. Catalog trả đúng hoạt động được phép, API từ chối tạo hoạt động ngoài nhóm tuổi. DAILY_CHALLENGE luôn có, nhưng năm câu được chọn theo nhóm tuổi; phiên đã lưu giữ nguyên kế hoạch, không tính lại kết quả cũ. Hình đếm luân phiên quả táo, mèo, hoa và cặp sách, không thay số lượng hay đáp án. Phép cộng/trừ chỉ trong 0–10, không kết quả âm. Server tạo kế hoạch, giữ đáp án, kiểm tra lựa chọn/cặp/sắp xếp, lưu đáp án và tiến độ trong transaction có khóa hồ sơ. Tạo phiên và trả lời đều có UUID/hash chống lặp, cùng UUID cho payload khác trả 409. DAILY_CHALLENGE cố định một phiên cho mỗi bé/domain/ngày server; mở lại không tạo thêm sao.
+
+Domain `VIETNAMESE` hỗ trợ INITIAL_SOUND, RHYME, BLEND, IMAGE_WORD, AUDIO_MEMORY, MISSING_LETTER, MISSING_NUMBER và DAILY_CHALLENGE. `reading/phonics.json` lưu âm đầu/vần/các bước đánh vần, bao gồm tên dấu thanh khi cần; nhận xét chỉ nói về đáp án hoạt động, không tạo điểm âm vị/phát âm bằng PhoWhisper. Thẻ AUDIO_MEMORY ẩn nội dung trước khi lật, giữ cặp đã khớp; hai thẻ chưa khớp được đóng khi lật thẻ tiếp theo. Server chỉ tự hoàn thành câu khi đã ghép đủ; câu có lần nhầm không được tính đúng tuyệt đối. Client không thể gọi `/answers` để tự báo hoàn thành memory. Trò hoàn thành 5 câu mới nhận XP/sao theo cùng quy tắc 5 + 5 × số câu đúng; không thưởng theo thời gian.
+
+`summary.dailyActiveMinutes` lấy từ các phiên heartbeat server của ngày; `recommendedRemainingMinutes` là gợi ý nghỉ/học tiếp theo tùy chọn phụ huynh, không khẳng định đo sự tập trung hay chặn cứng. `practicedItems` là số nội dung/khái niệm đã luyện, không phải tuyên bố trẻ đã thành thạo từng số. Phụ huynh không xóa hồ sơ có phiên học mới; xóa tài khoản ADMIN dọn dữ liệu V10/V11 theo FK cascade.

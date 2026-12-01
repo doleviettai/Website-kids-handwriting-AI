@@ -436,3 +436,75 @@ Table reading_activity_sessions {
   total_seconds double [not null, default: 0]
   indexes { (student_id, started_at) }
 }
+
+// ============ HỌC SỐ VÀ TIẾNG VIỆT MỞ RỘNG (V10/V11) ============
+// Các FK students/session có ON DELETE CASCADE trong migration.
+Table learning_preferences {
+  student_id bigint [pk, ref: > students.id]
+  age_band varchar(3) [not null, default: '3-4', note: '3-4, 5-6 hoặc 6-7; không suy đoán tuổi']
+  difficulty tinyint [not null, default: 1]
+  daily_minutes tinyint [not null, default: 10]
+  updated_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+}
+
+Table learning_sessions {
+  id char(36) [pk]
+  student_id bigint [not null, ref: > students.id]
+  request_id char(36) [not null]
+  payload_sha256 char(64) [not null]
+  domain varchar(20) [not null, note: 'NUMBERS / VIETNAMESE']
+  activity_type varchar(40) [not null]
+  age_band varchar(3) [not null]
+  difficulty tinyint [not null]
+  plan_json json [not null, note: 'Câu hỏi và đáp án server; DTO không trả đáp án riêng']
+  state_json json [note: 'Trạng thái thẻ nhớ do server quản lý']
+  daily_date date
+  answered tinyint [not null, default: 0]
+  correct tinyint [not null, default: 0]
+  stars tinyint [not null, default: 0]
+  xp int [not null, default: 0]
+  started_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  completed_at datetime(6)
+  indexes {
+    (student_id, request_id) [unique]
+    (student_id, domain, daily_date) [unique]
+    (student_id, started_at, id)
+  }
+}
+
+Table learning_answers {
+  id bigint [pk, increment]
+  session_id char(36) [not null, ref: > learning_sessions.id]
+  question_index tinyint [not null]
+  request_id char(36) [not null]
+  payload_sha256 char(64) [not null]
+  item_key varchar(100) [not null]
+  answer_json json [not null]
+  is_correct boolean [not null]
+  created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  indexes {
+    (session_id, request_id) [unique]
+    (session_id, question_index) [unique]
+  }
+}
+
+Table learning_progress {
+  student_id bigint [not null, ref: > students.id]
+  domain varchar(20) [not null]
+  item_key varchar(100) [not null]
+  attempts int [not null, default: 0]
+  correct_attempts int [not null, default: 0]
+  last_attempt_at datetime(6) [not null]
+  indexes { (student_id, domain, item_key) [pk] }
+}
+
+Table learning_memory_moves {
+  id bigint [pk, increment]
+  session_id char(36) [not null, ref: > learning_sessions.id]
+  question_index tinyint [not null]
+  request_id char(36) [not null]
+  payload_sha256 char(64) [not null]
+  card_id varchar(80) [not null]
+  created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  indexes { (session_id, request_id) [unique] }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   BrowserRouter,
@@ -46,6 +46,9 @@ import { useNotifications } from './hooks/useNotifications'
 import { gradeLabels } from './data'
 import './App.css'
 import './ConnectedApp.css'
+import './pages/ReadingPage.css'
+
+const ReadingPage = lazy(() => import('./pages/ReadingPage').then((module) => ({ default: module.ReadingPage })))
 
 function ProtectedWorkspace() {
   const auth = useAuth(),
@@ -236,6 +239,7 @@ function Shell() {
         ]
       : [
         { to: '/', icon: 'home', label: 'Góc học tập', end: true },
+        { to: '/hoc-doc', icon: 'volume', label: 'Thế giới học đọc', end: false },
         { to: '/bai-hoc', icon: 'book', label: 'Bài học của bé', end: false },
         {
           to: '/luyen-tap/chu-don',
@@ -435,6 +439,7 @@ function Shell() {
             </span>
           </div>
           <div className="topbar-actions">
+            {!admin && !teacher && <nav className="rd-module-switch" aria-label="Chọn hoạt động học"><Link to="/hoc-doc" className={pathname.startsWith('/hoc-doc') ? 'is-active' : ''}>Học đọc</Link><Link to="/luyen-tap/chu-don" className={!pathname.startsWith('/hoc-doc') ? 'is-active' : ''}>Luyện viết</Link></nav>}
             {!admin && !teacher && (students.data?.length ?? 0) > 0 && (
               <label className="header-student-select">
                 <Icon name="user" size={17} />
@@ -537,6 +542,7 @@ export default function App() {
               }
             />
             <Route path="/bai-hoc" element={<LessonsPage />} />
+            <Route path="/hoc-doc/*" element={<RolePage role="PARENT"><Suspense fallback={<Loading message="Đang mở thế giới học đọc…" />}><ReadingPage /></Suspense></RolePage>} />
             <Route path="/bai-hoc/:lessonId" element={<LessonDetailPage />} />
             <Route path="/luyen-viet" element={<LegacyPracticeRoute />} />
             <Route

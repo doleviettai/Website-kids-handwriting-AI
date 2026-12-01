@@ -1,0 +1,14 @@
+{
+  "expectedTranscript": "mèo",
+  "language": "vi",
+  "speaker": "Jessica Nguyen",
+  "recorder": "Pamputt",
+  "source": "https://commons.wikimedia.org/wiki/File:LL-Q9199_(vie)-Jessica_Nguyen_(Pamputt)-m%C3%A8o.wav",
+  "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8e/LL-Q9199_%28vie%29-Jessica_Nguyen_%28Pamputt%29-m%C3%A8o.wav",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "modifications": "Resampled to mono 16kHz PCM16; no synthesized speech or transcript",
+  "durationSeconds": 1.0533125,
+  "sha256": "2c5531cb8e593416f7c53e6a6e139ca034e86e10cbeaf026fa5b28674a635721",
+  "purpose": "Integration smoke test only; not a benchmark or child speech evaluation"
+}

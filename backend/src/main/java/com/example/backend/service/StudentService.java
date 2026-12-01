@@ -46,7 +46,9 @@ public class StudentService {
         Student student = requireOwned(parentId, id);
         Long history = jdbc.queryForObject("SELECT COUNT(*) FROM submissions WHERE student_id=?", Long.class, id);
         Long progress = jdbc.queryForObject("SELECT COUNT(*) FROM student_progress WHERE student_id=?", Long.class, id);
-        if (history > 0 || progress > 0)
+        Long reading = jdbc.queryForObject("SELECT COUNT(*) FROM reading_attempts WHERE student_id=?", Long.class, id);
+        Long games = jdbc.queryForObject("SELECT COUNT(*) FROM reading_game_sessions WHERE student_id=?", Long.class, id);
+        if (history > 0 || progress > 0 || reading > 0 || games > 0)
             throw new ApiException(HttpStatus.CONFLICT, "Hồ sơ đã có lịch sử học. Ba mẹ có thể chỉnh sửa để giữ lại quá trình của bé.");
         entityManager.flush();
         jdbc.update("DELETE pi FROM practice_plan_items pi JOIN practice_plans p ON p.id=pi.plan_id WHERE p.student_id=?", id);

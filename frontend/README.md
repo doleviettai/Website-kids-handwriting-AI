@@ -56,7 +56,7 @@ Hồ sơ đã có lịch sử học được giữ lại, thao tác xóa sẽ nh
 
 Canvas hỗ trợ chuột/cảm ứng/bút, hoàn tác nét cuối, bỏ mẫu, hiện chữ gợi ý, xem thứ tự nét và tải JSON. Các số tròn thể hiện điểm bắt đầu và thứ tự nét; chữ font mờ chỉ là gợi ý, người quản trị chịu trách nhiệm tạo mẫu chuẩn. Để khung trống nếu chưa có mẫu. Khung lưu ở tọa độ 900 × 420 dù kích thước hiển thị thay đổi.
 
-Trong **Loại lỗi & phản hồi**, thêm mã duy nhất dạng `WRONG_SPACING`, tên tiếng Việt và lời góp ý; xem trước lời nhắn cho bé rồi lưu. Dữ liệu hiện chỉ được quản lý, chưa có model nào tự dùng/chấm bài.
+Trong **Loại lỗi & phản hồi**, thêm mã duy nhất dạng `WRONG_SPACING`, tên tiếng Việt và lời góp ý; xem trước lời nhắn cho bé rồi lưu. Pipeline viết thật lấy lời góp ý từ danh mục này theo mã lỗi nhận được; độ khớp nội dung và hình học tham khảo vẫn được phân biệt rõ.
 
 Xóa bài học có hộp xác nhận: **xóa vĩnh viễn bài, mọi nội dung trong bài và toàn bộ bài viết/kết quả/lỗi/tiến độ của các bé liên quan đến bài đó**. Không thể hoàn tác. Số lượng nội dung trong bài hiển thị ở lời xác nhận. Lịch sử và thành tích tổng hợp của phụ huynh sẽ thay đổi khi tải lại. Dữ liệu của các bài khác và hồ sơ các bé được giữ.
 
@@ -96,7 +96,53 @@ Canvas có tỷ lệ cố định theo mode ở cả desktop/mobile; giữ đi�
 
 Kết quả có hai loại: độ đúng nội dung khi chưa có mẫu; hoặc đối chiếu geometry với mẫu admin khi có. Phần không đủ cơ sở đánh giá hiển thị “—”. Đây không phải model chấm chữ đẹp đã kiểm định. Khi confidence thấp, thông báo yêu cầu ba mẹ kiểm tra bài thật trước khi kết luận bé sai. Nét mờ/gợi ý và đánh số không được đưa vào nhận dạng, chỉ dữ liệu bút của bé được gửi.
 
-Chuông header dẫn đến **Góc ba mẹ** hoặc **Bài viết & thông báo** của ADMIN. Ba mẹ xem nhóm lỗi thường gặp theo bé; admin lọc bài có lỗi, mở chi tiết và kiểm tra trạng thái ba model. Đây là thông báo trong web, làm mới khi vào trang/bấm làm mới, chưa có email/push hoặc đánh dấu đã đọc.
+Chuông header và trang `/thong-bao` lấy thông báo từ database, đếm chưa đọc, cập nhật khi đổi trang/focus và polling 60 giây; hỗ trợ đánh dấu đã đọc. Ba mẹ xem nhóm lỗi thường gặp theo bé; admin lọc bài có lỗi, mở chi tiết và kiểm tra trạng thái ba model. Chưa có email/push.
+
+## Học đọc tiếng Việt
+
+PARENT chọn **Thế giới học đọc** trên menu hoặc mở `/hoc-doc`. Module dùng chung phiên JWT và hồ sơ bé với phần viết; lối chuyển hoạt động nằm ở header desktop, menu và cuối bản đồ khám phá. Không cần đăng nhập lại khi chuyển đọc/viết.
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `/hoc-doc` | Bản đồ 6 khu khám phá và số liệu thật theo bé |
+| `/hoc-doc/the-gioi/alphabet` | 29 chữ hoa/thường, nghe tên chữ và ví dụ riêng |
+| `/hoc-doc/the-gioi/animals` | Từ động vật, lọc gần gũi/rừng/dưới nước/chim và côn trùng |
+| `/hoc-doc/the-gioi/plants` | Cây, các bộ phận, hoa và thiên nhiên |
+| `/hoc-doc/the-gioi/fruits` | Hoa quả |
+| `/hoc-doc/the-gioi/objects` | Đồ vật |
+| `/hoc-doc/the-gioi/sentences` | Từ quen thuộc và câu ngắn |
+| `/hoc-doc/luyen-doc/:itemId` | Nghe mẫu, ghi âm/chọn file, nhận diện và lưu bài đọc |
+| `/hoc-doc/tro-choi` | 7 trò nghe/chọn hình, đọc tên, tìm chữ, ghép chữ, đọc theo, nghe tiếng con vật và nối hình/từ |
+| `/hoc-doc/thanh-tich` | Sao, XP, cấp, huy hiệu và bộ sưu tập từ backend |
+| `/hoc-doc/hanh-trinh`, `/hoc-doc/ba-me` | Nhật ký phân trang, biểu đồ, thống kê đọc và liên kết kết quả viết |
+
+Học liệu được lấy từ `GET /api/reading/lessons`; nguồn catalog thuộc backend. Chữ cái dùng `sampleText` là tên chữ cần đọc; `exampleText` và hình ví dụ là học liệu riêng, không tự thay đáp án. Hình được vẽ bằng SVG local trong `ReadingArt.tsx`; phần chưa có SVG dùng đúng ký hiệu minh họa từ catalog, không thay bằng hình của vật khác.
+
+`ReadingPractice` gọi `useAudioRecorder(30)`: xin quyền micro, ghi tối đa 30 giây, dừng/ghi lại/nghe lại hoặc chọn bản ghi có sẵn. Trình duyệt cần HTTPS hoặc localhost và micro khả dụng. Hook tự dừng track khi rời trang, đổi bài/bé hoặc tab bị ẩn. File vượt dung lượng, định dạng không hỗ trợ, quyền bị từ chối và lỗi mạng đều hiển thị; backend tiếp tục kiểm tra nội dung file/thời lượng thực.
+
+Luồng chính: multipart `file`, `studentId`, `itemId`, `requestId` → `POST /api/reading/attempts` → FastAPI/PhoWhisper thật → server đối chiếu và lưu → UI hiển thị transcript cùng từng từ khớp/chưa khớp. Giữ requestId cho việc gửi lại cùng bản ghi. Đổi bài/bé hủy request và bỏ kết quả cũ. Chỉ hiển thị đã lưu khi server trả bản ghi thành công; ASR không rõ/lỗi không tạo transcript giả.
+
+Trò chơi tạo phiên từ backend rồi gửi đáp án theo câu. Ghép chữ dùng chạm hoặc kéo thả; nối hình/từ có thao tác nút bằng bàn phím. Hai trò đọc tên/đọc theo gửi `readingAttemptId` của bài đọc thật; ghi lại hoặc đổi file sẽ vô hiệu kết quả cũ. Thưởng và đối chiếu được server xác minh. ID phiên được giữ trong sessionStorage theo bé/loại trò để tải lại có thể tiếp tục; điểm thưởng không được tự lưu ở frontend.
+
+`useReadingAudio` quản lý tiếng đọc mẫu tiếng Việt, tiếng con vật, hiệu ứng Web Audio tự tạo, nhạc nền chọn bật bằng thao tác và âm lượng/tắt tiếng đồng bộ giữa các màn. Tiếng con vật được phục vụ từ `/reading-audio/`, giấy phép ở [SOURCES.md](public/reading-audio/SOURCES.md); đây là tiếng kêu, khác với phát âm tên. TTS chỉ dùng khi thiết bị có giọng Việt; nếu thiếu hoặc file âm thanh không tải được, UI báo đúng lỗi để phụ huynh hỗ trợ. Không tự phát khi mở trang, không coi có nút nghe là đã kiểm chứng nghe được trên mọi thiết bị. Nghe mẫu/ghi âm/rời màn dừng âm thanh đang phát.
+
+Kết quả đọc chỉ là transcript và độ khớp nội dung, không phải đánh giá âm vị/thanh điệu hay điểm phát âm. Sao, XP và huy hiệu ghi nhận hoạt động thật. Độ chính xác ASR với giọng trẻ và khả năng nghe mẫu trên thiết bị đích cần được kiểm chứng riêng.
+
+### Bản đọc mẫu local — 01/12/2026
+
+Nút nghe ưu tiên MP3 giọng người thật trong `public/reading-samples/manifest.json`, khớp nguyên văn sau chuẩn hóa NFC/hoa thường. Hiện có **8 bản CC0**: ba, bò, chim, chó, cá, giày, hoa, mèo; nguồn/tác giả/hash tại [SOURCES.md](public/reading-samples/SOURCES.md). Không cần thiết bị có voice Việt để nghe các bản này. Những nội dung chưa có vẫn thử TTS tiếng Việt, sau đó báo rõ nếu không phát được. Chưa có bộ thu đầy đủ: còn **117/125 văn bản mẫu/ví dụ**; không dùng từ khác hoặc âm khác dấu để lấp chỗ trống.
+
+Controller `src/audio/readingAudio.ts` dùng chung cho mọi màn: đổi nguồn hủy cả yêu cầu đang chờ, native player nghe lại được quản lý cùng mẫu/tiếng con vật/nhạc, âm lượng và mute tác động ngay. Quyền micro tới muộn khi tab đã ẩn không được bật ghi âm; lỗi của yêu cầu cũ không dừng bản ghi mới. Lỗi mạng khi mở lại trò chơi giữ phiên để thử lại, không bắt chơi từ đầu.
+
+Script `ai-server/tools/fetch_reading_samples.py` tải tiếp nguồn CC0 có tên khớp, kiểm hash trước khi giữ file, giới hạn dung lượng/thời lượng và dừng khi nguồn trả 429. Kiểm tra các file đã có mà không gọi mạng, từ thư mục `ai-server/`:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -B tools/fetch_reading_samples.py --verify-only
+```
+
+Lượt 01/12: build/lint đạt và **21/21 E2E** đạt, gồm 8 bài mới trong `e2e/reading-audio.spec.ts`. Các test phát file audio thực, kiểm thời gian phát tăng, âm lượng/mute, hủy pending giữa màn, quyền micro đến muộn, resume game và fallback; không giả lập transcript thành công. Vẫn chưa kiểm chứng micro vật lý hoặc điện thoại/Safari thật.
+
+Góc ba mẹ phân biệt **Thời gian học đang hoạt động** (`studySeconds`) với **Thời lượng bản ghi** (`recordedSeconds`). `useReadingActivity` gửi START/PULSE/END khi module hiển thị và có tương tác trong 60 giây gần đây, heartbeat 15 giây; server đo thời gian, không nhận số giây tự khai từ client và không thưởng điểm theo thời gian mở trang. Ẩn trang, rời module hoặc đổi bé kết thúc khoảng đang hoạt động. Đây là thời gian hoạt động trên trang học đọc, không phải toàn bộ thời gian học ngoài thiết bị hoặc thời gian học viết. Summary được tải lại khi chuyển màn hoặc bấm Làm mới; không có bộ đếm tăng giả ở frontend.
 
 ## Đăng nhập và dữ liệu
 
@@ -122,7 +168,17 @@ npm run test:e2e
 
 Có thể đặt `E2E_BASE_URL` khi frontend dùng cổng khác. E2E kiểm tra desktop/375px, đăng ký, CRUD hồ sơ, tải lại, chuyển bé, thư viện, lỗi mạng, đăng xuất và CRUD nội dung quản trị/vẽ mẫu/feedback. Test admin đăng nhập bằng credentials trong cấu hình local và chỉ tạo/sửa/xóa dữ liệu thử có UUID riêng. Sau khi chạy, chỉ tài khoản/hồ sơ/nội dung giả của lần test đó được dọn bằng MySQL CLI. Test đọc kết nối từ cấu hình local, không chạy với database production. Không bật trace/video chứa token. Ảnh kiểm tra nằm trong `test-results/` được Git bỏ qua.
 
+Nếu tài khoản admin đã thay đổi sau seed, dùng runner local để tạo một ADMIN kiểm thử UUID tạm và tự dọn sau test, không đổi credentials đang dùng:
+
+```powershell
+node e2e/run-local-suite.cjs
+```
+
+Runner mặc định frontend15173, dùng JDK21 và BCrypt từ cache Gradle đã có sau khi chạy backend tests; đọc cả local.yaml/local.properties. Có thể đặt `E2E_BASE_URL`, `JAVA_HOME`, `MYSQL_CLI` cho môi trường khác. Bộ E2E hiện có13kịch bản; kết quả lượt toàn bộ và lượt kiểm tra bổ sung được ghi chính xác trong `project-memory/READING_ACCEPTANCE.md`.
+
 Test `e2e/recognition.spec.ts` cần FastAPI/model thật, gửi cả ba task rồi kiểm tra MySQL/parent/admin; chỉ dọn bài/lỗi/tiến độ/hồ sơ/tài khoản giả UUID do chính test đó tạo. Không coi test kỹ thuật là phép đo accuracy nhận dạng trên trẻ thực tế.
+
+`e2e/reading.spec.ts` kiểm tra module đọc tại 1440/768/390/360px, điều hướng/đổi bé/giữ phiên viết, vòng đời MediaRecorder và dừng track, từ chối micro, audio im lặng và lỗi mạng, transcript thật lưu/tải lại, 7 loại trò chơi và thưởng server. Kiểm thử ghi âm tự động dùng thiết bị micro ảo cho lifecycle, không tạo kết quả ASR giả; luồng nhận dạng cần audio tiếng Việt thật (`SPEECH_TEST_AUDIO`) và server thật. Nếu thiếu fixture audio, test nhận dạng tương ứng bỏ qua có lý do. Cần thử bổ sung micro vật lý và giọng đọc trên điện thoại/tablet đích. Kết quả chạy cụ thể được ghi ở `project-memory/STATUS.md`.
 
 `e2e/lesson-cascade.spec.ts` tạo riêng bài/nội dung và lịch sử fixture, kiểm tra hộp xác nhận xóa, quyền ADMIN, bài/nét/lỗi/tiến độ đã biến mất và hồ sơ bé vẫn còn. Chỉ dọn dữ liệu UUID của chính test. Có thể chạy riêng `npm run test:e2e -- admin-content.spec.ts lesson-cascade.spec.ts family.spec.ts` để kiểm tra thay đổi xóa bài mà không cần nạp model AI.
 

@@ -1,18 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { settings } from './local-settings'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
 const marker = randomUUID()
 const email = `e2e-${marker}@example.test`
 const title = `Bài thử xóa ${marker}`
-const settings = Object.fromEntries(
-  readFileSync('../backend/config/local.properties', 'utf8')
-    .split(/\r?\n/)
-    .filter((l) => l.includes('=') && !l.startsWith('#'))
-    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
-)
 let lessonId: number | null = null
 
 function sql(query: string) {

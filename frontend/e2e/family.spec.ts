@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { settings } from './local-settings'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
@@ -11,15 +11,6 @@ test.afterAll(() => {
   // Remove only the synthetic family created by this test run, never user data.
   if (!/^e2e-[a-f0-9-]+@example\.test$/.test(email))
     throw new Error('Unsafe test identity')
-  const settings = Object.fromEntries(
-    readFileSync('../backend/config/local.properties', 'utf8')
-      .split(/\r?\n/)
-      .filter((line) => line.includes('=') && !line.startsWith('#'))
-      .map((line) => [
-        line.slice(0, line.indexOf('=')),
-        line.slice(line.indexOf('=') + 1),
-      ]),
-  )
   const result = spawnSync(
     process.env.MYSQL_CLI || 'mysql',
     [

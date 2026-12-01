@@ -47,7 +47,7 @@ class BackendApplicationTests {
     @Test
     void migrationsSeedVietnameseContentAndBCryptAdminWithoutRunningModels() {
         assertThat(flyway.info().pending()).isEmpty();
-        assertThat(flyway.info().applied()).hasSize(7);
+        assertThat(flyway.info().applied()).hasSize(9);
         // Lessons and items are editable, including deletion with their history.
         // The health endpoint must reflect current data, not the original seed counts.
         assertThat(health.check().learningContent().get("lessons")).isEqualTo(lessons.count());
@@ -58,9 +58,10 @@ class BackendApplicationTests {
             assertThat(models.findByTaskAndIsActiveTrueOrderByIdAsc(task)).hasSize(1);
         }
         assertThat(models.findAll()).allMatch(model -> model.getModelPath() != null);
-        User admin = users.findByEmail(environment.getRequiredProperty("app.bootstrap.admin.email")).orElseThrow();
+        // Bootstrap values apply only on initial seed. Existing admins may change email/password.
+        User admin = users.findAll().stream().filter(user -> user.getRole() == UserRole.ADMIN).findFirst().orElseThrow();
         assertThat(admin.getRole()).isEqualTo(UserRole.ADMIN);
-        assertThat(encoder.matches(environment.getRequiredProperty("app.bootstrap.admin.password"), admin.getPasswordHash())).isTrue();
+        assertThat(admin.getPasswordHash()).matches("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}");
         assertThat(health.check().status()).isEqualTo("UP");
         assertThat(health.check().database()).isEqualTo("kids_handwriting");
         assertThat(health.check().aiEnabled()).isTrue();

@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .env
 logs/
+model/phowhisper-vivos-final-clean/
+tests/fixtures/*.wav
+!tests/fixtures/reading-speech.wav
+tests/fixtures/*.webm

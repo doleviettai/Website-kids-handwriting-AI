@@ -1,5 +1,6 @@
 # Trạng thái và bàn giao
 
+<<<<<<< HEAD
 Cập nhật cuối **01/12/2026**: đã nhập commit d3d2569 trên nhánh sync/nguyenvanhoang-d3d2569; frontend build/lint và15test backend liên quan đạt trên database thử. Database ứng dụng vẫn V1–V9. Các kết quả46test/E2E bên dưới thuộc từng lượt lịch sử được ghi rõ.
 
 ## Rẽ nhánh và nhập commit nguyenvanhoang d3d2569 — 01/12/2026
@@ -38,6 +39,8 @@ Cập nhật cuối **01/12/2026**: đã nhập commit d3d2569 trên nhánh sync
 - Frontend numbers/advanced đã có; sửa lỗi thông báo lưu bị unmount, alt ảnh lựa chọn lặp và tràn ngang phần vần. Kiểm tra cuối: `npm run build` và `npm run lint` đạt; `node e2e/run-local-suite.cjs e2e/learning.spec.ts` đạt **5/5 E2E** trong 52,6 giây. Năm bài bao phủ cấu hình số theo tuổi và 4 viewport, 9 hoạt động số với đáp án/phần thưởng server, 7 hoạt động phonics/thử thách hằng ngày, 5 vòng memory, responsive/navigation và hồi quy mở khu luyện viết. Harness đã xóa admin UUID tạm và fixture tự dọn gia đình UUID; dữ liệu tài khoản có sẵn không bị đụng đến.
 
 Cập nhật cuối **01/12/2026**: bổ sung âm đọc mẫu local và sửa vòng đời âm thanh/micro; **21/21 E2E đạt**. Module đọc/viết dùng chung hệ thống như trước. Báo cáo file/route/API, kết quả và giới hạn tại [READING_ACCEPTANCE.md](READING_ACCEPTANCE.md).
+=======
+>>>>>>> origin/nguyenvanhoang
 
 ## Chặng âm đọc mẫu và ổn định âm thanh — 01/12/2026
 

@@ -1,6 +1,18 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
-Cập nhật: 01/12/2026 — hợp nhất bản sửa backend local với module đọc từ origin/master. Nguồn: code, kiểm tra merge trong STATUS.md và kết quả nghiệm thu nhánh nguồn tại READING_ACCEPTANCE.md.
+Cập nhật: 01/12/2026 — đã tạo nhánh sync/nguyenvanhoang-d3d2569 và nhập commit d3d2569 theo yêu cầu. Kết quả kiểm tra local trong STATUS.md; database ứng dụng hiện vẫn V1–V9.
+
+## Nhập commit d3d2569 trên nhánh riêng — 01/12/2026
+
+Người dùng yêu cầu rẽ nhánh và kéo đúng `d3d2569e1d257965cd59b11bc4c5cd99cdeaa6f9` từ nguyenvanhoang. Đã fetch, tạo `sync/nguyenvanhoang-d3d2569` từ master `c43eb2e`, merge commit đích bằng merge commit `716a70e`. Master giữ nguyên, chưa push lên GitHub. Xung đột STATUS.md được gộp giữ cả hai phía; ba file tài liệu đang sửa trước khi nhập đã được stash tạm, khôi phục đầy đủ rồi dọn stash của lượt này.
+
+Code mới có audio player/học số/học nâng cao và V10–V11. Frontend build/lint đạt; backend bootJar và15test liên quan (NumberLearningApiTests, AdvancedLearningApiTests, DemoSeedMigrationTests) đạt trên schema thử riêng, migrate V1–V11 rồi dọn. Không áp dụng V10–V11 vào database ứng dụng trong lượt chỉ nhập code; database thật vẫn9migration success, checksum V7=260872067. Không chạy lại toàn bộ Java/AI/E2E hoặc xác minh âm thanh bằng tai; kết quả nghiệm thu âm thanh trong commit nguồn là lịch sử của nhánh nguồn.
+
+## Phục hồi checksum V7 trên máy local — 01/12/2026
+
+Người dùng gặp lỗi startup checksum V7 sau merge. Đã kiểm tra Git diff và tính lại checksum: bản `64bc5ce`=1069116084, bản merge=260872067; khác biệt chỉ khai báo collation bốn cột của bảng tạm, không đổi seed hoặc schema bảng thật. Đã backup schema local trước, cập nhật riêng history V7 success=1 từ đúng checksum cũ sang mới, đối chiếu V1–V6 không đổi. Không rerun V7, không tự repair/clean/baseline, không sửa file migration thêm lần nữa. Chi tiết và kiểm tra startup/V8–V9 ở STATUS.md; hướng dẫn đúng trường hợp checksum ở backend/README.md.
+
+Database máy này được xác nhận MySQL8.0.16/127.0.0.1:3306/kids_handwriting, V1–V9 success và26bảng nghiệp vụ. Toàn bộ46testJava/bootJar đạt; JAR khởi động và HTTP health UP trên cổng thử18080, đã dừng trước bàn giao. Số lượng tài khoản/hồ sơ/bài học/nội dung/bài viết/ghi danh có trước không đổi sau sửa và test. Các mô tả MySQL8.4.4/cổng3307 từ nhánh nguồn bên dưới là môi trường nghiệm thu trước merge; chưa chạy lại AI/frontend/E2E trong lượt checksum này.
 
 ## Gộp master local và origin/master — 01/12/2026
 

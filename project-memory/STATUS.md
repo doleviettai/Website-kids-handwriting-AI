@@ -1,6 +1,23 @@
 # Trạng thái và bàn giao
 
-Cập nhật cuối **01/12/2026**: đã giải quyết conflict khi merge origin/master với bản sửa backend local. Hai test migration sau gộp đạt trên database thử. Kết quả 21/21 E2E của module đọc/âm thanh bên dưới thuộc nhánh nguồn trước merge; báo cáo tại [READING_ACCEPTANCE.md](READING_ACCEPTANCE.md).
+Cập nhật cuối **01/12/2026**: đã nhập commit d3d2569 trên nhánh sync/nguyenvanhoang-d3d2569; frontend build/lint và15test backend liên quan đạt trên database thử. Database ứng dụng vẫn V1–V9. Các kết quả46test/E2E bên dưới thuộc từng lượt lịch sử được ghi rõ.
+
+## Rẽ nhánh và nhập commit nguyenvanhoang d3d2569 — 01/12/2026
+
+- Yêu cầu rõ của người dùng: tạo nhánh và kéo commit `d3d2569e1d257965cd59b11bc4c5cd99cdeaa6f9`. Đã fetch origin, xác nhận commit thuộc origin/nguyenvanhoang, parent d637891 đã có trong master.
+- Tạo `sync/nguyenvanhoang-d3d2569` từ master c43eb2e, merge đúng commit bằng `716a70e`. Chỉ STATUS.md xung đột; giữ nội dung lịch sử local và phần nâng cấp từ Hoàng. Commit merge là thao tác nhập commit theo yêu cầu mới của người dùng; không commit các tài liệu đang sửa sẵn, không push hoặc thay đổi master.
+- Ba file đang sửa trước lượt này (backend/README.md, PROJECT_CONTEXT.md, STATUS.md) đã được stash tạm và apply lại sau merge; đối chiếu từng dòng thêm của stash xác nhận còn đầy đủ, đã drop đúng stash do lượt này tạo. Giữ nguyên file local/model/credential.
+- Code nguồn bổ sung audio player, lộ trình số, hoạt động Tiếng Việt nâng cao, file giọng đọc và V10–V11. Chưa tự chỉnh sửa chức năng hoặc tạo lại âm thanh trong lượt nhập code.
+- Kiểm tra: frontend `npm run build` / `npm run lint` đạt; Java compile/bootJar và **15/15** test NumberLearningApiTests + AdvancedLearningApiTests + DemoSeedMigrationTests đạt trên schema UUID riêng. Migrate V1–V11 trên schema thử thành công; đã dọn root schema và schema con của test, không còn schema thử. Không chạy toàn bộ Java/AI/E2E; không coi số liệu QA nhập từ nhánh nguồn là kết quả kiểm lại local.
+- Database ứng dụng không đổi: vẫn9migration success, V7 checksum260872067. V10–V11 mới nằm trong code, sẽ được Flyway áp khi chạy backend với database đó. `git diff --check` đạt; chỉ các tài liệu trước đó và ghi chú bàn giao này còn chưa commit.
+
+## Sửa backend checksum V7 sau merge — 01/12/2026
+
+- Log startup mới khớp database: V7 applied1069116084/resolved260872067. Đã đối chiếu `git diff 64bc5ce HEAD -- V7...sql` và tính checksum từ bytes nguồn theo CRC32 từng dòng; khác biệt chỉ bốn cột VARCHAR trong bảng tạm có thêm collation giống default bảng.
+- Local MySQL8.0.16, schema kids_handwriting, V1–V7 success trước sửa. Đã backup trước tại `backend/build/migration-backups/` (Git ignore); cập nhật đúng một hàng V7 với điều kiện version/script/success/checksum cũ, transaction. So sánh V1–V6 trước/sau giống hệt, không chạy lại seed hoặc sửa bảng nghiệp vụ. Không ghi mật khẩu/token/dữ liệu trẻ vào tài liệu.
+- Không sửa Java, checkpoint, frontend hoặc nội dung migration. Đã thêm hướng dẫn SQL có điều kiện đúng cặp checksum trong backend/README.md; không bật tự repair hoặc bỏ validation.
+- Kiểm tra hoàn tất: `gradlew test bootJar` đạt **46/46**, 0 failure/error/skip. Flyway validate và migrate V8–V9 thành công trên local, đủ9migration success/26bảng nghiệp vụ. JAR mới khởi động cổng thử18080, `GET /api/system/health` HTTP200/status UP; đã dừng server thử, người dùng chạy lại IDE8080. Không sửa cổng hoặc dừng tiến trình IDE của người dùng.
+- Đối chiếu số lượng trước/sau: users/students/lessons/writing_items/submissions/classroom_enrollments giữ nguyên; checksum V1–V6 không đổi. Không còn schema test UUID. Backup nằm trong thư mục build bị Git bỏ qua, không commit/push. Chưa chạy lại AI/frontend/E2E vì lượt này chỉ sửa metadata Flyway và tài liệu.
 
 ## Xử lý conflict khi merge origin/master — 01/12/2026
 

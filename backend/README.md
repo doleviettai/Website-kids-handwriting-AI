@@ -51,6 +51,30 @@ Sau đó chạy `./gradlew.bat bootRun`. Không xóa bảng/schema, không tắt
 
 `DemoSeedMigrationTests` chạy toàn bộ V1–V7 trên hai schema UUID độc lập có default collation `utf8mb4_0900_ai_ci` / `utf8mb4_0900_as_cs`, kiểm tra 5 giáo viên, 50 phụ huynh, 67 bé/ghi danh/đánh giá, 5 lớp/bài tập và chạy lại SQL V7 không sinh trùng. Test cần quyền CREATE/DROP DATABASE cho schema thử; tự dọn trong `finally`, không clean database ứng dụng.
 
+### Checksum V7 khác sau merge origin/master — 01/12/2026
+
+Log `Applied to database: 1069116084` / `Resolved locally: 260872067` là trường hợp bản sửa V7 ngày27/11 đã chạy thành công, sau đó merge thêm khai báo collation cấp cột từ nhánh đọc. Đối chiếu commit `64bc5ce` với bản sau merge xác nhận chỉ bốn cột của `tmp_seed_students` có thêm `CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs`; bảng tạm vốn đã dùng cùng collation. Không có thay đổi INSERT dữ liệu hay schema bảng thật trong V7.
+
+Máy hiện tại đã sao lưu database vào `backend/build/migration-backups/` (Git ignore), cập nhật đúng một checksum V7 từ1069116084 sang260872067 và xác nhận checksum/trạng thái V1–V6 giữ nguyên. Không chạy lại seed V7. Khởi động bình thường để Flyway validate và áp dụng V8–V9.
+
+Máy khác gặp **đúng cặp checksum và đúng file V7 này**: dừng backend, sao lưu, đối chiếu diff trước khi dùng SQL sau trên đúng schema. Nếu checksum khác, cần kiểm tra riêng; không sửa đại trà hoặc tắt validation.
+
+```sql
+USE kids_handwriting;
+SELECT version, script, checksum, success
+FROM flyway_schema_history ORDER BY installed_rank;
+
+START TRANSACTION;
+UPDATE flyway_schema_history
+SET checksum = 260872067
+WHERE version = '7' AND success = 1 AND checksum = 1069116084
+  AND script = 'V7__Seed_demo_teachers_classrooms_and_parents.sql';
+SELECT ROW_COUNT() AS updated_v7_rows;
+COMMIT;
+```
+
+Kết quả mong đợi là một bản ghi; nếu0thì bản đã được sửa hoặc môi trường khác, không bỏ điều kiện để cập nhật ép. Đây là thao tác sửa metadata đã đối chiếu, không xóa dòng V7 thành công, không clean/baseline và không cài tự repair khi startup. Mọi thay đổi nghiệp vụ sau này thêm migration mới.
+
 Tài khoản admin local: email `admin@netxinh.local`, mật khẩu xem `app.bootstrap.admin.password` trong file local. Đổi fallback trong YAML không đổi mật khẩu đã seed vào MySQL. Tài khoản đăng ký qua web luôn là PARENT, không nhận role từ request.
 
 ## API hiện có

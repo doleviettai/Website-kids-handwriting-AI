@@ -1,0 +1,7 @@
+# Install alongside requirements.txt; keep the existing handwriting stack pinned.
+torch==2.9.1
+transformers==5.22.1
+safetensors==0.8.0
+soundfile==0.13.1
+av==16.0.1
+python-multipart==0.0.22

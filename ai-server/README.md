@@ -11,6 +11,77 @@ py -3.12 -m venv .venv
 
 Nếu venv và dependencies đã có trên máy hiện tại, chỉ cần dòng uvicorn. Không cần train lại. Mở [Swagger AI](http://127.0.0.1:8000/docs) và [trạng thái model](http://127.0.0.1:8000/health). Đợi thông báo startup complete trước khi gửi bài. CPU trên Windows được hỗ trợ, không cần CUDA.
 
+## PhoWhisper — Giai đoạn 2
+
+Module `app/speech/` dùng bộ model local `model/phowhisper-vivos-final-clean/`.
+Không huấn luyện, không tải model/tokenizer từ Internet, không đọc `training_args.bin`.
+Các API handwriting `/health`, `/recognize`, `/analyze` giữ nguyên hợp đồng cũ.
+
+Cài thêm dependency trong chính venv hiện có; không nâng cấp cả stack handwriting:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -c requirements.txt -r requirements-speech.txt
+```
+
+Dependency speech trực tiếp được ghim: torch 2.9.1, transformers 5.22.1 (khớp metadata
+artifact), safetensors 0.8.0, soundfile 0.13.1, av 16.0.1 và python-multipart 0.0.22.
+SciPy/Numpy đã thuộc môi trường handwriting. SoundFile giải mã WAV/FLAC; PyAV đóng gói
+codec cho Ogg/WebM/MP3/M4A nên không cần chương trình `ffmpeg` trên PATH.
+
+- `GET /speech/health`: `ready`, `unavailable` hoặc `disabled`; có `loadAttempts`.
+- `POST /speech/transcribe`: multipart/form-data, **một trường file tên `file`**.
+- Dung lượng file tối đa **10 MiB**, request tối đa thêm 64 KiB cho multipart.
+- Bản ghi dài **0,25–30 giây**, chuyển về mono/16.000 Hz. Kiểm tra MIME và container,
+  từ chối video, dữ liệu rỗng/hỏng, im lặng và dữ liệu vượt giới hạn.
+- Thành công: `status=success`, `transcript`, `language=vi`, `durationSeconds`,
+  `processingTimeMs`, `inferenceTimeMs`, `model`, `modelSha256`. Không có điểm phát âm.
+- Lỗi: `status=error`, `error.code`, `error.message`, `processingTimeMs`; không có transcript.
+  HTTP 400: multipart/file rỗng; 413: quá lớn; 415: loại không hỗ trợ/MIME sai;
+  422: dữ liệu hỏng, im lặng, quá ngắn/dài hoặc transcript trống; 503: model/libraries
+  chưa sẵn sàng, inference lỗi hoặc đang bận; 504: vượt giới hạn thời gian sinh.
+
+`processingTimeMs` đo từ lúc route bắt đầu xử lý multipart, không bao gồm startup model
+hoặc thời gian middleware nhận body. Giới hạn sinh 90 giây là stopping criterion mềm
+của Transformers, không phải khả năng ngắt tức thì một phép tính PyTorch đang chạy.
+Mỗi process chỉ xử lý một inference speech tại một thời điểm; request khác nhận `SPEECH_BUSY`.
+
+```powershell
+curl.exe --fail-with-body -F "file=@audio.wav;type=audio/wav" http://127.0.0.1:8000/speech/transcribe
+```
+
+Model/processor được tải **một lần mỗi process lúc startup**. Lỗi speech được ghi log,
+`/speech/health` báo unavailable và API trả lỗi; không thay đổi readiness của handwriting.
+Sửa dependency/artifact rồi restart để thử tải lại, không tự reload ở mỗi request.
+Các biến cấu hình riêng: `SPEECH_ENABLED=false` để tắt speech, `SPEECH_MODEL_DIR` để trỏ
+bộ artifact local, `SPEECH_DEVICE=cpu` (mặc định) hoặc `cuda` nếu môi trường hỗ trợ.
+Không dùng nhiều worker nếu máy không đủ RAM để nạp mỗi worker một bản của cả bốn model.
+
+Kiểm thử:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -B -m unittest discover -s tests -v
+# WAV lời nói tiếng Việt thật, không quá 30 giây; dùng đường dẫn file của bạn:
+$env:SPEECH_TEST_AUDIO = 'E:\duong-dan\audio.wav'
+.\.venv\Scripts\python.exe -X utf8 -B -m unittest discover -s tests -p test_speech_api.py -v
+```
+
+Test tự tìm `audio.wav` trong workspace (bỏ qua venv/node_modules/build/vendor), hoặc dùng
+`SPEECH_TEST_AUDIO`. Thiếu file thì bài kiểm thử transcription thật ghi **SKIP**, không
+coi là inference thành công. Sóng sin và silence sinh trong RAM chỉ kiểm tra decoder,
+resample và các nhánh lỗi, không chứng minh nhận dạng tiếng Việt. Các test ép model lỗi
+chỉ kiểm tra fail-closed, không giả lập API thành công.
+
+Cập nhật 30/11/2026: đã có `tests/fixtures/reading-speech.wav` CC0 lời người đọc “mèo”,
+lời chép/nguồn/checksum đi kèm. Test ưu tiên fixture này nếu không đặt `SPEECH_TEST_AUDIO`,
+xác minh hash và đối chiếu transcript thật sau chuẩn hóa NFC/hoa thường/dấu câu.
+PhoWhisper trả “MÈO” trong kiểm thử thực; đây là smoke test một từ, chưa phải đánh giá
+giọng trẻ. Có script `tests/fixtures/fetch_reading_speech.py` để tải lại đúng bản thu.
+
+Windows: nếu cài TensorFlow 2.21.0 thất bại vì đường dẫn dài, có thể dùng `pip install
+--no-deps --prefix` với đường dẫn venv tuyệt đối bắt đầu bằng `\\?\`. Chỉ dùng sau khi
+đã cài đủ dependency theo `requirements.txt`; cách này giữ nguyên venv và phiên bản,
+không yêu cầu sửa registry Windows. Không thay checkpoint để khắc phục lỗi môi trường.
+
 ## Model và nguồn inference
 
 | Task | Checkpoint | Input thực tế |

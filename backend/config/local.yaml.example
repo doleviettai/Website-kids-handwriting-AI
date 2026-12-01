@@ -1,16 +1,13 @@
-# Copy sang local.yaml (đã được Git bỏ qua). Không commit file thật chứa mật khẩu/secret.
-db:
-  host: 127.0.0.1
-  port: 3306
-  name: kids_handwriting
-  username: root
-  password: CHANGE_ME
+# Copy to local.properties. The real local.properties is ignored by Git.
+db.host=127.0.0.1
+db.port=3307
+db.name=kids_handwriting
+db.username=root
+db.password=Nguyenvanhoang2005@
 
-app:
-  bootstrap:
-    admin:
-      email: admin@netxinh.local
-      password: CHANGE_ME
-  # Tạo 32 byte ngẫu nhiên rồi mã hóa Base64. Không commit khóa thật.
-  jwt:
-    secret: CHANGE_ME_BASE64_32_BYTES
+# Required only for the first admin seed. Use your own local password.
+app.bootstrap.admin.email=nguyenvanhoang09092005@gmail.com
+app.bootstrap.admin.password=2a28346e46b942032a0491e9c1ea3ef2e832
+
+# Generate 32 random bytes and encode as Base64. Never commit the real key.
+app.jwt.secret=YO3aQVVC5cXQxxClcnifdRnE3JorPv3hnerpJW9tlVc=

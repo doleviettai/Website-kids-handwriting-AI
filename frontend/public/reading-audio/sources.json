@@ -1,0 +1,103 @@
+[
+  {
+    "file": "cat.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga",
+    "author": "Heismark",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "modifications": "Original bytes unchanged; renamed .oga to .ogg",
+    "durationSeconds": 11.851875,
+    "sha256": "fdbfa1c5d5f7f18b5713bd58d50387a008133ca5e84606757898228b3521a2ff",
+    "mp3Variant": {
+      "file": "cat.mp3",
+      "sha256": "65f01e6ebbb5cdb1d70e8caff83814b6234ed1ec209c3fe419f6f8634cc20fe0",
+      "durationSeconds": 11.851875,
+      "modifications": "Converted from local Ogg variant to mono24kHz MP3,64kbps for Safari/iPhone playback; same source/license"
+    }
+  },
+  {
+    "file": "dog.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Barking_of_a_dog.ogg",
+    "author": "Amada44",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "modifications": "First up to 8 seconds; downmix mono, resample24kHz, encode Ogg Vorbis; original animal recording",
+    "durationSeconds": 2.6102083333333335,
+    "sha256": "995f16ac88b39bf78dca0e05c5d0f1133a2483032215d61cbe13c4e98c46af55",
+    "mp3Variant": {
+      "file": "dog.mp3",
+      "sha256": "d1102a3d43b6d9a0e9cc0867968a84df1c009f73c83ef988cfaa6c3c9823bc92",
+      "durationSeconds": 2.610208,
+      "modifications": "Converted from local Ogg variant to mono24kHz MP3,64kbps for Safari/iPhone playback; same source/license"
+    }
+  },
+  {
+    "file": "rooster.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Small_rooster_crowing.ogg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Small_rooster_crowing.ogg",
+    "author": "alys",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "modifications": "First up to 8 seconds; downmix mono, resample24kHz, encode Ogg Vorbis; original animal recording",
+    "durationSeconds": 7.262041666666667,
+    "sha256": "0be5b7f7676cae3588fa30d717f2828ff1f31d08cab5b12a74c5f586a326833d",
+    "mp3Variant": {
+      "file": "rooster.mp3",
+      "sha256": "76f30eee543ac2263472883a2a678284ef9aaafcfb8144e4ce33ee00883ee5b2",
+      "durationSeconds": 7.262042,
+      "modifications": "Converted from local Ogg variant to mono24kHz MP3,64kbps for Safari/iPhone playback; same source/license"
+    }
+  },
+  {
+    "file": "cow.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Single_Cow_Moo.ogg",
+    "author": "MichaeltheFox8621",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "First up to 8 seconds; downmix mono, resample24kHz, encode Ogg Vorbis; original animal recording",
+    "durationSeconds": 3.768,
+    "sha256": "91942ac70cdd2064fed77d58cdd62ea1a7d30e606a1bc095530663a2903e50bc",
+    "mp3Variant": {
+      "file": "cow.mp3",
+      "sha256": "fbc56b9c005fae0c8d5da74de5f296b035bb6af02a0507f6349fa4861ef38b55",
+      "durationSeconds": 3.768,
+      "modifications": "Converted from local Ogg variant to mono24kHz MP3,64kbps for Safari/iPhone playback; same source/license"
+    }
+  },
+  {
+    "file": "bird.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bird_song_at_dawn._Wilton,_Wellington_24.09-26.ogg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/87/Bird_song_at_dawn._Wilton%2C_Wellington_24.09-26.ogg",
+    "author": "Lucy Firenze",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "First up to 8 seconds; downmix mono, resample24kHz, encode Ogg Vorbis; original animal recording",
+    "durationSeconds": 8.0,
+    "sha256": "2240a97248196ebcdec2f58499b6266c69cddb2c22fdae573b116114595b9e68",
+    "mp3Variant": {
+      "file": "bird.mp3",
+      "sha256": "486ba1c8e4234a38b53253cdff1bd130287df4bf141914341509f8b76aa3a67a",
+      "durationSeconds": 8.0,
+      "modifications": "Converted from local Ogg variant to mono24kHz MP3,64kbps for Safari/iPhone playback; same source/license"
+    }
+  },
+  {
+    "file": "duck.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pekin_duck_%26_mallard.ogg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/39/Pekin_duck_%26_mallard.ogg?download=1",
+    "author": "WaderClub",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "First up to 8 seconds; downmix mono, resample24kHz, encode Ogg Vorbis; original animal recording",
+    "durationSeconds": 8.0,
+    "sha256": "14a378440a42e326d432abf3ba5874fac6381d7de37aaea313b31de2cd725600",
+    "mp3Variant": {
+      "file": "duck.mp3",
+      "sha256": "6579982393a574ba7f1340a942152e5886736045f1c2aa4a0002fb1dcfac1b39",
+      "durationSeconds": 8.0,
+      "modifications": "Converted from local Ogg variant to mono24kHz MP3,64kbps for Safari/iPhone playback; same source/license"
+    }
+  }
+]

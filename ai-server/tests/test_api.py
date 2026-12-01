@@ -79,7 +79,11 @@ class ApiTests(unittest.TestCase):
         import numpy as np
 
         source = Path("D:/Coding/Python/HandWriting/src")
-        if not source.exists():
+        try:
+            source_available = source.exists()
+        except OSError:
+            source_available = False
+        if not source_available:
             self.skipTest("Optional external training project is not on this machine")
         for task, file in [
             ("SINGLE_CHAR", "serve.py"),

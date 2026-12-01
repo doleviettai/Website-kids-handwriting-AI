@@ -10,9 +10,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String,String>> uploadTooLarge(MaxUploadSizeExceededException exception) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("message","File tải lên quá lớn. Mỗi file tối đa 10 MiB nhé."));
+    }
+    @ExceptionHandler({MissingServletRequestPartException.class,MissingServletRequestParameterException.class,MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Map<String,String>> missingInput(Exception exception) {
+        return ResponseEntity.badRequest().body(Map.of("message","Thông tin gửi lên chưa đầy đủ. Ba mẹ kiểm tra lại nhé."));
+    }
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Map<String, String>> apiError(ApiException exception) {
         return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));

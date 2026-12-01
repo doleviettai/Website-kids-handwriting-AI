@@ -1,0 +1,26 @@
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import {
+  audioSnapshot, playReadingAnimal, playRecordedAudio, preloadReadingSamples, readingEffect, setReadingMusic,
+  setReadingMuted, setReadingVolume, speakReadingText, stopOwnedAudio, stopReadingAudio, subscribeAudio,
+} from '../audio/readingAudio'
+
+export function useReadingAudio() {
+  const [owner] = useState(() => Symbol('reading-audio'))
+  const state = useSyncExternalStore(subscribeAudio, audioSnapshot)
+  useEffect(() => {
+    void preloadReadingSamples()
+    return () => stopOwnedAudio(owner)
+  }, [owner])
+  const speak = useCallback((text: string) => speakReadingText(owner, text), [owner])
+  const playAnimal = useCallback((animal: string) => playReadingAnimal(owner, animal), [owner])
+  const playRecording = useCallback((element: HTMLAudioElement) => playRecordedAudio(owner, element), [owner])
+  const setMusicEnabled = useCallback((enabled: boolean) => setReadingMusic(owner, enabled), [owner])
+  const stopAll = useCallback(() => stopReadingAudio(), [])
+  return {
+    muted: state.muted, volume: state.volume, musicEnabled: state.musicEnabled,
+    busy: state.owner === owner && state.busy,
+    message: state.owner === owner ? state.message : '',
+    speak, playAnimal, playRecording, effect: readingEffect, setMuted: setReadingMuted,
+    setVolume: setReadingVolume, stopAll, setMusicEnabled,
+  }
+}

@@ -1,23 +1,15 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { settings, syntheticFamilyCleanupSql } from './local-settings'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
 const email = `e2e-${randomUUID()}@example.test`
-const settings = Object.fromEntries(
-  readFileSync('../backend/config/local.properties', 'utf8')
-    .split(/\r?\n/)
-    .filter((l) => l.includes('=') && !l.startsWith('#'))
-    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
-)
 test.afterAll(() => {
   if (!/^e2e-[a-f0-9-]+@example\.test$/.test(email))
     throw new Error('Unsafe test identity')
-  const sub = `SELECT s.id FROM submissions s JOIN students st ON st.id=s.student_id JOIN users u ON u.id=st.parent_id WHERE u.email='${email}'`
-  const children = `SELECT st.id FROM students st JOIN users u ON u.id=st.parent_id WHERE u.email='${email}'`
-  const sql = `DELETE FROM submission_errors WHERE submission_id IN (${sub}); DELETE FROM student_progress WHERE student_id IN (${children}); DELETE FROM submissions WHERE student_id IN (${children}); DELETE FROM students WHERE parent_id IN (SELECT id FROM users WHERE email='${email}'); DELETE FROM users WHERE email='${email}' AND role='PARENT';`
+  const sql = syntheticFamilyCleanupSql(email)
   const r = spawnSync(
     process.env.MYSQL_CLI || 'mysql',
     [

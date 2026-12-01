@@ -1,5 +1,137 @@
 # Trạng thái và bàn giao
 
+Cập nhật cuối **01/12/2026**: bổ sung âm đọc mẫu local và sửa vòng đời âm thanh/micro; **21/21 E2E đạt**. Module đọc/viết dùng chung hệ thống như trước. Báo cáo file/route/API, kết quả và giới hạn tại [READING_ACCEPTANCE.md](READING_ACCEPTANCE.md).
+
+## Chặng âm đọc mẫu và ổn định âm thanh — 01/12/2026
+
+- Đọc lại AGENTS, Agent/Skill luyện đọc, bộ nhớ và source. Tiếp tục phần còn thiếu, giữ PhoWhisper, backend, schema và các thay đổi sẵn có.
+- Thêm `frontend/src/audio/readingAudio.ts`: bộ điều khiển dùng chung, ưu tiên MP3 local theo văn bản NFC khớp chính xác. Nếu chưa có hoặc không phát được thì tìm giọng TTS Việt; thiếu cả hai nguồn sẽ báo rõ. Không lấy âm khác hoặc từ ví dụ thay tên chữ.
+- Thêm **8 MP3 giọng người thật CC0** tại `frontend/public/reading-samples/`: ba, bò, chim, chó, cá, giày, hoa, mèo; tổng **68.512 byte**. Nguồn Lingua Libre/Wikimedia, Jessica Nguyen/Pamputt. Manifest và SOURCES ghi URL, tác giả, giấy phép, hash nguồn/file, thời lượng và danh sách thiếu. Bao phủ **8/109 nội dung mẫu và 3 từ ví dụ**; tính cả mẫu/ví dụ có **125 văn bản khác nhau**, hiện mới **8/125**.
+- Thêm `ai-server/tools/fetch_reading_samples.py`: chỉ nhận nguồn CC0 có tên khớp, giới hạn 2 MB/30 giây, kiểm hash file có sẵn, không ghi đè bất thường; chuyển mono 24 kHz MP3 bằng PyAV hiện có. `--verify-only` kiểm hash/giải mã không dùng mạng. Nguồn có 37 ứng viên khớp; sau 8 file, HTTP 429 ngăn tải thêm. Script dừng khi bị giới hạn, giữ manifest để tiếp tục sau.
+- Sửa `useReadingAudio.ts` sang shared snapshot/useSyncExternalStore và generation/owner chung: dừng hoặc ghi âm hủy cả yêu cầu phát còn chờ ở component khác; volume tác động ngay; mute bao gồm player nghe lại; cập nhật trạng thái khi phát xong/lỗi. Nhạc, mẫu, tiếng con vật và bản ghi không phát chồng. `ReadingPractice.tsx` đăng ký player nghe lại vào controller.
+- Sửa `useAudioRecorder.ts`: hủy quyền đang chờ khi tab ẩn; không bắt đầu ghi khi quyền tới muộn; phản hồi lỗi cũ không được dừng stream/timer của yêu cầu mới. Giữ giới hạn, cleanup tracks và object URL.
+- Sửa `ReadingGames.tsx`: lỗi mạng/5xx khi mở lại game giữ session ID và có nút thử lại; chỉ xóa pointer khi 404/410. `ReadingPage.css` tăng các vùng chạm chính lên ít nhất 44 px và tăng tương phản chữ/nút, giữ phong cách hiện có.
+- Thêm `frontend/e2e/reading-audio.spec.ts` với **8 test mới**. Full `node e2e/run-local-suite.cjs --output test-results/reading-audio-final`: **21/21 PASS**, 2,7 phút, gồm 13 test cũ và 8 test audio. Kiểm tra playback local khi không TTS, volume/mute/native player, hủy pending giữa component, micro tới muộn/tab ẩn/lỗi cũ, resume game, fallback và vùng chạm 390 px. Sau chỉnh câu fallback, chạy riêng test đó **1/1 đạt** (4,2 giây).
+- `npm run build` (TypeScript/Vite) và `npm run lint` đạt. Main bundle khoảng 539,97 KB còn cảnh báo kích thước; không phải lỗi build. Verify-only 8 hash/decoder đạt; Chrome tải, giải mã và thời gian phát thực tăng cho cả 8 MP3. Đã mở xem `frontend/test-results/reading-local-sample.png`; các screenshot hồi quy vẫn được lưu.
+- Các mô phỏng trong test chỉ tạo tình huống thiếu giọng/quyền/mạng lỗi; audio, MediaRecorder, API, model và dữ liệu lưu trong E2E đều thật. Không thay transcript/điểm bằng dữ liệu giả. Không thêm dependency, đổi API, Java, database hoặc trọng số trong chặng này; không chạy lại Java/AI unit vì không thay các phần đó. E2E vẫn hồi quy model viết thật.
+- Giới hạn: **117/125 văn bản chưa có bản thu local**, cần thêm sau khi nguồn hết giới hạn hoặc có bản thu được cấp phép. Nội dung chưa có vẫn phụ thuộc TTS Việt hoặc thông báo fallback. Chưa thử micro vật lý, Safari/Android/iPhone thật, chưa thẩm định toàn bộ giọng vùng miền hoặc độ chính xác trên trẻ.
+
+## Kết quả lượt triển khai trước — 30/11/2026
+
+- Có 109 học liệu/9 nhóm, đủ 29 chữ, bản đồ và các thế giới, nghe mẫu theo giọng Việt trên thiết bị, micro/upload, transcript/đối chiếu/lưu, 7 trò chơi, thành tích, lịch sử và góc ba mẹ. Tài khoản/hồ sơ/backend/database dùng chung với viết.
+- **44/44 Java test + bootJar đạt**; chạy lại 9 test ReadingApiTests sau assertion chống client tự gửi số giây cũng đạt. V8/V9 success, 26 bảng nghiệp vụ. Metadata chỉ đọc cuối xác nhận V1–V9 success; dữ liệu viết vẫn 6 bài/58 nội dung; không còn tài khoản UUID E2E.
+- **AI: 31 đạt, 1 SKIP trong 32 test**, gồm WAV tiếng Việt thật và hồi quy ba model viết. SKIP chỉ nguồn train ngoài ổ D không truy cập được. Checkpoint/artifact viết và PhoWhisper giữ hash gốc.
+- **E2E: lượt toàn bộ 12/12 đạt**, 1,9 phút; sau chặng V9 chạy riêng bài ASR thật và bài thời gian hoạt động đều đạt (2/2, 25,8 giây). Tổng 13 kịch bản duy nhất đã được chạy đạt; không mô tả đây là một lượt chạy toàn bộ 13 test. Đã kiểm 12 màn ở 1440/768/390/360px, bảy trò thật (cả voice), lưu/reload/idempotency, dừng micro khi chuyển trang, lỗi quyền/silence/mạng và sáu kịch bản viết/auth/admin cũ.
+- `npm run build` (TypeScript/Vite) và `npm run lint` đạt. Sáu âm con vật ở OGG+MP3 đã tải/giải mã/phát đủ 12 file trên Chrome. Main bundle khoảng540KB còn warning Vite; module đọc lazy load riêng.
+- Thời gian học đã thêm **V9** và `useReadingActivity`: chỉ số `studySeconds` đo bằng đồng hồ server, cap khoảng trống30s, chống chồng nhiều tab; tách `recordedSeconds`, không thưởng theo thời gian. Browser ghi nhận pulse15s làm tăng thời gian học, không tăng thời lượng bản ghi/XP/sao. Phiên đã END không mở lại, client tạo UUID mới khi tiếp tục.
+- Screenshot hiện có28ảnh `frontend/test-results/reading*.png`, đã mở xem trang chủ/chữ cái/practice/kết quả thật/lịch sử và trang ba mẹ. Test chỉ dùng hồ sơ giả UUID và audio CC0, không ảnh/giọng trẻ thật.
+- Giới hạn: chưa micro vật lý/Android/iPhone/Safari thực, chưa benchmark giọng trẻ hay điểm phát âm; Chrome QA không có voice vi nên mẫu TTS kiểm tra fallback, không khẳng định đã phát TTS Việt. Các server QA15173/18080/18000 đang chạy để người dùng xem. Không commit/push và không đổi credential thật.
+
+## Nhật ký tiếp tục MASTER PROMPT sau gián đoạn — 30/11/2026
+
+- Người dùng đã mở phạm vi frontend + Spring Boot + migration tương thích + kiểm thử trình duyệt; giới hạn chỉ Giai đoạn 2 bên dưới là lịch sử, không còn là phạm vi hiện tại.
+- Đã kiểm tra Git và file thật: module speech từ giai đoạn trước còn nguyên; chưa có UI đọc/proxy Spring hoàn chỉnh trước lần tiếp tục này. Không làm lại model loader hay train, không khôi phục Skill đã bị xóa, giữ thay đổi config/V7 có sẵn.
+- Chặng 1: thêm `frontend/src/hooks/useAudioRecorder.ts` (micro thật, hủy quyền chờ khi unmount, dừng tracks/timer, giới hạn, upload fallback, thu hồi object URL) và `useReadingAudio.ts` (TTS chỉ giọng vi, fallback rõ, tiếng con vật riêng, hiệu ứng WebAudio và tùy chọn mute/volume). ESLint hai hook đạt.
+- Điều chỉnh các E2E cũ đọc cấu hình qua `frontend/e2e/local-settings.ts`, hỗ trợ cả local.yaml và local.properties như backend, không in/ghi credentials và không bỏ bớt kịch bản kiểm thử.
+- FastAPI đang chạy cổng 18000, Vite cổng 15173 để QA, Spring dự kiến 18080. Backend đọc/catalog/migration V8, giao diện thế giới/practice/games/history đang được triển khai; chưa báo hoàn thành trước khi compile/test/browser.
+- Cần hoàn tất: build/lint, Java + AI tests, luồng transcript thật từ audio có nguồn/lời chép, thao tác UI/responsive/screenshot, hồi quy viết; kết quả sẽ cập nhật ngay sau mỗi chặng.
+
+### Chặng backend và QA giao diện đầu tiên
+
+- Backend đọc: gateway DTO được kiểm tra, `ReadingCatalog`, `ReadingController/Service/Persistence/Comparison`, `ReadingGameService`, migration `V8__Vietnamese_reading_and_games.sql` tạo bốn bảng riêng; source học liệu JSON, dùng chung users/students/JWT/MySQL. Không lưu audio thô; nhận dạng ngoài transaction, lưu/tiến độ có khóa hồ sơ và request UUID chống trùng. Trò chơi được server kiểm đáp án, voice game cần attempt thực của đúng bé/nội dung.
+- `42/42` test Java + `bootJar` đạt. V8 áp thành công; bản chạy Spring18080 xác nhận Flyway validate8 và Hibernate startup. Điều chỉnh hai assumption test cũ (số migration tăng; email bootstrap không đại diện tài khoản admin đã đổi sau seed), không đổi credentials thật.
+- Frontend thêm `ReadingPage.tsx`, `ReadingGames.tsx`, `components/ReadingPractice.tsx`, `ReadingArt.tsx`, `reading-types.ts`, `ReadingPage.css`, hook recorder/audio; App thêm `/hoc-doc/*` bên cạnh route viết và cổng chuyển module giữ cùng phiên/hồ sơ. Có thế giới chữ cái/động vật/cây/hoa quả/đồ vật/câu, practice, 7 trò chơi, thành tích, lịch sử và góc ba mẹ. Học liệu tiếp tục được rà soát trước nghiệm thu cuối.
+- Lần đầu `npx playwright test e2e/reading.spec.ts`: **3 PASS + 1 SKIP** (thiếu WAV có lời nói). Test truy cập12trang × bốn viewport1440/768/390/360, thao tác điều hướng/chuyển module/chọn bé/reload, microphone MediaRecorder thật với thiết bị ảo, nhánh từ chối quyền, gửi silence tới API thật trả422 không lưu tiến độ, lỗi mạng, game hoàn thành lưu thưởng thật. Screenshot tại `frontend/test-results/reading-*.png`; đã xem trực quan trang chủ desktop và practice390px. Đây chưa phải kiểm tra micro vật lý hay Safari/Android thực.
+- Giữ toàn bộ6test E2E viết cũ, đã thêm4kịch bản đọc. Tiếp theo chạy lại toàn bộ sau các chỉnh sửa học liệu/audio và kiểm thử ASR thật; không suy ra transcript đúng từ việc model tải thành công.
+
+### Chặng nghiệm thu luồng đọc/viết, âm thanh và trò chơi
+
+- Học liệu đã hoàn thiện **109 nội dung / 9 nhóm bài**, đủ29chữ và ví dụ minh họa tách khỏi tên chữ. Cả7trò có thao tác và đối chiếu server; hai trò đọc dùng các bàiASR thực trước khi chuyển câu. Không tạo transcript/sao giả.
+- Có6bản thu tiếng con vật với license/source/checksum, mỗi bản OGG và MP3 fallback; âm mẫu từ ngữ dùng TTS chỉ giọng tiếng Việt (thiếu giọng thì báo rõ, không phát tiếng Anh). Hiệu ứng và nhạc nền WebAudio tự tạo, không autoplay, có mute/volume và dừng khi ghi âm.
+- Đã có fixture giọng người thật tiếng Việt **mèo**, CC0 LinguaLibre/Wikimedia, WAV16kmono33KB, metadata/lời chép/hash và script tải lại. PhoWhisper local trả **MÈO**, HTTP200, duration1,0533125s, inference2.890,668ms ở lần probe. Đây là smoke test một từ, không phải benchmark giọng trẻ. Fixture được cho phép vào Git bằng exception cụ thể, không đưa model nặng vào Git.
+- AI lần cuối `python -X utf8 -B -m unittest discover -s tests -v`: **31PASS + 1SKIP /32**, 41,457s. SKIP duy nhất parity projecttrain ngoài ổD không truy cập được. Test thật tự tìm WAVfixture, kiểmhash và đối chiếu lời chép; ba model viếtthật và speech isolation đều đạt.
+- Frontend `npm run build` (bao gồm TypeScript) + `npm run lint` đạt; module đọc lazychunk~87,5KB, bundlechính540,48KB còn warningVite>500KB, không phải lỗi build.
+- E2E lần cuối `node e2e/run-local-suite.cjs`: **12/12PASS**, 1,9phút. Gồm6kịchbảncũauth/admin/canvas/3model/xóalịch sử,6kịchbảnđọc:12màn×4viewport; microthiếtbịảo+cleanuptracks+permissiondeny+silence/networkerror; WAVthật→ASR→compare→DB→reload+retryidempotent;7gameroutes; hoànthành5gamekhôngvoice; hoànthành2gamevoice qua10attemptASRthật. Mẫu mèo gửi cho mục tiêu khác được ghi nhận chưa khớp thật, không ép đáp án.
+- Đã sửa lỗi trong QA: datafixture cleanup thiếu notifications/comments; passivelifecycle miccleanup chuyển sanglayoutcleanup để giải phóng trướcpaint khi rời trang; harnessretry multipart ghi UUID từ FormData vì Chrome không trả postData file đầy đủ. Không vôhiệu testcũ. FixtureADMINUUID tạm cho E2E được dọn; không đổi password/admin thật. Screenshot `frontend/test-results/reading-*.png` đã được mở xem trực quan.
+- Chặng cuối sau đó đã bổ sung `studySeconds` riêng theo heartbeat server V9 và kiểm thử thành công như phần kết quả cuối ở đầu file; không lấy recordedSeconds làm tổng thời gian học.
+
+Mốc lịch sử trước MASTER PROMPT: **30/11/2026 — Giai đoạn 2 PhoWhisper + FastAPI đã triển khai code và tải model thật; khi đó chưa có audio có lời nói.** Giới hạn và trạng thái ở mục này đã được thay thế bởi kết quả nghiệm thu mới ở đầu file.
+
+## PhoWhisper/FastAPI — 30/11/2026
+
+### File và chức năng
+
+- Đã đọc AGENTS, Agent `vietnamese-reading-ai`, Skill `vietnamese-reading`, PROJECT_CONTEXT/STATUS, cấu hình/mã/tests AI và toàn bộ danh mục artifact PhoWhisper. Agent hỗ trợ review chỉ đọc decoder/isolation; đã sửa phát hiện AAC giả MIME MP3 bằng kiểm container thực tế.
+- Tạo `ai-server/app/speech/__init__.py`, `loader.py`, `audio.py`, `contracts.py`, `routes.py`; `ai-server/requirements-speech.txt`; `ai-server/tests/test_speech_api.py`.
+- Sửa `ai-server/main.py` để đăng ký router speech, load startup độc lập và giới hạn body riêng; giữ hợp đồng `/health`, `/recognize`, `/analyze`. Sửa `.gitignore` AI để loại model speech nặng/audio fixture, cập nhật README AI. Sửa duy nhất test parity cũ để SKIP khi project train ngoài repo không truy cập được (OSError ổ D:), không sửa predictor/logic viết tay.
+- Cập nhật STATUS/PROJECT_CONTEXT. Không sửa frontend, Spring Boot hoặc database. Giữ nguyên các thay đổi config/V7 và file bị xóa đã có trước phiên này; không khôi phục Skill learning-management.
+- `POST /speech/transcribe` nhận multipart trường `file`, trả transcript/thời gian/model hash hoặc lỗi có mã. `GET /speech/health` độc lập. Load một lần/process; thiếu file/dependency hoặc processor không tương thích không làm hỏng startup handwriting. Inference đồng thời trả SPEECH_BUSY thay vì xếp hàng không giới hạn.
+- Audio 10 MiB, 0,25–30 giây, mono/16kHz; MIME + container, decoded sample bound, loại video/rỗng/hỏng/im lặng. WAV/FLAC dùng SoundFile, compressed audio dùng PyAV; không cần ffmpeg trên PATH. Body audio cho phép thêm 64 KiB multipart, handwriting vẫn 3.000.000 byte. File chỉ xử lý/tạm spool trong request, đóng sau request; không lưu audio hay transcript vào DB trong giai đoạn này.
+
+### Môi trường/model và các lỗi đã khắc phục
+
+- Python **3.12.10**. Thêm trực tiếp **torch 2.9.1, transformers 5.22.1, safetensors 0.8.0, soundfile 0.13.1, av 16.0.1, python-multipart 0.0.22** vào ai-server/.venv; ghim ở requirements-speech, cài với constraints requirements.txt và only-if-needed. Giữ FastAPI 0.165.0, Keras 3.15.1, Numpy 2.5.5, SciPy 1.18.1, HTTPX 0.29.0; không nâng cấp hàng loạt stack cũ. `pip check`: No broken requirements found.
+- Venv cũ có thư mục TensorFlow thiếu `tensorflow.python` và metadata distribution. Cài lại đúng TensorFlow **2.21.0**; lần đầu thất bại Windows long path. Khắc phục bằng `pip install --no-deps --prefix` với đường dẫn venv mở rộng `\\?\...`, không đổi registry hoặc kiến trúc.
+- Model/WhisperProcessor đã tải thật trên CPU từ `model/phowhisper-vivos-final-clean`, local_files_only/use_safetensors; lần probe khoảng **20,809 giây**, health ready, loadAttempts=1. Các test gọi lại load không thay object/không tăng attempts. Không đọc training_args.bin, không train, không tải model/tokenizer trên mạng. Chưa có bằng chứng trainer_state/global step 2079.
+- SHA-256 PhoWhisper: `68be1132662ee33a22d8ad80f59daf4825175e088fc698f5ae102cbd8c10ab9a`; ba checkpoint viết tay vẫn khớp hash gốc ở MODEL_REVIEW.
+- Hồi quy ban đầu fail do metadata JSON LF trong khi hash provenance gốc dùng CRLF. Nạp main.py gốc từ Git trong RAM cũng tái hiện DEGRADED nên xác nhận lỗi có trước module speech. Chỉ khôi phục xuống dòng CRLF cho **10 JSON** sau khi xác minh giá trị JSON bằng nhau và hash bytes khớp manifest có sẵn: don/{label_maps,train_config}; ghep/{label_map,preprocessing,train_config}; word/{charset,preprocessing,train_config,language_model}; ghep/data/label_map. Không đổi nội dung cấu hình, trọng số, logic hay manifest/provenance. Không bỏ qua kiểm tra hash. Sau khôi phục, ba model thật load/predict đạt.
+
+### Lệnh và kết quả thực tế
+
+Từ `ai-server/`:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pip check
+```
+
+Lượt cuối: **32 test, 30 PASS, 2 SKIP, 0 failure/error**, 29,021 giây. Trong đó speech **21 PASS + 1 SKIP**, handwriting **9 PASS + 1 SKIP**. Kiểm tra AST cho main/module/tests, `git diff --check`, hash checkpoint và artifact đều đạt. Không chạy test frontend/Java/database vì ngoài phạm vi.
+
+| Test (bỏ tiền tố test_) | Kết quả |
+| --- | --- |
+| adapter_matches_user_demo_recognizers_for_identical_strokes | SKIP — project train trên D: không truy cập được |
+| all_real_checkpoints_load_and_predict | PASS — cả ba model viết thật |
+| expected_answer_does_not_change_recognition | PASS |
+| levenshtein_boundaries | PASS |
+| no_reference_means_no_fake_geometry_scores | PASS |
+| preview_has_no_answer_and_never_substitutes_dictionary_text | PASS |
+| real_model_geometry_and_missing_word_alignment | PASS |
+| unavailable_model_fails_closed | PASS |
+| validation_and_camera_do_not_invent_strokes | PASS |
+| word_exercise_comparison_preserves_prediction_and_ignores_punctuation_case | PASS |
+| aac_disguised_as_mp3_is_rejected | PASS |
+| compressed_audio_duration_is_bounded | PASS |
+| exact_duration_limit | PASS — WAV 30 giây |
+| flac_decodes | PASS |
+| invalid_audio_cases | PASS — rỗng/hỏng/im lặng/quá ngắn/quá dài/quá lớn/không hỗ trợ/MIME sai |
+| mp4_video_is_rejected | PASS |
+| stereo_resamples_to_mono | PASS — 48k stereo về 16k mono |
+| valid_wav_is_float32_mono_16000 | PASS — decoder; không phải ASR tiếng Việt |
+| webm_opus_decodes | PASS |
+| audio_above_old_body_limit_reaches_audio_validation | PASS — WAV lớn hơn 3 MB không bị limit nét chặn |
+| busy_and_inference_failure_never_return_success | PASS — test chỉ ép nhánh lỗi |
+| disabled_speech_never_loads | PASS |
+| empty_model_output_is_an_error | PASS — output rỗng test-only, không giả transcript thành công |
+| handwriting_body_limit_is_unchanged | PASS |
+| http_audio_errors_are_structured | PASS |
+| incompatible_processor_does_not_affect_handwriting | PASS |
+| missing_dependency_does_not_trigger_runtime_reload | PASS |
+| missing_speech_at_startup_preserves_handwriting_state | PASS — handwriting vẫn suy luận thật khi speech thiếu model |
+| missing_wrong_and_multiple_parts | PASS |
+| multipart_envelope_is_bounded | PASS |
+| real_model_and_processor_load_once | PASS — checkpoint/processor thật |
+| real_vietnamese_wav_transcription | SKIP — thiếu audio.wav lời nói tiếng Việt thật |
+
+### Giới hạn và bước tiếp theo trong Giai đoạn 2
+
+- **Chưa chạy inference thành công với lời nói tiếng Việt thật, chưa có transcript/chất lượng ASR để báo cáo.** Cần WAV ghi lời nói tiếng Việt 0,25–30 giây, rõ tiếng, cùng lời chép tham chiếu nếu cần đánh giá chất lượng. Đặt `SPEECH_TEST_AUDIO` hoặc cung cấp audio.wav trong workspace rồi chạy lại test. Test không tự tạo lời nói/transcript; tone/silence chỉ kiểm tra preprocessing/lỗi.
+- Test parity với demo ngoài repo SKIP do ổ D: báo WinError 1005; không phải chứng minh parity mới. Các test viết bằng checkpoint đóng gói trong repo đã chạy và đạt.
+- `generate(max_time=90)` là giới hạn mềm theo vòng sinh, không phải hard cancellation. Chưa đo latency/độ chính xác trên giọng trẻ hoặc GPU. Không coi score ASR là chấm phát âm.
+- Chưa chạy HTTP smoke qua uvicorn/curl độc lập; API đã được gọi qua FastAPI TestClient thật. Không khởi động frontend/backend/DB trong giai đoạn này.
+- Giai đoạn 3 (Spring, so sánh, persistence) chưa triển khai. Không tự chuyển sang bước này trước khi hoàn tất/xác nhận giai đoạn hiện tại.
+
+## Bàn giao trước ngày 30/11/2026
+
 Cập nhật: 27/11/2026 — khảo sát và hoàn thiện skill, không triển khai chức năng. Mốc triển khai ứng dụng 26/11/2026: hoàn thành **Pha 1 + Pha 2 mở rộng lớp học, bài tập về nhà (Toán & Tiếng Việt), nộp ảnh vở nhiều trang, chấm điểm thủ công + hẹn giờ gửi điểm, sổ điểm giáo viên, tìm/xin vào lớp & mời phụ huynh, và Admin xem lớp giáo viên dạy** (migration `V6`, mở rộng cấp học Mẫu giáo → Lớp 5). Pha 3 (nút "Chấm nhanh AI" gọi model V5+Kids sau khi train xong trên Colab) đã chừa sẵn trạng thái chờ tích hợp trên UI và DB (`grading_mode`, `ai_metrics_json`).
 
 ## Skill quản lý học tập — 27/11/2026

@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public final class HomeworkDtos {
     private HomeworkDtos() {}
@@ -183,7 +184,16 @@ public final class HomeworkDtos {
             String teacherComment,
             boolean needsAttention,
             LocalDateTime sentToParentAt,
-            LocalDateTime scheduledSendAt
+            LocalDateTime scheduledSendAt,
+            Map<String, Object> aiResult
+    ) {}
+
+    public record AiBatchGradeSummary(
+            int gradedCount,
+            int skippedUnsubmitted,
+            int failedCount,
+            List<String> unsubmittedStudents,
+            List<String> failedStudents
     ) {}
 
     public record HomeworkDetailResponse(
@@ -222,7 +232,8 @@ public final class HomeworkDtos {
             EvaluationRating rating,
             String teacherComment,
             boolean needsAttention,
-            LocalDateTime sentToParentAt
+            LocalDateTime sentToParentAt,
+            Map<String, Object> aiResult
     ) {}
 
     public record GradebookBatchColumn(

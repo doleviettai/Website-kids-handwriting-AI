@@ -18,11 +18,6 @@ import { Modal } from '../../components/Modal'
 import { DeleteDialog } from '../../components/DeleteDialog'
 import { Icon } from '../../components/Icons'
 
-function todayIso() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 function formatDateVi(iso: string) {
   const parts = iso.split('-')
   return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso
@@ -45,7 +40,6 @@ export function TeacherClassroomPage() {
 
   const [showAddStudent, setShowAddStudent] = useState(false)
   const [showImport, setShowImport] = useState(false)
-  const [showNewBatch, setShowNewBatch] = useState(false)
   const [showNewHomework, setShowNewHomework] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [editingEnrollment, setEditingEnrollment] =
@@ -119,10 +113,10 @@ export function TeacherClassroomPage() {
       <section className="panel teacher-section">
         <div className="section-heading">
           <div>
-            <h2>Đợt chấm & Bài tập về nhà ({batches.length})</h2>
+            <h2>Bài tập về nhà ({batches.length})</h2>
             <p>
-              Cô có thể giao bài tập Toán/Tiếng Việt (phụ huynh chụp ảnh nộp)
-              hoặc chấm bài trực tiếp tại lớp.
+              Cô có thể giao bài tập Toán/Tiếng Việt để phụ huynh chụp ảnh nộp
+              hoặc cô tải/chụp ảnh chấm trực tiếp.
             </p>
           </div>
           <div className="teacher-roster-btns">
@@ -134,21 +128,12 @@ export function TeacherClassroomPage() {
               Giao bài tập về nhà
               <Icon name="pen" size={17} />
             </button>
-            <button
-              type="button"
-              className="soft-button"
-              onClick={() => setShowNewBatch(true)}
-            >
-              Chấm bài tại lớp
-              <Icon name="calendar" size={17} />
-            </button>
           </div>
         </div>
 
         {batches.length === 0 ? (
           <p className="empty-inline-note">
-            Chưa có bài tập hay đợt chấm nào. Bấm “Giao bài tập về nhà” hoặc
-            “Chấm bài tại lớp” để bắt đầu nhé.
+            Chưa có bài tập nào. Bấm “Giao bài tập về nhà” để bắt đầu nhé.
           </p>
         ) : (
           <div className="teacher-batch-list">
@@ -365,17 +350,6 @@ export function TeacherClassroomPage() {
           onClose={() => setShowImport(false)}
           onSaved={() => {
             setShowImport(false)
-            detail.reload()
-          }}
-        />
-      )}
-
-      {showNewBatch && (
-        <NewBatchModal
-          classroomId={classroom.id}
-          onClose={() => setShowNewBatch(false)}
-          onSaved={() => {
-            setShowNewBatch(false)
             detail.reload()
           }}
         />
@@ -705,99 +679,6 @@ function ImportStudentsModal({
     </Modal>
   )
 }
-
-function NewBatchModal({
-  classroomId,
-  onClose,
-  onSaved,
-}: {
-  classroomId: number
-  onClose: () => void
-  onSaved: () => void
-}) {
-  const [title, setTitle] = useState('')
-  const [batchDate, setBatchDate] = useState(todayIso())
-  const [notes, setNotes] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function submit(event: FormEvent) {
-    event.preventDefault()
-    if (busy || !title.trim()) return
-    setBusy(true)
-    setError('')
-    try {
-      await api.post(`/teacher/classrooms/${classroomId}/batches`, {
-        title: title.trim(),
-        batchDate,
-        notes: notes.trim() || null,
-      })
-      onSaved()
-    } catch (failure) {
-      setError(apiError(failure))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Modal title="Chấm bài tại lớp" busy={busy} onClose={onClose}>
-      <form className="account-form" onSubmit={(e) => void submit(e)}>
-        <label>
-          Tên đợt chấm
-          <input
-            required
-            maxLength={150}
-            value={title}
-            disabled={busy}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ví dụ: Tuần 12 – Vở sạch chữ đẹp"
-          />
-        </label>
-        <label>
-          Ngày chấm
-          <input
-            type="date"
-            required
-            value={batchDate}
-            disabled={busy}
-            onChange={(e) => setBatchDate(e.target.value)}
-          />
-        </label>
-        <label>
-          Ghi chú đợt chấm (tùy chọn)
-          <textarea
-            rows={2}
-            maxLength={500}
-            value={notes}
-            disabled={busy}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Ví dụ: Tập viết chữ ghép ch, nh, th trên vở 4 ô ly"
-          />
-        </label>
-        {error && (
-          <p role="alert" className="form-error">
-            {error}
-          </p>
-        )}
-        <div className="dialog-actions">
-          <button
-            type="button"
-            className="soft-button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Hủy
-          </button>
-          <button type="submit" className="primary-button" disabled={busy}>
-            {busy ? 'Đang tạo...' : 'Tạo đợt chấm'}
-          </button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
-
 
 function NewHomeworkModal({
   classroomId,

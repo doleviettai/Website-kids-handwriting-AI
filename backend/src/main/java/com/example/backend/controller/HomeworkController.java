@@ -88,6 +88,28 @@ public class HomeworkController {
         return homework.gradeEvaluation(uid(jwt), batchId, eid, req);
     }
 
+    @PostMapping(value = "/teacher/homework/{batchId}/enrollments/{eid}/pages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<HomeworkPageResponse> teacherUploadPages(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable long batchId, @PathVariable long eid,
+            @RequestPart("files") List<MultipartFile> files) {
+        return homework.uploadHomeworkPagesByTeacher(uid(jwt), batchId, eid, files);
+    }
+
+    @PostMapping("/teacher/homework/{batchId}/enrollments/{eid}/ai-grade")
+    public HomeworkSubmissionRow aiGradeHomework(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable long batchId, @PathVariable long eid) {
+        return homework.aiGradeSingle(uid(jwt), batchId, eid);
+    }
+
+    @PostMapping("/teacher/homework/{batchId}/ai-grade-all")
+    public AiBatchGradeSummary aiGradeAllHomework(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable long batchId,
+            @RequestParam(defaultValue = "false") boolean force) {
+        return homework.aiGradeAll(uid(jwt), batchId, force);
+    }
+
     @PostMapping("/teacher/homework/{batchId}/schedule-send")
     public SendReportsResponse scheduleSend(
             @AuthenticationPrincipal Jwt jwt, @PathVariable long batchId,

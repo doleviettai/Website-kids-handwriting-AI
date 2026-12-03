@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { api, apiError } from '../api/client'
 import type {
   ClassroomInvitation,
@@ -17,6 +17,7 @@ import { useResource } from '../hooks/useResource'
 import { ErrorPanel, Loading } from '../components/Feedback'
 import { Modal } from '../components/Modal'
 import { AuthImage } from '../components/AuthImage'
+import { HomeworkAiSummary } from '../components/HomeworkAiSummary'
 import { Mascot } from '../components/Artwork'
 import { Icon } from '../components/Icons'
 
@@ -42,13 +43,19 @@ function formatDateTime(iso: string | null) {
 }
 
 export function ParentClassroomPage() {
-  const { students, selected } = useWorkspace()
+  const location = useLocation()
+  const { students, selected, choose } = useWorkspace()
   const [subject, setSubject] = useState<Subject | 'ALL'>('ALL')
   const [searchQ, setSearchQ] = useState('')
   const [searchGrade, setSearchGrade] = useState<Grade | 'ALL'>('ALL')
   const [appliedQ, setAppliedQ] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [joinBusy, setJoinBusy] = useState(false)
+  const [joinStatus, setJoinStatus] = useState<{
+    studentId: number
+    kind: 'ok' | 'err'
+    text: string
+  } | null>(null)
   const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
   const [zoomPage, setZoomPage] = useState<HomeworkPage | null>(null)
@@ -81,6 +88,70 @@ export function ParentClassroomPage() {
     `${selected?.id ?? ''}:${subject}`,
   )
 
+  const navState = location.state as
+    | { fromNotificationId?: number; studentId?: number }
+    | null
+  const refreshHomework = homework.refresh
+  const refreshInvitations = invitations.refresh
+  const refreshMyClasses = myClasses.refresh
+  const refreshMyRequests = myRequests.refresh
+
+  useEffect(() => {
+    const targetId = navState?.studentId
+    if (!targetId || !students.data) return
+    if (
+      targetId !== selected?.id &&
+      students.data.some((s) => s.id === targetId)
+    ) {
+      choose(targetId)
+    }
+  }, [navState?.studentId, location.key, students.data, selected?.id, choose])
+
+  useEffect(() => {
+    if (!navState?.fromNotificationId) return
+    refreshHomework()
+    refreshInvitations()
+    refreshMyClasses()
+    refreshMyRequests()
+  }, [
+    location.key,
+    navState?.fromNotificationId,
+    refreshHomework,
+    refreshInvitations,
+    refreshMyClasses,
+    refreshMyRequests,
+  ])
+
+  useEffect(() => {
+    if (!selected) return
+    const syncAll = () => {
+      refreshHomework()
+      refreshInvitations()
+      refreshMyClasses()
+      refreshMyRequests()
+    }
+    const onFocus = () => syncAll()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncAll()
+    }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') syncAll()
+    }, 15000)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.clearInterval(timer)
+    }
+  }, [
+    selected,
+    refreshHomework,
+    refreshInvitations,
+    refreshMyClasses,
+    refreshMyRequests,
+  ])
+
   if (students.loading) return <Loading message="Đang tải lớp học của bé..." />
   if (!selected) {
     return (
@@ -100,6 +171,7 @@ export function ParentClassroomPage() {
     e.preventDefault()
     if (!selected || !joinCode.trim() || joinBusy) return
     setJoinBusy(true)
+    setJoinStatus(null)
     setFeedback('')
     setError('')
     try {
@@ -107,12 +179,25 @@ export function ParentClassroomPage() {
         `/students/${selected.id}/join-classroom`,
         { joinCode: joinCode.trim() },
       )
+      const alreadyInClass = (myClasses.data ?? []).some(
+        (c) => c.classroomId === res.data.classroomId,
+      )
       setJoinCode('')
-      setFeedback(`Bé ${selected.nickname} đã vào lớp ${res.data.classroomName}!`)
+      setJoinStatus({
+        studentId: selected.id,
+        kind: 'ok',
+        text: alreadyInClass
+          ? `Bé ${selected.nickname} đã ở trong lớp ${res.data.classroomName} rồi.`
+          : `Bé ${selected.nickname} đã vào lớp ${res.data.classroomName} thành công!`,
+      })
       myClasses.reload()
       homework.reload()
     } catch (failure) {
-      setError(apiError(failure))
+      setJoinStatus({
+        studentId: selected.id,
+        kind: 'err',
+        text: apiError(failure),
+      })
     } finally {
       setJoinBusy(false)
     }
@@ -212,34 +297,45 @@ export function ParentClassroomPage() {
         <section className="panel parent-class-section">
           <h2>Lời mời vào lớp ({invitations.data!.length})</h2>
           <div className="invitation-list">
-            {invitations.data!.map((inv) => (
-              <div key={inv.id} className="invitation-row">
-                <div>
-                  <strong>
-                    {inv.classroomName} ({gradeLabels[inv.gradeLevel]})
-                  </strong>
-                  <p>
-                    GV {inv.teacherName} · Năm học {inv.schoolYear}
-                  </p>
+            {invitations.data!.map((inv) => {
+              const gradeMismatch = inv.gradeLevel !== selected.gradeLevel
+              return (
+                <div key={inv.id} className="invitation-row">
+                  <div>
+                    <strong>
+                      {inv.classroomName} ({gradeLabels[inv.gradeLevel]})
+                    </strong>
+                    <p>
+                      GV {inv.teacherName} · Năm học {inv.schoolYear}
+                    </p>
+                  </div>
+                  <div className="teacher-roster-btns">
+                    <button
+                      type="button"
+                      className={gradeMismatch ? 'soft-button' : 'primary-button'}
+                      disabled={gradeMismatch}
+                      title={
+                        gradeMismatch
+                          ? `Hồ sơ bé ${selected.nickname} đang ở ${gradeLabels[selected.gradeLevel]}, không phù hợp với lớp ${gradeLabels[inv.gradeLevel]}`
+                          : undefined
+                      }
+                      onClick={() => void respondInvitation(inv, true)}
+                    >
+                      {gradeMismatch
+                        ? 'Lớp không phù hợp với bé'
+                        : `Chấp nhận cho bé ${selected.nickname}`}
+                    </button>
+                    <button
+                      type="button"
+                      className="soft-button"
+                      onClick={() => void respondInvitation(inv, false)}
+                    >
+                      Từ chối
+                    </button>
+                  </div>
                 </div>
-                <div className="teacher-roster-btns">
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() => void respondInvitation(inv, true)}
-                  >
-                    Chấp nhận cho bé {selected.nickname}
-                  </button>
-                  <button
-                    type="button"
-                    className="soft-button"
-                    onClick={() => void respondInvitation(inv, false)}
-                  >
-                    Từ chối
-                  </button>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       )}
@@ -311,7 +407,10 @@ export function ParentClassroomPage() {
             type="text"
             maxLength={16}
             value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value)}
+            onChange={(e) => {
+              setJoinCode(e.target.value)
+              if (joinStatus?.kind === 'err') setJoinStatus(null)
+            }}
             placeholder="Nhập mã lớp cô gửi (VD: ABC123)..."
           />
           <button
@@ -322,10 +421,24 @@ export function ParentClassroomPage() {
             {joinBusy ? 'Đang tham gia...' : 'Vào lớp bằng mã'}
           </button>
         </form>
+        {joinStatus && joinStatus.studentId === selected.id && (
+          <p
+            role={joinStatus.kind === 'ok' ? 'status' : 'alert'}
+            className={joinStatus.kind === 'ok' ? 'form-success' : 'form-error'}
+            style={{ marginTop: 12 }}
+          >
+            {joinStatus.text}
+          </p>
+        )}
       </section>
 
       <section className="panel parent-class-section">
         <h2>Tìm danh sách lớp để tham gia</h2>
+        <p className="hw-publish-note">
+          Hồ sơ bé <strong>{selected.nickname}</strong> đang ở{' '}
+          <strong>{gradeLabels[selected.gradeLevel]}</strong> — chỉ có thể xin
+          vào các lớp {gradeLabels[selected.gradeLevel]}.
+        </p>
         <form
           className="plan-library-controls"
           onSubmit={(e) => {
@@ -369,6 +482,7 @@ export function ParentClassroomPage() {
                 r.studentId === selected.id &&
                 r.status === 'PENDING',
             )
+            const gradeMismatch = cls.gradeLevel !== selected.gradeLevel
             return (
               <article key={cls.id} className="today-item-tile">
                 <div className="today-item-top">
@@ -387,7 +501,16 @@ export function ParentClassroomPage() {
                   </button>
                 ) : pendingReq ? (
                   <button type="button" className="soft-button" disabled>
-                    Đã gửi · Chờ cô duyệt
+                    Đã xin vào · Chờ cô duyệt
+                  </button>
+                ) : gradeMismatch ? (
+                  <button
+                    type="button"
+                    className="soft-button"
+                    disabled
+                    title={`Bé ${selected.nickname} đang ở ${gradeLabels[selected.gradeLevel]}, chỉ có thể xin vào lớp ${gradeLabels[selected.gradeLevel]}`}
+                  >
+                    Lớp không phù hợp với bé
                   </button>
                 ) : (
                   <button
@@ -829,6 +952,7 @@ function ParentHomeworkCard({
             <small>Gửi lúc {formatDateTime(item.sentToParentAt)}</small>
           </div>
           {item.teacherComment && <p>{item.teacherComment}</p>}
+          <HomeworkAiSummary aiResult={item.aiResult} />
         </div>
       )}
 

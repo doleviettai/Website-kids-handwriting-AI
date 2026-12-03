@@ -85,7 +85,12 @@ export function NotificationBell() {
       notice.type === 'HOMEWORK_ASSIGNED' ||
       notice.type === 'HOMEWORK_GRADED'
     ) {
-      navigate('/lop-hoc')
+      navigate('/lop-hoc', {
+        state: {
+          fromNotificationId: notice.id,
+          studentId: notice.studentId ?? undefined,
+        },
+      })
     } else if (notice.type === 'JOIN_REQUEST') {
       try {
         const res = await api.get<Array<{ id: number; name: string }>>(
@@ -94,7 +99,9 @@ export function NotificationBell() {
         const matched =
           res.data.find((c) => notice.title.includes(c.name)) ?? res.data[0]
         if (matched) {
-          navigate(`/giao-vien/lop/${matched.id}`)
+          navigate(`/giao-vien/lop/${matched.id}`, {
+            state: { fromNotificationId: notice.id },
+          })
           return
         }
       } catch {

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, apiError } from '../../api/client'
 import type {
+  AiBatchGradeSummary,
   EvaluationRating,
   HomeworkDetail,
   HomeworkPage,
@@ -12,6 +13,7 @@ import { useResource } from '../../hooks/useResource'
 import { ErrorPanel, Loading } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
 import { AuthImage } from '../../components/AuthImage'
+import { HomeworkAiSummary } from '../../components/HomeworkAiSummary'
 import { Icon } from '../../components/Icons'
 
 type FilterKey = 'ALL' | 'SUBMITTED' | 'UNGRADED' | 'GRADED'
@@ -60,6 +62,21 @@ export function TeacherHomeworkPage() {
   const [showPublishModal, setShowPublishModal] = useState(false)
   const [showAiBatchModal, setShowAiBatchModal] = useState(false)
   const [banner, setBanner] = useState('')
+  const refreshDetail = detail.refresh
+
+  useEffect(() => {
+    if (!batchId) return
+    const onFocus = () => refreshDetail()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshDetail()
+    }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [batchId, refreshDetail])
 
   if (detail.loading) return <Loading message="Đang mở đợt bài tập..." />
   if (detail.error)
@@ -199,7 +216,7 @@ export function TeacherHomeworkPage() {
         <div className="hw-submissions-list">
           {visibleRows.map((row) => (
             <StudentHomeworkCard
-              key={row.enrollmentId}
+              key={`${row.enrollmentId}:${row.score ?? ''}:${row.rating ?? ''}:${row.aiResult?.elapsed_ms ?? ''}`}
               batchId={hw.batchId}
               row={row}
               onZoom={setZoomPage}
@@ -227,9 +244,15 @@ export function TeacherHomeworkPage() {
 
       {showAiBatchModal && (
         <AiBatchGradeModal
-          submittedCount={submittedRows.length}
+          batchId={hw.batchId}
+          submittedRows={submittedRows}
           unsubmittedNames={unsubmittedRows.map((r) => r.displayName)}
           onClose={() => setShowAiBatchModal(false)}
+          onProgressRefresh={detail.refresh}
+          onCompleted={(msg) => {
+            setBanner(msg)
+            detail.refresh()
+          }}
         />
       )}
 
@@ -408,20 +431,94 @@ function PublishClassModal({
 }
 
 function AiBatchGradeModal({
-  submittedCount,
+  batchId,
+  submittedRows,
   unsubmittedNames,
   onClose,
+  onProgressRefresh,
+  onCompleted,
 }: {
-  submittedCount: number
+  batchId: number
+  submittedRows: HomeworkSubmissionRow[]
   unsubmittedNames: string[]
   onClose: () => void
+  onProgressRefresh: () => void
+  onCompleted: (msg: string) => void
 }) {
+  const [busy, setBusy] = useState(false)
+  const [regradeAll, setRegradeAll] = useState(false)
+  const [progress, setProgress] = useState<{
+    done: number
+    total: number
+    currentName: string
+  } | null>(null)
+  const [error, setError] = useState('')
+  const [summary, setSummary] = useState<AiBatchGradeSummary | null>(null)
+
+  const pendingRows = submittedRows.filter(
+    (r) => !r.aiResult && !isRowGraded(r),
+  )
+  const alreadyAiCount = submittedRows.length - pendingRows.length
+  const targetRows = regradeAll ? submittedRows : pendingRows
+
+  async function runAiBatch() {
+    if (busy || targetRows.length === 0) return
+    setBusy(true)
+    setError('')
+    let gradedCount = 0
+    const failedStudents: string[] = []
+    const total = targetRows.length
+
+    for (let i = 0; i < total; i++) {
+      const student = targetRows[i]
+      setProgress({
+        done: i,
+        total,
+        currentName: student.displayName,
+      })
+      try {
+        await api.post<HomeworkSubmissionRow>(
+          `/teacher/homework/${batchId}/enrollments/${student.enrollmentId}/ai-grade`,
+          undefined,
+          { timeout: 120000 },
+        )
+        gradedCount += 1
+        onProgressRefresh()
+      } catch {
+        failedStudents.push(student.displayName)
+      }
+    }
+
+    setProgress({ done: total, total, currentName: '' })
+    const result: AiBatchGradeSummary = {
+      gradedCount,
+      skippedUnsubmitted: unsubmittedNames.length,
+      failedCount: failedStudents.length,
+      unsubmittedStudents: unsubmittedNames,
+      failedStudents,
+    }
+    setSummary(result)
+    setBusy(false)
+    onCompleted(
+      `AI đã chấm xong ${gradedCount} bài nộp (chưa nộp: ${unsubmittedNames.length}${failedStudents.length > 0 ? `, lỗi: ${failedStudents.length}` : ''}). Cô vui lòng xem lại trước khi gửi điểm cho phụ huynh.`,
+    )
+  }
+
+  const pct =
+    progress && progress.total > 0
+      ? Math.round((progress.done / progress.total) * 100)
+      : 0
+
   return (
-    <Modal title="Chấm nhanh cả lớp bằng AI" onClose={onClose}>
+    <Modal title="Chấm nhanh cả lớp bằng AI" busy={busy} onClose={onClose}>
       <div className="hw-publish-stats">
         <div className="hw-publish-stat is-ok">
-          <span>Đã nộp ảnh (sẵn sàng)</span>
-          <strong>{submittedCount}</strong>
+          <span>Đã nộp ảnh</span>
+          <strong>{submittedRows.length}</strong>
+        </div>
+        <div className="hw-publish-stat">
+          <span>Chờ AI chấm</span>
+          <strong>{pendingRows.length}</strong>
         </div>
         <div className="hw-publish-stat is-warn">
           <span>Chưa nộp bài</span>
@@ -429,20 +526,70 @@ function AiBatchGradeModal({
         </div>
       </div>
 
-      <div className="hw-ai-status-box">
-        <strong>Trạng thái tích hợp Model AI chấm ảnh vở (V5+Kids)</strong>
-        <p>
-          Model chấm trình bày & nét viết trên ảnh chụp vở đang được huấn luyện
-          và chuẩn bị xuất checkpoint ONNX (Pha 3). Hệ thống{' '}
-          <strong>không sinh điểm giả</strong> khi chưa có model thật.
-        </p>
-        <p>
-          Sau khi nối checkpoint vào <code>ai-server</code>, bấm nút này sẽ tự
-          động chấm toàn bộ <strong>{submittedCount} bài đã nộp</strong> (điền
-          sẵn điểm 0–10, xếp loại và nhận xét để cô kiểm tra lại), đồng thời báo
-          rõ <strong>{unsubmittedNames.length} học sinh chưa nộp bài</strong>.
-        </p>
-      </div>
+      {summary ? (
+        <div className="hw-ai-status-box">
+          <strong>Đã chấm xong {summary.gradedCount} bài nộp!</strong>
+          <p>
+            Điểm gợi ý, xếp loại và nhận xét đã được điền sẵn vào từng thẻ học
+            sinh (chưa gửi phụ huynh). Cô hãy xem lại, chỉnh sửa nếu cần rồi bấm{' '}
+            <strong>Gửi điểm cho cả lớp</strong> nhé.
+          </p>
+          {summary.failedCount > 0 && (
+            <p className="form-error">
+              Không chấm được {summary.failedCount} bài:{' '}
+              {summary.failedStudents.join(', ')}.
+            </p>
+          )}
+        </div>
+      ) : busy && progress ? (
+        <div className="hw-ai-status-box">
+          <strong>
+            Đang dùng AI chấm điểm ({Math.min(progress.done + 1, progress.total)}
+            /{progress.total})...
+          </strong>
+          <p>
+            {progress.currentName
+              ? `Đang chấm bài của ${progress.currentName}. Cô vui lòng đợi trong giây lát nhé!`
+              : 'Đang hoàn tất chấm điểm. Cô vui lòng đợi trong giây lát nhé!'}
+          </p>
+          <div className="hw-ai-progress-track" aria-hidden="true">
+            <div className="hw-ai-progress-bar" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      ) : (
+        <div className="hw-ai-status-box">
+          <strong>Chấm nhanh bài làm bằng AI</strong>
+          {targetRows.length > 0 ? (
+            <p>
+              Hệ thống sẽ dùng AI chấm điểm gợi ý, xếp loại và nhận xét cho{' '}
+              <strong>{targetRows.length} bài chưa chấm</strong>
+              {alreadyAiCount > 0 && !regradeAll
+                ? ` (tự động bỏ qua ${alreadyAiCount} bài đã chấm)`
+                : ''}{' '}
+              để cô xem lại trước khi gửi phụ huynh.
+            </p>
+          ) : (
+            <p>
+              Tất cả bài đã nộp đều đã được chấm. Cô có thể đóng để xem lại hoặc
+              chọn chấm lại bên dưới nhé.
+            </p>
+          )}
+        </div>
+      )}
+
+      {!summary && !busy && alreadyAiCount > 0 && (
+        <label
+          className="hw-checkbox-label"
+          style={{ marginBottom: 12, display: 'inline-flex' }}
+        >
+          <input
+            type="checkbox"
+            checked={regradeAll}
+            onChange={(e) => setRegradeAll(e.target.checked)}
+          />
+          <span>Chấm lại cả {alreadyAiCount} bài đã chấm trước đó</span>
+        </label>
+      )}
 
       {unsubmittedNames.length > 0 && (
         <div className="hw-unsubmitted-list">
@@ -451,10 +598,34 @@ function AiBatchGradeModal({
         </div>
       )}
 
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+
       <div className="dialog-actions">
-        <button type="button" className="primary-button" onClick={onClose}>
-          Đã hiểu
+        <button
+          type="button"
+          className="soft-button"
+          disabled={busy}
+          onClick={onClose}
+        >
+          {summary ? 'Đóng & xem lại bài' : 'Hủy'}
         </button>
+        {!summary && (
+          <button
+            type="button"
+            className="primary-button"
+            disabled={busy || targetRows.length === 0}
+            onClick={() => void runAiBatch()}
+          >
+            <Icon name="sparkles" size={16} />
+            {busy
+              ? `Đang chấm AI (${progress?.done ?? 0}/${targetRows.length})...`
+              : `Bắt đầu chấm AI (${targetRows.length} bài)`}
+          </button>
+        )}
       </div>
     </Modal>
   )
@@ -475,7 +646,10 @@ function StudentHomeworkCard({
   const [rating, setRating] = useState<EvaluationRating | ''>(row.rating ?? '')
   const [comment, setComment] = useState(row.teacherComment ?? '')
   const [needsAttention, setNeedsAttention] = useState(row.needsAttention)
+  const [aiResult, setAiResult] = useState(row.aiResult)
   const [busy, setBusy] = useState(false)
+  const [aiBusy, setAiBusy] = useState(false)
+  const [showImageModal, setShowImageModal] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const [aiNote, setAiNote] = useState('')
@@ -483,7 +657,7 @@ function StudentHomeworkCard({
   const graded = isRowGraded(row)
 
   async function saveDraft() {
-    if (busy) return
+    if (busy || aiBusy) return
     setBusy(true)
     setMsg('')
     setErr('')
@@ -496,7 +670,7 @@ function StudentHomeworkCard({
           rating: rating === '' ? null : rating,
           teacherComment: comment.trim() || null,
           needsAttention,
-          gradingMode: 'MANUAL',
+          gradingMode: aiResult ? 'AI_ASSISTED' : 'MANUAL',
           sendNow: false,
           scheduledSendAt: null,
         },
@@ -510,16 +684,35 @@ function StudentHomeworkCard({
     }
   }
 
-  function handleSingleAiClick() {
+  async function handleSingleAiClick() {
+    if (busy || aiBusy) return
     setMsg('')
     setErr('')
+    setAiNote('')
     if (row.pages.length === 0) {
-      setAiNote('Học sinh này chưa nộp ảnh bài làm nên AI chưa thể chấm.')
+      setShowImageModal(true)
       return
     }
-    setAiNote(
-      `Đã ghi nhận ${row.pages.length} trang ảnh nộp. Model AI chấm ảnh vở V5+Kids đang hoàn thiện (Pha 3) nên chưa tự điền điểm cho bài này.`,
-    )
+    setAiBusy(true)
+    try {
+      const res = await api.post<HomeworkSubmissionRow>(
+        `/teacher/homework/${batchId}/enrollments/${row.enrollmentId}/ai-grade`,
+        undefined,
+        { timeout: 120000 },
+      )
+      const updated = res.data
+      setScore(updated.score == null ? '' : String(updated.score))
+      setRating(updated.rating ?? '')
+      setComment(updated.teacherComment ?? '')
+      setNeedsAttention(updated.needsAttention)
+      setAiResult(updated.aiResult)
+      setMsg('AI đã chấm xong bài này. Cô xem lại rồi chỉnh sửa nếu cần nhé!')
+      onSaved()
+    } catch (failure) {
+      setErr(apiError(failure))
+    } finally {
+      setAiBusy(false)
+    }
   }
 
   return (
@@ -586,6 +779,8 @@ function StudentHomeworkCard({
         </div>
       )}
 
+      <HomeworkAiSummary aiResult={aiResult} />
+
       <div className="hw-grade-grid two-cols">
         <label className="hw-field">
           <span>Điểm số (0 – 10)</span>
@@ -640,16 +835,16 @@ function StudentHomeworkCard({
           <button
             type="button"
             className="ai-button is-subtle"
-            disabled={busy}
-            onClick={handleSingleAiClick}
+            disabled={busy || aiBusy}
+            onClick={() => void handleSingleAiClick()}
           >
             <Icon name="sparkles" size={16} />
-            AI chấm nhanh
+            {aiBusy ? 'AI đang chấm...' : 'AI chấm nhanh'}
           </button>
           <button
             type="button"
             className="primary-button"
-            disabled={busy}
+            disabled={busy || aiBusy}
             onClick={() => void saveDraft()}
           >
             {busy ? 'Đang lưu...' : 'Lưu điểm'}
@@ -668,6 +863,452 @@ function StudentHomeworkCard({
           {err}
         </p>
       )}
+
+      {showImageModal && (
+        <MissingImageAiModal
+          batchId={batchId}
+          enrollmentId={row.enrollmentId}
+          studentName={row.displayName}
+          onClose={(didUpload) => {
+            setShowImageModal(false)
+            if (didUpload) onSaved()
+          }}
+          onGraded={(updated) => {
+            setShowImageModal(false)
+            setScore(updated.score == null ? '' : String(updated.score))
+            setRating(updated.rating ?? '')
+            setComment(updated.teacherComment ?? '')
+            setNeedsAttention(updated.needsAttention)
+            setAiResult(updated.aiResult)
+            setMsg('Đã lưu ảnh bài làm và AI đã chấm xong. Cô xem lại rồi chỉnh sửa nếu cần nhé!')
+            onSaved()
+          }}
+        />
+      )}
     </article>
+  )
+}
+
+interface PendingImageItem {
+  id: string
+  file: File
+  previewUrl: string
+}
+
+const MAX_UPLOAD_PAGES = 10
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+function isSupportedImageFile(file: File) {
+  const mime = file.type.toLowerCase()
+  if (mime === 'image/jpeg' || mime === 'image/jpg' || mime === 'image/png') {
+    return true
+  }
+  const lower = file.name.toLowerCase()
+  return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png')
+}
+
+function MissingImageAiModal({
+  batchId,
+  enrollmentId,
+  studentName,
+  onClose,
+  onGraded,
+}: {
+  batchId: number
+  enrollmentId: number
+  studentName: string
+  onClose: (didUpload: boolean) => void
+  onGraded: (updated: HomeworkSubmissionRow) => void
+}) {
+  const [items, setItems] = useState<PendingImageItem[]>([])
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [cameraStarting, setCameraStarting] = useState(false)
+  const [phase, setPhase] = useState<'IDLE' | 'UPLOADING' | 'GRADING'>('IDLE')
+  const [uploadedOnce, setUploadedOnce] = useState(false)
+  const [error, setError] = useState('')
+
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const itemsRef = useRef<PendingImageItem[]>([])
+  const cameraReqIdRef = useRef(0)
+
+  const busy = phase !== 'IDLE'
+
+  useEffect(() => {
+    itemsRef.current = items
+  }, [items])
+
+  function stopCamera() {
+    cameraReqIdRef.current += 1
+    const stream = streamRef.current
+    if (stream) {
+      for (const track of stream.getTracks()) {
+        track.stop()
+      }
+      streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
+    }
+    setCameraOpen(false)
+    setCameraStarting(false)
+  }
+
+  useEffect(() => {
+    return () => {
+      cameraReqIdRef.current += 1
+      const stream = streamRef.current
+      if (stream) {
+        for (const track of stream.getTracks()) {
+          track.stop()
+        }
+        streamRef.current = null
+      }
+      for (const item of itemsRef.current) {
+        URL.revokeObjectURL(item.previewUrl)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!cameraOpen || !videoRef.current || !streamRef.current) return
+    const video = videoRef.current
+    video.srcObject = streamRef.current
+    void video.play().catch(() => {
+      /* Autoplay may wait for metadata on some browsers. */
+    })
+  }, [cameraOpen])
+
+  function appendFiles(fileList: File[]) {
+    if (fileList.length === 0) return
+    setError('')
+    const currentCount = itemsRef.current.length
+    const nextItems: PendingImageItem[] = []
+    for (const file of fileList) {
+      if (currentCount + nextItems.length >= MAX_UPLOAD_PAGES) {
+        setError(`Mỗi bài nộp tối đa ${MAX_UPLOAD_PAGES} trang ảnh.`)
+        break
+      }
+      if (!isSupportedImageFile(file)) {
+        setError('Chỉ hỗ trợ ảnh định dạng JPG hoặc PNG.')
+        continue
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setError('Mỗi ảnh dung lượng tối đa 10 MB.')
+        continue
+      }
+      nextItems.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      })
+    }
+    if (nextItems.length > 0) {
+      setItems((prev) => [...prev, ...nextItems])
+    }
+  }
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const selected = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    appendFiles(selected)
+  }
+
+  function removeItem(id: string) {
+    if (busy || uploadedOnce) return
+    setItems((prev) => {
+      const target = prev.find((it) => it.id === id)
+      if (target) URL.revokeObjectURL(target.previewUrl)
+      return prev.filter((it) => it.id !== id)
+    })
+  }
+
+  async function startCamera() {
+    if (busy || cameraStarting || uploadedOnce) return
+    setError('')
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError(
+        'Trình duyệt hoặc thiết bị này không hỗ trợ chụp hình trực tiếp. Cô vui lòng chọn “Tải hình ảnh lên”.',
+      )
+      return
+    }
+    const reqId = ++cameraReqIdRef.current
+    setCameraStarting(true)
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      })
+      if (reqId !== cameraReqIdRef.current) {
+        for (const track of stream.getTracks()) track.stop()
+        return
+      }
+      streamRef.current = stream
+      setCameraOpen(true)
+    } catch {
+      if (reqId !== cameraReqIdRef.current) return
+      setError(
+        'Không thể mở camera (có thể trình duyệt chưa được cấp quyền hoặc thiết bị không có camera). Cô có thể chọn “Tải hình ảnh lên”.',
+      )
+    } finally {
+      if (reqId === cameraReqIdRef.current) {
+        setCameraStarting(false)
+      }
+    }
+  }
+
+  function capturePhoto() {
+    const video = videoRef.current
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
+      setError('Camera đang khởi tạo, cô chờ một chút rồi bấm chụp lại nhé.')
+      return
+    }
+    if (itemsRef.current.length >= MAX_UPLOAD_PAGES) {
+      setError(`Mỗi bài nộp tối đa ${MAX_UPLOAD_PAGES} trang ảnh.`)
+      return
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      setError('Không thể chụp ảnh từ camera. Cô thử lại nhé.')
+      return
+    }
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setError('Không thể tạo file ảnh từ camera. Cô thử lại nhé.')
+          return
+        }
+        const pageNo = itemsRef.current.length + 1
+        const file = new File([blob], `chup-vo-trang-${pageNo}.jpg`, {
+          type: 'image/jpeg',
+        })
+        appendFiles([file])
+      },
+      'image/jpeg',
+      0.92,
+    )
+  }
+
+  async function uploadAndGrade() {
+    if (busy) return
+    if (!uploadedOnce && items.length === 0) {
+      setError('Cô vui lòng tải lên hoặc chụp ít nhất 1 ảnh bài làm của bé.')
+      return
+    }
+    stopCamera()
+    setError('')
+    let uploaded = uploadedOnce
+    try {
+      if (!uploaded) {
+        setPhase('UPLOADING')
+        const form = new FormData()
+        for (const item of items) {
+          form.append('files', item.file)
+        }
+        await api.post(
+          `/teacher/homework/${batchId}/enrollments/${enrollmentId}/pages`,
+          form,
+          { headers: { 'Content-Type': 'multipart/form-data' } },
+        )
+        uploaded = true
+        setUploadedOnce(true)
+      }
+      setPhase('GRADING')
+      const res = await api.post<HomeworkSubmissionRow>(
+        `/teacher/homework/${batchId}/enrollments/${enrollmentId}/ai-grade`,
+        undefined,
+        { timeout: 120000 },
+      )
+      onGraded(res.data)
+    } catch (failure) {
+      const detailMsg = apiError(failure)
+      if (uploaded) {
+        setError(
+          `Đã lưu ảnh bài làm của bé, nhưng AI chưa chấm được: ${detailMsg}. Cô có thể bấm “Thử AI chấm lại” hoặc đóng cửa sổ.`,
+        )
+      } else {
+        setError(detailMsg)
+      }
+    } finally {
+      setPhase('IDLE')
+    }
+  }
+
+  return (
+    <Modal
+      title={`Chưa có ảnh bài làm — ${studentName}`}
+      busy={busy}
+      onClose={() => {
+        stopCamera()
+        onClose(uploadedOnce)
+      }}
+    >
+      <p className="hw-publish-note">
+        Bé chưa nộp ảnh bài làm. Cô vui lòng tải hình ảnh bài viết lên hoặc chụp
+        hình trực tiếp để AI chấm nhanh nhé.
+      </p>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png"
+        multiple
+        hidden
+        onChange={handleFileChange}
+      />
+
+      {!uploadedOnce && (
+        <div className="hw-capture-choices">
+          <button
+            type="button"
+            className="hw-capture-choice"
+            disabled={busy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <span className="hw-capture-choice-icon">
+              <Icon name="upload" size={22} />
+            </span>
+            <div>
+              <strong>Tải hình ảnh lên</strong>
+              <small>Chọn ảnh JPG/PNG từ máy tính hoặc điện thoại</small>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className={`hw-capture-choice ${cameraOpen ? 'is-active' : ''}`}
+            disabled={busy || cameraStarting}
+            onClick={() => {
+              if (cameraOpen) stopCamera()
+              else void startCamera()
+            }}
+          >
+            <span className="hw-capture-choice-icon is-camera">
+              <Icon name="camera" size={22} />
+            </span>
+            <div>
+              <strong>
+                {cameraStarting
+                  ? 'Đang mở camera...'
+                  : cameraOpen
+                    ? 'Đóng camera'
+                    : 'Chụp hình'}
+              </strong>
+              <small>Chụp trực tiếp trang vở của bé bằng camera</small>
+            </div>
+          </button>
+        </div>
+      )}
+
+      {cameraOpen && !uploadedOnce && (
+        <div className="hw-camera-box">
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="hw-camera-video"
+          />
+          <div className="hw-camera-actions">
+            <button
+              type="button"
+              className="primary-button"
+              disabled={busy}
+              onClick={capturePhoto}
+            >
+              <Icon name="camera" size={16} />
+              Chụp ảnh
+            </button>
+            <button
+              type="button"
+              className="soft-button"
+              disabled={busy}
+              onClick={stopCamera}
+            >
+              Tắt camera
+            </button>
+          </div>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="hw-pending-box">
+          <div className="hw-pending-head">
+            <strong>
+              Ảnh đã chọn ({items.length}/{MAX_UPLOAD_PAGES} trang)
+            </strong>
+            {!uploadedOnce && (
+              <span className="hw-pending-hint">
+                Cô có thể thêm hoặc chụp thêm trang trước khi chấm.
+              </span>
+            )}
+          </div>
+          <div className="hw-pages-strip">
+            {items.map((item, idx) => (
+              <div key={item.id} className="hw-page-thumb-box">
+                <img
+                  src={item.previewUrl}
+                  alt={`Trang ${idx + 1}`}
+                  className="hw-page-thumb"
+                />
+                <div className="hw-pending-item-actions">
+                  <span>Trang {idx + 1}</span>
+                  {!uploadedOnce && !busy && (
+                    <button
+                      type="button"
+                      className="hw-thumb-remove"
+                      aria-label={`Xóa trang ${idx + 1}`}
+                      onClick={() => removeItem(item.id)}
+                    >
+                      <Icon name="close" size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+
+      <div className="dialog-actions">
+        <button
+          type="button"
+          className="soft-button"
+          disabled={busy}
+          onClick={() => {
+            stopCamera()
+            onClose(uploadedOnce)
+          }}
+        >
+          {uploadedOnce ? 'Đóng' : 'Hủy'}
+        </button>
+        <button
+          type="button"
+          className="primary-button"
+          disabled={busy || (!uploadedOnce && items.length === 0)}
+          onClick={() => void uploadAndGrade()}
+        >
+          <Icon name="sparkles" size={16} />
+          {phase === 'UPLOADING'
+            ? 'Đang tải ảnh lên...'
+            : phase === 'GRADING'
+              ? 'AI đang chấm bài...'
+              : uploadedOnce
+                ? 'Thử AI chấm lại'
+                : `Tải ảnh & AI chấm ngay (${items.length})`}
+        </button>
+      </div>
+    </Modal>
   )
 }

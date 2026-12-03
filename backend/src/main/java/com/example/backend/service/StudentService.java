@@ -37,6 +37,29 @@ public class StudentService {
     @Transactional
     public StudentResponse update(long parentId, long id, StudentRequest request) {
         Student student = requireOwned(parentId, id);
+        if (request.gradeLevel() != null && student.getGradeLevel() != null
+                && request.gradeLevel() != student.getGradeLevel()) {
+            List<String> enrolledMismatch = jdbc.queryForList("""
+                    SELECT c.name FROM classroom_enrollments ce
+                    JOIN classrooms c ON c.id = ce.classroom_id
+                    WHERE ce.student_id = ? AND c.grade_level <> ?
+                    """, String.class, id, request.gradeLevel().name());
+            if (!enrolledMismatch.isEmpty()) {
+                throw new ApiException(HttpStatus.CONFLICT,
+                        "Bé đang tham gia lớp " + String.join(", ", enrolledMismatch)
+                                + ", không thể đổi khối lớp lúc này.");
+            }
+            List<String> pendingMismatch = jdbc.queryForList("""
+                    SELECT c.name FROM classroom_join_requests jr
+                    JOIN classrooms c ON c.id = jr.classroom_id
+                    WHERE jr.student_id = ? AND jr.status = 'PENDING' AND c.grade_level <> ?
+                    """, String.class, id, request.gradeLevel().name());
+            if (!pendingMismatch.isEmpty()) {
+                throw new ApiException(HttpStatus.CONFLICT,
+                        "Bé đang có yêu cầu xin vào lớp " + String.join(", ", pendingMismatch)
+                                + " chờ duyệt, không thể đổi khối lớp lúc này.");
+            }
+        }
         apply(student, request);
         return response(students.saveAndFlush(student));
     }
@@ -49,13 +72,19 @@ public class StudentService {
         Long reading = jdbc.queryForObject("SELECT COUNT(*) FROM reading_attempts WHERE student_id=?", Long.class, id);
         Long games = jdbc.queryForObject("SELECT COUNT(*) FROM reading_game_sessions WHERE student_id=?", Long.class, id);
         Long learning = jdbc.queryForObject("SELECT COUNT(*) FROM learning_sessions WHERE student_id=?", Long.class, id);
-        if (history > 0 || progress > 0 || reading > 0 || games > 0 || learning > 0)
-            throw new ApiException(HttpStatus.CONFLICT, "Hồ sơ đã có lịch sử học. Ba mẹ có thể chỉnh sửa để giữ lại quá trình của bé.");
+        Long evaluations = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM student_evaluations ev
+                JOIN classroom_enrollments ce ON ce.id = ev.enrollment_id
+                WHERE ce.student_id = ?
+                """, Long.class, id);
+        if (history > 0 || progress > 0 || reading > 0 || games > 0 || learning > 0 || evaluations > 0)
+            throw new ApiException(HttpStatus.CONFLICT, "Hồ sơ đã có lịch sử học hoặc bài chấm lớp học. Ba mẹ có thể chỉnh sửa để giữ lại quá trình của bé.");
         entityManager.flush();
         jdbc.update("DELETE pi FROM practice_plan_items pi JOIN practice_plans p ON p.id=pi.plan_id WHERE p.student_id=?", id);
         jdbc.update("DELETE FROM practice_plans WHERE student_id=?", id);
         jdbc.update("DELETE FROM student_goals WHERE student_id=?", id);
         jdbc.update("DELETE FROM notifications WHERE student_id=?", id);
+        jdbc.update("DELETE FROM classroom_join_requests WHERE student_id=?", id);
         jdbc.update("UPDATE classroom_enrollments SET student_id=NULL WHERE student_id=?", id);
         jdbc.update("DELETE FROM students WHERE id=?", id);
         entityManager.clear();

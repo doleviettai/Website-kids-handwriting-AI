@@ -28,11 +28,18 @@ export function useNotifications(enabled: boolean, routeKey: string) {
     }
     fetchCount()
     const onFocus = () => fetchCount()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchCount()
+    }
     window.addEventListener('focus', onFocus)
-    const timer = window.setInterval(fetchCount, 60000)
+    document.addEventListener('visibilitychange', onVisibility)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') fetchCount()
+    }, 15000)
     return () => {
       active = false
       window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.clearInterval(timer)
     }
   }, [enabled, routeKey])

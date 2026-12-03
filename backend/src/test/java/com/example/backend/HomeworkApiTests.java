@@ -9,6 +9,7 @@ import com.example.backend.entity.Student;
 import com.example.backend.entity.User;
 import com.example.backend.entity.enums.*;
 import com.example.backend.repository.*;
+import com.example.backend.service.HomeworkDatasetService;
 import com.example.backend.service.HomeworkService;
 import com.example.backend.service.JwtService;
 import java.time.LocalDateTime;
@@ -40,6 +41,7 @@ class HomeworkApiTests {
     @Autowired JwtService jwt;
     @Autowired ObjectMapper json;
     @Autowired HomeworkService homeworkService;
+    @Autowired HomeworkDatasetService homeworkDatasetService;
 
     MockMvc mvc;
     User teacher;
@@ -62,7 +64,7 @@ class HomeworkApiTests {
         admin = users.findAll().stream().filter(u -> u.getRole() == UserRole.ADMIN).findFirst().orElseThrow();
 
         child1 = createStudent(parent1, "Bé Na", GradeLevel.LOP_2);
-        child2 = createStudent(parent2, "Bé Bi", GradeLevel.LOP_5);
+        child2 = createStudent(parent2, "Bé Bi", GradeLevel.LOP_2);
 
         teacherToken = "Bearer " + jwt.issue(teacher);
         parent1Token = "Bearer " + jwt.issue(parent1);
@@ -173,7 +175,7 @@ class HomeworkApiTests {
 
         // 8. Teacher grades child1 with scheduledSendAt in the past (simulating due scheduled publish)
         LocalDateTime pastSchedule = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).minusMinutes(1);
-        mvc.perform(put("/api/teacher/homework/" + batchId + "/enrollments/" + enroll1Id + "/grade").header("Authorization", teacherToken)
+        String gradedJson = mvc.perform(put("/api/teacher/homework/" + batchId + "/enrollments/" + enroll1Id + "/grade").header("Authorization", teacherToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of(
                                 "score", 9.5,
@@ -185,7 +187,22 @@ class HomeworkApiTests {
                                 "scheduledSendAt", pastSchedule.toString()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.score").value(9.5))
-                .andExpect(jsonPath("$.sentToParentAt").isEmpty());
+                .andExpect(jsonPath("$.sentToParentAt").isEmpty())
+                .andReturn().getResponse().getContentAsString();
+        long eval1Id = json.readTree(gradedJson).get("evaluationId").asLong();
+
+        // Teacher manual grade with images must be captured into dataset & exportable by ADMIN only
+        mvc.perform(get("/api/admin/homework-dataset/summary").header("Authorization", teacherToken))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/homework-dataset/summary").header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalSamples").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.manualSamples").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+        byte[] zipBytes = mvc.perform(get("/api/admin/homework-dataset/export").header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(zipBytes.length).isGreaterThan(100);
+        homeworkDatasetService.removeSampleQuietly(eval1Id);
 
         // Before scheduler runs, parent1 must NOT see unpublished score
         mvc.perform(get("/api/parent/students/" + child1.getId() + "/homework?subject=TOAN").header("Authorization", parent1Token))
@@ -209,6 +226,188 @@ class HomeworkApiTests {
                 .andExpect(jsonPath("$.students.length()").value(2));
 
         // Cleanup uploaded temp page
+        mvc.perform(delete("/api/teacher/classrooms/" + classId).header("Authorization", teacherToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void teacherCanUploadHomeworkPagesForUnsubmittedStudentAndParentCannotCallTeacherEndpoint() throws Exception {
+        String classJson = mvc.perform(post("/api/teacher/classrooms").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "name", "Lớp 2B",
+                                "schoolYear", "2026-2027",
+                                "gradeLevel", "LOP_2"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long classId = json.readTree(classJson).get("id").asLong();
+
+        String invJson = mvc.perform(post("/api/teacher/classrooms/" + classId + "/invitations").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("parentEmail", parent1.getEmail()))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long invId = json.readTree(invJson).get("id").asLong();
+
+        String acceptedJson = mvc.perform(post("/api/parent/invitations/" + invId + "/respond").header("Authorization", parent1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("accept", true, "studentId", child1.getId()))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        long enrollId = json.readTree(acceptedJson).get("enrollmentId").asLong();
+
+        String hwJson = mvc.perform(post("/api/teacher/classrooms/" + classId + "/homework").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "title", "Luyện chữ A",
+                                "subject", "TIENG_VIET",
+                                "description", "Viết 1 trang chữ A hoa và thường.",
+                                "requiredPages", 1))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long batchId = json.readTree(hwJson).get("id").asLong();
+
+        MockMultipartFile f1 = new MockMultipartFile("files", "chup-vo.png", "image/png", MINIMAL_PNG);
+        mvc.perform(multipart("/api/teacher/homework/" + batchId + "/enrollments/" + enrollId + "/pages")
+                        .file(f1).header("Authorization", parent1Token))
+                .andExpect(status().isForbidden());
+
+        String pagesJson = mvc.perform(multipart("/api/teacher/homework/" + batchId + "/enrollments/" + enrollId + "/pages")
+                        .file(f1).header("Authorization", teacherToken))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andReturn().getResponse().getContentAsString();
+        long pageId = json.readTree(pagesJson).get(0).get("id").asLong();
+
+        mvc.perform(get("/api/homework/pages/" + pageId + "/image").header("Authorization", teacherToken))
+                .andExpect(status().isOk());
+
+        mvc.perform(delete("/api/teacher/classrooms/" + classId).header("Authorization", teacherToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void studentCannotJoinOrRequestClassroomWithMismatchedGradeLevel() throws Exception {
+        Student lop1Child = createStudent(parent2, "Bé Bắp", GradeLevel.LOP_1);
+
+        String classJson = mvc.perform(post("/api/teacher/classrooms").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "name", "Lớp 2C",
+                                "schoolYear", "2026-2027",
+                                "gradeLevel", "LOP_2"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long classId = json.readTree(classJson).get("id").asLong();
+        String joinCode = json.readTree(classJson).get("joinCode").asText();
+
+        // Request join with mismatched grade -> 400
+        mvc.perform(post("/api/parent/classrooms/" + classId + "/join-requests").header("Authorization", parent2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("studentId", lop1Child.getId(), "message", "Xin vào lớp"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("không phù hợp")));
+
+        // Join by code with mismatched grade -> 400
+        mvc.perform(post("/api/students/" + lop1Child.getId() + "/join-classroom").header("Authorization", parent2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("joinCode", joinCode))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("không phù hợp")));
+
+        // Accept invitation with mismatched grade -> 400
+        String invJson = mvc.perform(post("/api/teacher/classrooms/" + classId + "/invitations").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("parentEmail", parent2.getEmail()))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long invId = json.readTree(invJson).get("id").asLong();
+
+        mvc.perform(post("/api/parent/invitations/" + invId + "/respond").header("Authorization", parent2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("accept", true, "studentId", lop1Child.getId()))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("không phù hợp")));
+
+        mvc.perform(delete("/api/teacher/classrooms/" + classId).header("Authorization", teacherToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void teacherAndParentGradeChangeAndDeleteConstraintsAreEnforced() throws Exception {
+        Student lop1Child = createStudent(parent2, "Bé Bắp", GradeLevel.LOP_1);
+
+        String classJson = mvc.perform(post("/api/teacher/classrooms").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "name", "Lớp 1D",
+                                "schoolYear", "2026-2027",
+                                "gradeLevel", "LOP_1"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long classId = json.readTree(classJson).get("id").asLong();
+
+        // Teacher cannot invite non-existent or non-parent email -> 400
+        mvc.perform(post("/api/teacher/classrooms/" + classId + "/invitations").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("parentEmail", "khong-ton-tai@example.test"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/teacher/classrooms/" + classId + "/invitations").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("parentEmail", teacher.getEmail()))))
+                .andExpect(status().isBadRequest());
+
+        // Teacher cannot add existing student with mismatched gradeLevel (child1 is LOP_2, class is LOP_1) -> 400
+        mvc.perform(post("/api/teacher/classrooms/" + classId + "/enrollments").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "displayName", child1.getNickname(),
+                                "parentEmail", parent1.getEmail()))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("không phù hợp")));
+
+        // Parent2 requests join for lop1Child -> cannot change lop1Child grade while PENDING -> 409
+        String reqJson = mvc.perform(post("/api/parent/classrooms/" + classId + "/join-requests").header("Authorization", parent2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("studentId", lop1Child.getId(), "message", "Xin vào lớp 1D"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long reqId = json.readTree(reqJson).get("id").asLong();
+
+        mvc.perform(put("/api/students/" + lop1Child.getId()).header("Authorization", parent2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "nickname", lop1Child.getNickname(),
+                                "birthYear", 2020,
+                                "gradeLevel", "LOP_2"))))
+                .andExpect(status().isConflict());
+
+        // Teacher approves -> now enrolled; neither teacher nor parent can change gradeLevel -> 409
+        mvc.perform(post("/api/teacher/classrooms/" + classId + "/join-requests/" + reqId + "/review").header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("approve", true))))
+                .andExpect(status().isOk());
+
+        mvc.perform(put("/api/teacher/classrooms/" + classId).header("Authorization", teacherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "name", "Lớp 1D",
+                                "schoolYear", "2026-2027",
+                                "gradeLevel", "LOP_2"))))
+                .andExpect(status().isConflict());
+
+        mvc.perform(put("/api/students/" + lop1Child.getId()).header("Authorization", parent2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "nickname", lop1Child.getNickname(),
+                                "birthYear", 2020,
+                                "gradeLevel", "LOP_2"))))
+                .andExpect(status().isConflict());
+
+        // Parent can delete student with join_request when no learning/evaluation history exists (no FK 500 error)
+        mvc.perform(delete("/api/students/" + lop1Child.getId()).header("Authorization", parent2Token))
+                .andExpect(status().isNoContent());
+
         mvc.perform(delete("/api/teacher/classrooms/" + classId).header("Authorization", teacherToken))
                 .andExpect(status().isNoContent());
     }

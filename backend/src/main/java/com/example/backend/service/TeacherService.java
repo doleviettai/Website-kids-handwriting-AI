@@ -3,6 +3,7 @@ package com.example.backend.service;
 import com.example.backend.dto.TeacherDtos.*;
 import com.example.backend.entity.*;
 import com.example.backend.entity.enums.EvaluationRating;
+import com.example.backend.entity.enums.GradeLevel;
 import com.example.backend.entity.enums.UserRole;
 import com.example.backend.exception.ApiException;
 import com.example.backend.repository.*;
@@ -36,6 +37,7 @@ public class TeacherService {
     private final StudentRepository studentRepo;
     private final StudentService students;
     private final NotificationService notifications;
+    private final HomeworkStorageService storage;
     private final JdbcTemplate jdbc;
     private final EntityManager entityManager;
 
@@ -60,6 +62,16 @@ public class TeacherService {
     @Transactional
     public ClassroomSummary updateClassroom(long teacherId, long classroomId, ClassroomRequest request) {
         Classroom c = requireOwnedClassroom(teacherId, classroomId);
+        if (request.gradeLevel() != null && c.getGradeLevel() != null && request.gradeLevel() != c.getGradeLevel()) {
+            Long enrolledCount = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM classroom_enrollments WHERE classroom_id = ?", Long.class, classroomId);
+            Long pendingReqCount = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM classroom_join_requests WHERE classroom_id = ? AND status = 'PENDING'", Long.class, classroomId);
+            if ((enrolledCount != null && enrolledCount > 0) || (pendingReqCount != null && pendingReqCount > 0)) {
+                throw new ApiException(HttpStatus.CONFLICT,
+                        "Lớp học đã có học sinh hoặc yêu cầu chờ duyệt, không thể đổi khối lớp.");
+            }
+        }
         applyClassroom(c, request);
         return toClassroomSummary(classrooms.saveAndFlush(c));
     }
@@ -68,6 +80,12 @@ public class TeacherService {
     public void deleteClassroom(long teacherId, long classroomId) {
         requireOwnedClassroom(teacherId, classroomId);
         entityManager.flush();
+        List<String> storagePaths = jdbc.queryForList("""
+                SELECT p.storage_path FROM homework_submission_pages p
+                JOIN student_evaluations ev ON ev.id = p.evaluation_id
+                JOIN review_batches b ON b.id = ev.batch_id
+                WHERE b.classroom_id = ?
+                """, String.class, classroomId);
         jdbc.update("""
                 DELETE p FROM homework_submission_pages p
                 JOIN student_evaluations ev ON ev.id = p.evaluation_id
@@ -85,6 +103,7 @@ public class TeacherService {
         jdbc.update("DELETE FROM classroom_enrollments WHERE classroom_id = ?", classroomId);
         jdbc.update("DELETE FROM classrooms WHERE id = ?", classroomId);
         entityManager.clear();
+        storagePaths.forEach(storage::deleteQuietly);
     }
 
     @Transactional(readOnly = true)
@@ -134,6 +153,11 @@ public class TeacherService {
         enrollments.findByIdAndClassroom_Id(enrollmentId, classroomId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy học sinh trong lớp."));
         entityManager.flush();
+        List<String> storagePaths = jdbc.queryForList("""
+                SELECT p.storage_path FROM homework_submission_pages p
+                JOIN student_evaluations ev ON ev.id = p.evaluation_id
+                WHERE ev.enrollment_id = ?
+                """, String.class, enrollmentId);
         jdbc.update("""
                 DELETE p FROM homework_submission_pages p
                 JOIN student_evaluations ev ON ev.id = p.evaluation_id
@@ -142,6 +166,7 @@ public class TeacherService {
         jdbc.update("DELETE FROM student_evaluations WHERE enrollment_id = ?", enrollmentId);
         jdbc.update("DELETE FROM classroom_enrollments WHERE id = ?", enrollmentId);
         entityManager.clear();
+        storagePaths.forEach(storage::deleteQuietly);
     }
 
     @Transactional
@@ -166,6 +191,11 @@ public class TeacherService {
                 .filter(row -> Objects.equals(row.getClassroom().getId(), classroomId))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy đợt chấm."));
         entityManager.flush();
+        List<String> storagePaths = jdbc.queryForList("""
+                SELECT p.storage_path FROM homework_submission_pages p
+                JOIN student_evaluations ev ON ev.id = p.evaluation_id
+                WHERE ev.batch_id = ?
+                """, String.class, b.getId());
         jdbc.update("""
                 DELETE p FROM homework_submission_pages p
                 JOIN student_evaluations ev ON ev.id = p.evaluation_id
@@ -174,6 +204,7 @@ public class TeacherService {
         jdbc.update("DELETE FROM student_evaluations WHERE batch_id = ?", b.getId());
         jdbc.update("DELETE FROM review_batches WHERE id = ?", b.getId());
         entityManager.clear();
+        storagePaths.forEach(storage::deleteQuietly);
     }
 
     @Transactional(readOnly = true)
@@ -278,6 +309,12 @@ public class TeacherService {
         if (existing.isPresent()) {
             return toStudentClassroom(existing.get());
         }
+        if (student.getGradeLevel() != null && c.getGradeLevel() != null
+                && student.getGradeLevel() != c.getGradeLevel()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Lớp " + c.getName() + " (" + gradeLabel(c.getGradeLevel())
+                            + ") không phù hợp với bé (" + gradeLabel(student.getGradeLevel()) + ").");
+        }
         // Try matching an unlinked roster entry with identical display name (case-insensitive)
         List<ClassroomEnrollment> roster = enrollments.findByClassroomIdWithStudent(c.getId());
         ClassroomEnrollment matched = roster.stream()
@@ -374,6 +411,13 @@ public class TeacherService {
                     created.setGradeLevel(c.getGradeLevel());
                     return studentRepo.saveAndFlush(created);
                 });
+        if (student.getGradeLevel() != null && c.getGradeLevel() != null
+                && student.getGradeLevel() != c.getGradeLevel()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Học sinh \"" + student.getNickname() + "\" trong hồ sơ phụ huynh đang ở "
+                            + gradeLabel(student.getGradeLevel()) + ", không phù hợp với lớp "
+                            + c.getName() + " (" + gradeLabel(c.getGradeLevel()) + ").");
+        }
         if (enrollments.findByClassroom_IdAndStudent_Id(c.getId(), student.getId()).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "Học sinh \"" + name + "\" đã có trong lớp học này.");
         }
@@ -463,6 +507,17 @@ public class TeacherService {
 
     private String displayTeacher(User teacher) {
         return teacher.getFullName() == null || teacher.getFullName().isBlank() ? "Giáo viên chủ nhiệm" : teacher.getFullName();
+    }
+
+    private String gradeLabel(GradeLevel grade) {
+        return switch (grade) {
+            case MAU_GIAO -> "Mẫu giáo";
+            case LOP_1 -> "Lớp 1";
+            case LOP_2 -> "Lớp 2";
+            case LOP_3 -> "Lớp 3";
+            case LOP_4 -> "Lớp 4";
+            case LOP_5 -> "Lớp 5";
+        };
     }
 
     private String ratingLabel(EvaluationRating rating) {

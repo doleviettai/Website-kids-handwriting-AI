@@ -9,24 +9,31 @@ import com.example.backend.exception.ApiException;
 import com.example.backend.repository.*;
 import com.example.backend.util.VietnameseText;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
 public class HomeworkService {
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final int MAX_PAGES_PER_SUBMISSION = 10;
+    private static final Pattern GRADE_DIGIT_PATTERN = Pattern.compile("\\b([1-5])\\s*[A-Za-zÀ-ỹ]?\\b");
 
     private final ClassroomRepository classrooms;
     private final ClassroomEnrollmentRepository enrollments;
@@ -37,6 +44,10 @@ public class HomeworkService {
     private final StudentService students;
     private final NotificationService notifications;
     private final HomeworkStorageService storage;
+    private final HomeworkAiClient homeworkAiClient;
+    private final HomeworkPreGradeService preGradeService;
+    private final HomeworkDatasetService datasetService;
+    private final ObjectMapper json;
     private final JdbcTemplate jdbc;
 
     @Transactional
@@ -104,7 +115,8 @@ public class HomeworkService {
                     ev == null ? null : ev.getTeacherComment(),
                     ev != null && Boolean.TRUE.equals(ev.getNeedsAttention()),
                     ev == null ? null : ev.getSentToParentAt(),
-                    ev == null ? null : ev.getScheduledSendAt()
+                    ev == null ? null : ev.getScheduledSendAt(),
+                    visibleAiResult(ev)
             );
         }).toList();
 
@@ -147,7 +159,11 @@ public class HomeworkService {
             notifications.notifyHomeworkGraded(saved);
         }
 
-        List<HomeworkPageResponse> pList = pages.findByEvaluation_IdOrderByPageNumberAscIdAsc(saved.getId()).stream()
+        List<HomeworkSubmissionPage> pageEntities = pages.findByEvaluation_IdOrderByPageNumberAscIdAsc(saved.getId());
+        if (!pageEntities.isEmpty() && (saved.getScore() != null || saved.getRating() != null)) {
+            datasetService.captureTeacherGradedSample(saved, pageEntities, parseAiResult(saved.getAiMetricsJson()));
+        }
+        List<HomeworkPageResponse> pList = pageEntities.stream()
                 .map(this::toPageResponse).toList();
         Student s = e.getStudent();
         User p = s == null ? null : s.getParent();
@@ -157,8 +173,96 @@ public class HomeworkService {
                 p != null ? displayName(p) : e.getParentNameNote(), p == null ? null : p.getEmail(), e.getParentPhone(),
                 saved.getId(), saved.getSubmittedAt(), late, pList, saved.getScore(), saved.getRating(),
                 saved.getGradingMode(), saved.getTeacherComment(), Boolean.TRUE.equals(saved.getNeedsAttention()),
-                saved.getSentToParentAt(), saved.getScheduledSendAt()
+                saved.getSentToParentAt(), saved.getScheduledSendAt(),
+                visibleAiResult(saved)
         );
+    }
+
+    @Transactional
+    public HomeworkSubmissionRow aiGradeSingle(long teacherId, long batchId, long enrollmentId) {
+        ReviewBatch b = requireOwnedBatch(teacherId, batchId);
+        Classroom c = b.getClassroom();
+        ClassroomEnrollment e = enrollments.findByIdAndClassroom_Id(enrollmentId, c.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Học sinh không thuộc lớp này."));
+        StudentEvaluation ev = evaluations.findByBatch_IdAndEnrollment_Id(batchId, enrollmentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Học sinh chưa nộp ảnh bài làm nên AI chưa thể chấm."));
+        List<HomeworkSubmissionPage> pageEntities = pages.findByEvaluation_IdOrderByPageNumberAscIdAsc(ev.getId());
+        if (pageEntities.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Học sinh chưa nộp ảnh bài làm nên AI chưa thể chấm.");
+        }
+
+        Map<String, Object> compact;
+        Map<String, Object> cached = !hasTeacherGrade(ev) ? parseAiResult(ev.getAiMetricsJson()) : null;
+        if (cached != null && cached.get("suggested_score") != null) {
+            compact = cached;
+        } else {
+            List<HomeworkAiClient.ImagePart> imageParts = pageEntities.stream()
+                    .map(p -> new HomeworkAiClient.ImagePart(p.getOriginalFilename(), p.getContentType(), storage.load(p.getStoragePath())))
+                    .toList();
+            String gradeLevel = resolveGradeLevel(c);
+            String essayPrompt = buildEssayPrompt(b);
+            Map<String, Object> raw = homeworkAiClient.gradeHomework(imageParts, gradeLevel, null, "AUTO", essayPrompt);
+            compact = compactAiPayload(raw);
+            ev.setAiMetricsJson(writeJsonQuietly(compact));
+        }
+
+        BigDecimal score = extractScore(compact.get("suggested_score"));
+        EvaluationRating rating = extractRating(compact.get("suggested_rating"));
+        String comment = extractComment(compact.get("suggested_comment_vi"));
+        boolean needsAttention = Boolean.TRUE.equals(compact.get("needs_attention"));
+
+        if (score != null) ev.setScore(score);
+        if (rating != null) ev.setRating(rating);
+        if (comment != null) ev.setTeacherComment(comment);
+        ev.setNeedsAttention(needsAttention);
+        ev.setGradingMode(GradingMode.AI_ASSISTED);
+        StudentEvaluation saved = evaluations.saveAndFlush(ev);
+
+        List<HomeworkPageResponse> pList = pageEntities.stream().map(this::toPageResponse).toList();
+        Student s = e.getStudent();
+        User p = s == null ? null : s.getParent();
+        boolean late = saved.getSubmittedAt() != null && b.getDueAt() != null && saved.getSubmittedAt().isAfter(b.getDueAt());
+        return new HomeworkSubmissionRow(
+                e.getId(), s == null ? null : s.getId(), e.getDisplayName(), s != null,
+                p != null ? displayName(p) : e.getParentNameNote(), p == null ? null : p.getEmail(), e.getParentPhone(),
+                saved.getId(), saved.getSubmittedAt(), late, pList, saved.getScore(), saved.getRating(),
+                saved.getGradingMode(), saved.getTeacherComment(), Boolean.TRUE.equals(saved.getNeedsAttention()),
+                saved.getSentToParentAt(), saved.getScheduledSendAt(),
+                compact
+        );
+    }
+
+    @Transactional
+    public AiBatchGradeSummary aiGradeAll(long teacherId, long batchId, boolean force) {
+        ReviewBatch b = requireOwnedBatch(teacherId, batchId);
+        List<ClassroomEnrollment> roster = enrollments.findByClassroomIdWithStudent(b.getClassroom().getId());
+        List<StudentEvaluation> evalList = evaluations.findByBatch_Id(batchId);
+        Map<Long, StudentEvaluation> byEnroll = evalList.stream()
+                .collect(Collectors.toMap(ev -> ev.getEnrollment().getId(), Function.identity()));
+        Map<Long, List<HomeworkPageResponse>> pagesByEval = loadPagesMap(evalList);
+
+        int graded = 0;
+        List<String> unsubmitted = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
+
+        for (ClassroomEnrollment e : roster) {
+            StudentEvaluation ev = byEnroll.get(e.getId());
+            List<HomeworkPageResponse> pList = ev == null ? List.of() : pagesByEval.getOrDefault(ev.getId(), List.of());
+            if (pList.isEmpty()) {
+                unsubmitted.add(e.getDisplayName());
+                continue;
+            }
+            if (!force && ev != null && hasTeacherGrade(ev)) {
+                continue;
+            }
+            try {
+                aiGradeSingle(teacherId, batchId, e.getId());
+                graded++;
+            } catch (Exception ex) {
+                failed.add(e.getDisplayName());
+            }
+        }
+        return new AiBatchGradeSummary(graded, unsubmitted.size(), failed.size(), unsubmitted, failed);
     }
 
     @Transactional
@@ -312,10 +416,28 @@ public class HomeworkService {
                     published ? ev.getRating() : null,
                     published ? ev.getTeacherComment() : null,
                     published && Boolean.TRUE.equals(ev.getNeedsAttention()),
-                    published ? ev.getSentToParentAt() : null
+                    published ? ev.getSentToParentAt() : null,
+                    published ? visibleAiResult(ev) : null
             ));
         }
         return out;
+    }
+
+    @Transactional
+    public List<HomeworkPageResponse> uploadHomeworkPagesByTeacher(long teacherId, long batchId, long enrollmentId, List<MultipartFile> files) {
+        if (files == null || files.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ít nhất một ảnh bài làm.");
+        }
+        ReviewBatch b = requireOwnedBatch(teacherId, batchId);
+        ClassroomEnrollment e = enrollments.findByIdAndClassroom_Id(enrollmentId, b.getClassroom().getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Học sinh không thuộc lớp này."));
+        StudentEvaluation ev = evaluations.findByBatch_IdAndEnrollment_Id(batchId, enrollmentId).orElseGet(() -> {
+            StudentEvaluation created = new StudentEvaluation();
+            created.setBatch(b);
+            created.setEnrollment(e);
+            return evaluations.saveAndFlush(created);
+        });
+        return storeHomeworkPages(ev, batchId, enrollmentId, files);
     }
 
     @Transactional
@@ -339,6 +461,62 @@ public class HomeworkService {
         if (ev.getSentToParentAt() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "Bài tập đã được giáo viên chấm và công bố điểm, không thể sửa ảnh nộp.");
         }
+        if (!hasTeacherGrade(ev)) {
+            ev.setAiMetricsJson(null);
+            evaluations.saveAndFlush(ev);
+        }
+        List<HomeworkPageResponse> savedPages = storeHomeworkPages(ev, batchId, enrollmentId, files);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    preGradeService.preGradeAsync(batchId, enrollmentId);
+                }
+            });
+        } else {
+            preGradeService.preGradeAsync(batchId, enrollmentId);
+        }
+        return savedPages;
+    }
+
+    @Transactional
+    public boolean preGradeDraftIfEligible(long batchId, long enrollmentId) {
+        ReviewBatch b = batches.findById(batchId).orElse(null);
+        if (b == null) return false;
+        StudentEvaluation ev = evaluations.findByBatch_IdAndEnrollment_Id(batchId, enrollmentId).orElse(null);
+        if (ev == null || ev.getSentToParentAt() != null || hasTeacherGrade(ev)) return false;
+        List<HomeworkSubmissionPage> pageEntities = pages.findByEvaluation_IdOrderByPageNumberAscIdAsc(ev.getId());
+        if (pageEntities.isEmpty()) return false;
+
+        List<HomeworkAiClient.ImagePart> imageParts = pageEntities.stream()
+                .map(p -> new HomeworkAiClient.ImagePart(p.getOriginalFilename(), p.getContentType(), storage.load(p.getStoragePath())))
+                .toList();
+
+        String gradeLevel = resolveGradeLevel(b.getClassroom());
+        String essayPrompt = buildEssayPrompt(b);
+        Map<String, Object> raw = homeworkAiClient.gradeHomework(imageParts, gradeLevel, null, "AUTO", essayPrompt);
+        Map<String, Object> compact = compactAiPayload(raw);
+
+        // Cache AI result silently without populating score/rating/comment until teacher triggers AI grading.
+        ev.setAiMetricsJson(writeJsonQuietly(compact));
+        evaluations.saveAndFlush(ev);
+        return true;
+    }
+
+    private boolean hasTeacherGrade(StudentEvaluation ev) {
+        return ev.getScore() != null
+                || ev.getRating() != null
+                || (ev.getTeacherComment() != null && !ev.getTeacherComment().isBlank());
+    }
+
+    private Map<String, Object> visibleAiResult(StudentEvaluation ev) {
+        if (ev == null || ev.getGradingMode() != GradingMode.AI_ASSISTED || !hasTeacherGrade(ev)) {
+            return null;
+        }
+        return parseAiResult(ev.getAiMetricsJson());
+    }
+
+    private List<HomeworkPageResponse> storeHomeworkPages(StudentEvaluation ev, long batchId, long enrollmentId, List<MultipartFile> files) {
         List<HomeworkSubmissionPage> existing = pages.findByEvaluation_IdOrderByPageNumberAscIdAsc(ev.getId());
         if (existing.size() + files.size() > MAX_PAGES_PER_SUBMISSION) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Mỗi bài nộp tối đa " + MAX_PAGES_PER_SUBMISSION + " trang ảnh.");
@@ -374,8 +552,13 @@ public class HomeworkService {
             throw new ApiException(HttpStatus.CONFLICT, "Bài tập đã công bố điểm, không thể xóa ảnh.");
         }
         String path = page.getStoragePath();
+        StudentEvaluation ev = page.getEvaluation();
         pages.delete(page);
         pages.flush();
+        if (!hasTeacherGrade(ev)) {
+            ev.setAiMetricsJson(null);
+            evaluations.saveAndFlush(ev);
+        }
         storage.deleteQuietly(path);
     }
 
@@ -421,5 +604,85 @@ public class HomeworkService {
 
     private String displayName(User u) {
         return u.getFullName() == null || u.getFullName().isBlank() ? u.getEmail() : u.getFullName();
+    }
+
+    private String resolveGradeLevel(Classroom c) {
+        if (c.getGradeLevel() != null) return c.getGradeLevel().name();
+        String name = c.getName() == null ? "" : c.getName().toLowerCase(Locale.ROOT);
+        if (name.contains("mầm") || name.contains("mẫu giáo") || name.contains("chồi") || name.contains("lá")) {
+            return GradeLevel.MAU_GIAO.name();
+        }
+        Matcher m = GRADE_DIGIT_PATTERN.matcher(c.getName() == null ? "" : c.getName());
+        if (m.find()) {
+            return "LOP_" + m.group(1);
+        }
+        return GradeLevel.LOP_1.name();
+    }
+
+    private String buildEssayPrompt(ReviewBatch b) {
+        List<String> parts = new ArrayList<>();
+        if (b.getTitle() != null && !b.getTitle().isBlank()) parts.add(b.getTitle().trim());
+        if (b.getDescription() != null && !b.getDescription().isBlank()) parts.add(b.getDescription().trim());
+        if (b.getNotes() != null && !b.getNotes().isBlank()) parts.add(b.getNotes().trim());
+        return parts.isEmpty() ? null : String.join("\n", parts);
+    }
+
+    private Map<String, Object> compactAiPayload(Map<String, Object> raw) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String key : List.of(
+                "model_version", "grading_mode", "suggested_score", "suggested_rating",
+                "needs_attention", "suggested_comment_vi", "metrics", "content_grading", "elapsed_ms"
+        )) {
+            if (raw.containsKey(key) && raw.get(key) != null) {
+                out.put(key, raw.get(key));
+            }
+        }
+        return out;
+    }
+
+    private BigDecimal extractScore(Object val) {
+        if (val == null) return null;
+        try {
+            BigDecimal bd = new BigDecimal(val.toString()).setScale(2, RoundingMode.HALF_UP);
+            if (bd.compareTo(BigDecimal.ZERO) < 0) return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            if (bd.compareTo(BigDecimal.TEN) > 0) return BigDecimal.TEN.setScale(2, RoundingMode.HALF_UP);
+            return bd;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private EvaluationRating extractRating(Object val) {
+        if (val == null) return null;
+        try {
+            return EvaluationRating.valueOf(val.toString().trim().toUpperCase(Locale.ROOT));
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private String extractComment(Object val) {
+        if (val == null) return null;
+        String text = VietnameseText.nfc(val.toString()).trim();
+        if (text.isEmpty()) return null;
+        return text.length() > 1000 ? text.substring(0, 1000) : text;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> parseAiResult(String rawJson) {
+        if (rawJson == null || rawJson.isBlank()) return null;
+        try {
+            return json.readValue(rawJson, Map.class);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private String writeJsonQuietly(Object obj) {
+        try {
+            return json.writeValueAsString(obj);
+        } catch (Exception ex) {
+            return null;
+        }
     }
 }

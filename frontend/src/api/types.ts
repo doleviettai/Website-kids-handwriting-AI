@@ -405,6 +405,66 @@ export type HomeworkPage = {
   imageUrl: string
   uploadedAt: string
 }
+export type HomeworkAiMetrics = {
+  pages_analyzed?: number
+  grid_pitch_px?: number | null
+  presentation_score?: number | null
+  stroke_quality_score?: number | null
+  direction_score?: number | null
+  stroke_order_score?: number | null
+  line_straightness?: number | null
+  size_consistency?: number | null
+  correction_ratio?: number | null
+  error_codes?: string[]
+}
+export type HomeworkContentRubric = {
+  on_topic?: number | null
+  relevance?: number | null
+  spelling?: number | null
+  expression?: number | null
+  emotion?: number | null
+  creativity?: number | null
+  [key: string]: number | null | undefined
+}
+export type HomeworkContentGrading = {
+  enabled: boolean
+  mode?: string
+  model?: string
+  content_score?: number | null
+  transcribed_text?: string | null
+  rubric?: HomeworkContentRubric | null
+  spelling_errors?: Array<
+    | string
+    | {
+        written?: string
+        word?: string
+        wrong?: string
+        correct?: string
+        suggestion?: string
+        reason?: string
+      }
+  >
+  content_comment_vi?: string | null
+  error?: string | null
+}
+export type HomeworkAiResult = {
+  model_version?: string
+  grading_mode?: string
+  suggested_score?: number | null
+  suggested_rating?: EvaluationRating | null
+  needs_attention?: boolean
+  suggested_comment_vi?: string | null
+  elapsed_ms?: number | null
+  metrics?: HomeworkAiMetrics | null
+  content_grading?: HomeworkContentGrading | null
+}
+export type AiBatchGradeSummary = {
+  gradedCount: number
+  skippedUnsubmitted: number
+  failedCount: number
+  unsubmittedStudents: string[]
+  failedStudents: string[]
+}
 export type HomeworkSubmissionRow = {
   enrollmentId: number
   studentId: number | null
@@ -424,6 +484,7 @@ export type HomeworkSubmissionRow = {
   needsAttention: boolean
   sentToParentAt: string | null
   scheduledSendAt: string | null
+  aiResult: HomeworkAiResult | null
 }
 export type HomeworkDetail = {
   batchId: number
@@ -461,6 +522,7 @@ export type ParentHomeworkItem = {
   teacherComment: string | null
   needsAttention: boolean
   sentToParentAt: string | null
+  aiResult: HomeworkAiResult | null
 }
 export type GradebookResponse = {
   classroomId: number

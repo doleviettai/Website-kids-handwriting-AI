@@ -74,6 +74,12 @@ public class ClassroomWorkflowService {
         Classroom c = requireOwnedClassroom(teacherId, classroomId);
         User teacher = users.findById(teacherId).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Tài khoản không tồn tại."));
         String email = VietnameseText.nfc(req.parentEmail()).trim().toLowerCase(Locale.ROOT);
+        User parent = users.findByEmail(email)
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
+                        "Không tìm thấy tài khoản phụ huynh với email " + email + "."));
+        if (parent.getRole() != UserRole.PARENT) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Email " + email + " không thuộc tài khoản phụ huynh.");
+        }
         if (invitations.existsByClassroom_IdAndParentEmailAndStatus(classroomId, email, InvitationStatus.PENDING)) {
             throw new ApiException(HttpStatus.CONFLICT, "Email này đã có lời mời đang chờ phản hồi trong lớp.");
         }
@@ -83,9 +89,7 @@ public class ClassroomWorkflowService {
         inv.setInvitedBy(teacher);
         inv.setStatus(InvitationStatus.PENDING);
         ClassroomInvitation saved = invitations.saveAndFlush(inv);
-        users.findByEmail(email)
-                .filter(u -> u.getRole() == UserRole.PARENT)
-                .ifPresent(parent -> notifications.notifyClassInvitation(parent, c));
+        notifications.notifyClassInvitation(parent, c);
         return toInvitationResponse(saved, c);
     }
 
@@ -115,6 +119,9 @@ public class ClassroomWorkflowService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu tham gia lớp."));
         if (jr.getStatus() != JoinRequestStatus.PENDING) {
             throw new ApiException(HttpStatus.CONFLICT, "Yêu cầu này đã được xử lý.");
+        }
+        if (req.approve()) {
+            requireMatchingGradeLevel(jr.getStudent(), c);
         }
         jr.setStatus(req.approve() ? JoinRequestStatus.APPROVED : JoinRequestStatus.REJECTED);
         jr.setReviewedAt(LocalDateTime.now(VN));
@@ -159,6 +166,7 @@ public class ClassroomWorkflowService {
         if (joinRequests.existsByClassroom_IdAndStudent_IdAndStatus(classroomId, student.getId(), JoinRequestStatus.PENDING)) {
             throw new ApiException(HttpStatus.CONFLICT, "Ba mẹ đã gửi yêu cầu cho bé vào lớp này rồi, chờ cô duyệt nhé.");
         }
+        requireMatchingGradeLevel(student, c);
         ClassroomJoinRequest jr = new ClassroomJoinRequest();
         jr.setClassroom(c);
         jr.setParent(parent);
@@ -203,6 +211,7 @@ public class ClassroomWorkflowService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Cần chọn hồ sơ bé để tham gia lớp.");
         }
         Student student = students.requireOwned(parentId, req.studentId());
+        requireMatchingGradeLevel(student, inv.getClassroom());
         inv.setStatus(InvitationStatus.ACCEPTED);
         invitations.saveAndFlush(inv);
         ClassroomEnrollment saved = linkStudentToClassroom(inv.getClassroom(), student);
@@ -288,6 +297,26 @@ public class ClassroomWorkflowService {
 
     private String displayName(User u) {
         return u.getFullName() == null || u.getFullName().isBlank() ? u.getEmail() : u.getFullName();
+    }
+
+    private void requireMatchingGradeLevel(Student student, Classroom c) {
+        if (student.getGradeLevel() != null && c.getGradeLevel() != null
+                && student.getGradeLevel() != c.getGradeLevel()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Lớp " + c.getName() + " (" + gradeLabel(c.getGradeLevel())
+                            + ") không phù hợp với bé (" + gradeLabel(student.getGradeLevel()) + ").");
+        }
+    }
+
+    private String gradeLabel(GradeLevel grade) {
+        return switch (grade) {
+            case MAU_GIAO -> "Mẫu giáo";
+            case LOP_1 -> "Lớp 1";
+            case LOP_2 -> "Lớp 2";
+            case LOP_3 -> "Lớp 3";
+            case LOP_4 -> "Lớp 4";
+            case LOP_5 -> "Lớp 5";
+        };
     }
 
     private String trimNull(String s) {

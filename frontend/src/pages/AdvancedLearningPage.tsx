@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from '
 import { useWorkspace } from '../context/workspace-context'
 import { useResource } from '../hooks/useResource'
 import { useReadingActivity } from '../hooks/useReadingActivity'
-import { useReadingAudio } from '../hooks/useReadingAudio'
+import { PhonicsCard } from '../components/learning/PhonicsCard'
 import { ReadingAudioPlayer } from '../components/ReadingAudioPlayer'
 import { Mascot } from '../components/Artwork'
 import { ReadingArt } from '../components/ReadingArt'
@@ -13,8 +13,9 @@ import type { LearningHistory, LearningPreferences, LearningSummary } from '../c
 import type { ReadingLesson } from '../components/reading-types'
 import './NumbersPage.css'
 import './AdvancedLearningPage.css'
+import './PhonicsAudio.css'
 
-type AdvancedCatalog={activities:{id:string;title:string;description:string}[];examples:{itemId:string;onset:string;rhyme:string;parts:string[]}[]}
+type AdvancedCatalog={activities:{id:string;title:string;description:string}[];examples:{itemId:string;onset:string;rhyme:string;parts:string[];initialName:string;rhymeName:string;tone:string;baseSyllable:string|null;completeWord:string;spellingSequence:string[]}[]}
 const ACTIVITIES=[
   {type:'INITIAL_SOUND',slug:'am-dau',title:'Âm đầu thân quen',description:'Lắng nghe và tìm âm đầu trong từ.',art:'cat',tone:'peach'},
   {type:'RHYME',slug:'van-vui',title:'Khu vườn vần vui',description:'Khám phá những từ có phần vần quen thuộc.',art:'flower',tone:'mint'},
@@ -54,12 +55,11 @@ function AdvancedHome({nickname,catalog,summary,ageBand}:{nickname:string;catalo
 function PhonicsLibrary({catalog}:{catalog:AdvancedCatalog}){
   const lessons=useResource<ReadingLesson[]>('/reading/lessons')
   const [query,setQuery]=useState('')
-  const sound=useReadingAudio()
   if(lessons.loading)return <Loading/>
   if(lessons.error)return <ErrorPanel message={lessons.error} onRetry={lessons.reload}/>
   const items=lessons.data?.flatMap((lesson)=>lesson.items)??[]
   const examples=catalog.examples.filter((example)=>{const item=items.find((value)=>value.id===example.itemId);return item&&(!query||item.text.toLocaleLowerCase('vi').includes(query.toLocaleLowerCase('vi')))})
-  return <div><div className="rd-section-title"><div><span className="rd-eyebrow">MỖI TỪ LÀ MỘT KHÁM PHÁ</span><h1>Khu vườn âm và vần</h1><p>Nghe từ trọn vẹn, nhìn từng phần để làm quen với cách ghép tiếng.</p></div></div><label className="rd-search nm-search"><span aria-hidden="true">⌕</span><input aria-label="Tìm từ học âm và vần" placeholder="Tìm một từ quen thuộc…" value={query} onChange={(event)=>setQuery(event.target.value)}/></label><div className="av-phonics-grid">{examples.map((example)=>{const item=items.find((value)=>value.id===example.itemId)!;return <article key={example.itemId}><ReadingArt kind={item.illustration} text={item.text}/><h2>{item.text}</h2><dl><div><dt>Âm đầu</dt><dd>{example.onset||'—'}</dd></div><div><dt>Phần vần</dt><dd>{example.rhyme}</dd></div></dl><div className="av-parts">{example.parts.map((part,index)=><span key={index}>{part}</span>)}</div><button className="rd-button rd-soft" onClick={()=>void sound.speak(item.text)}>♫ Nghe từ mẫu</button><Link className="rd-text-link" to={`/hoc-doc/luyen-doc/${item.id}`}>Bé đọc từ này →</Link></article>})}</div>{!examples.length&&<div className="rd-empty"><p>Chưa tìm thấy từ này trong khu vườn.</p><button className="rd-button rd-soft" onClick={()=>setQuery('')}>Xem tất cả từ</button></div>}</div>
+  return <div><div className="rd-section-title"><div><span className="rd-eyebrow">MỖI TỪ LÀ MỘT KHÁM PHÁ</span><h1>Khu vườn âm và vần</h1><p>Nghe âm đầu, vần và thanh điệu, rồi ghép thành tiếng. Bé có thể dừng và nghe lại bất cứ lúc nào.</p></div></div><label className="rd-search nm-search"><span aria-hidden="true">⌕</span><input aria-label="Tìm từ học âm và vần" placeholder="Tìm một từ quen thuộc…" value={query} onChange={(event)=>setQuery(event.target.value)}/></label><div className="av-phonics-grid">{examples.map((example)=>{const item=items.find((value)=>value.id===example.itemId)!;return <PhonicsCard key={example.itemId} item={item} example={example}/>})}</div>{!examples.length&&<div className="rd-empty"><p>Chưa tìm thấy từ này trong khu vườn.</p><button className="rd-button rd-soft" onClick={()=>setQuery('')}>Xem tất cả từ</button></div>}</div>
 }
 
 function AdvancedActivity({studentId,preferences,onActivity}:{studentId:number;preferences:LearningPreferences;onActivity:()=>void}){

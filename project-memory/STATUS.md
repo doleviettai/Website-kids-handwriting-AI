@@ -1,5 +1,14 @@
 # Trạng thái và bàn giao
 
+## Đồng bộ nguyenvanhoang đã test vào master — 17/12/2026
+
+- Người dùng xác nhận đã test xong và yêu cầu đồng bộ nguyenvanhoang vào master. Đã fetch origin; master trước merge là e591b64, phần code Hoàng mới nhất là2efa83c. Yêu cầu hiện tại cho phép hoàn tất commit merge và push master, thay cho quy tắc không tự commit của các lượt chỉ khảo sát trước.
+- Giữ hai file ghi chú sửa cv2 đang thay đổi bằng commit tài liệu b20cc52 trên nhánh nguồn; không đưa secret/venv/checkpoint riêng vào commit. Tạo backup/master-before-hoang-sync-20261217 và backup/nguyenvanhoang-before-sync-20261217 trước khi thao tác.
+- Merge nguyenvanhoang vào master; hai tài liệu PROJECT_CONTEXT/STATUS xung đột, đã gộp giữ toàn bộ dòng nội dung cả hai phía và kiểm tra không còn marker. Code và audio được giữ theo bản Hoàng người dùng đã test; các báo cáo/DBML đã có trong master được giữ.
+- Code có V12 thêm index story trên learning_sessions, không tạo bảng. Trong lượt đồng bộ Git này không khởi động backend hoặc chạy migration trên database người dùng; không tự tải model PhoWhisper hoặc gọi Groq.
+- Kiểm tra sau gộp: `gradlew compileTestJava bootJar`, frontend `npm run build` và `npm run lint` đều đạt; không chạy lại toàn bộ unit/E2E vì người dùng đã xác nhận test. Đối chiếu159file nhập từ nhánh Hoàng giữ nguyên nội dung; báo cáoDOCX/MD và haiDBML có sẵn trong master được giữ nguyên. Không còn conflictmarker trong hai tài liệu, diffcheck đạt.
+- Hoàn tất merge bằng commit có hai nhánh cha và đồng bộ master bằng push bình thường theo yêu cầu. Commit/PUSH được kiểm tra qua SHA trên GitHub và quan hệ ancestor của nguyenvanhoang; trạng thái thực tế xem `git log`/`git status`. Không force-push/reset/rebase, không push thay nhánh nguồn của Hoàng. Các kết quả readiness/cv2/PhoWhisper ở mục riêng bên dưới vẫn giữ đúng giới hạn đã kiểm tra.
+
 ## Đồng bộ master sau push non-fast-forward — 17/12/2026
 
 - Người dùng đã tạo commit local `3061add` gồm báo cáo, phân tích hệ thống và DBML; push bị từ chối vì origin/master có2commit `5261b1e`/`a3b4d94` chưa có trong local. Đã fetch và tạo nhánh dự phòng `backup/master-before-sync-3061add` trước khi merge.
@@ -16,6 +25,25 @@
 - Thêm `database-overview.dbml`:31bảng/69cộtkhóa/41FK/7nhóm để xem quan hệ gọn; không dùng làm migration. Thêm `SYSTEM_ANALYSIS.md`: kiến trúc, vai trò,7nhóm, bội số, Mermaid trung tâm, luồng lưu viết/đọc/bài tập/học số, các mãJSONkhôngFK và hướng dẫn dán vào dbdiagram/copy clipboard.
 - Kiểm tra @dbml/core13.1.0: parse cả2filePASS; bản đầy đủ so khớp metadata đủ31bảng/247cột,kiểuenum,PK,78index/unique,nullable,default,auto_increment,41FK/delete/update; MySQL exportPASS nhưng không thực thi. Chỉ cài parser và lưu metadata vào backend/build/dbdiagram-review bị Git bỏ qua; không đổi package runtime.
 - Không chạy ứng dụng/testbackend/AI/E2E do chỉ đổi tài liệu; chưa QA bố cục trên website dbdiagram. Không truy vấn dữ liệu cá nhân/ảnh/bài viết, không sửa database/migration, không commit/push/pull/merge. Các file báo cáo untracked và marker conflict có sẵn phía dưới được giữ nguyên, không xử lý ngoài phạm vi.
+
+## Sửa AI server thiếu cv2 sau lấy nhánh nguyenvanhoang — 17/12/2026
+
+- Người dùng chạy Uvicorn gặp ModuleNotFoundError cv2 từ homework_grader.loader. Repo đang ở nguyenvanhoang, working tree sạch khi bắt đầu. requirements.txt đã khai báo đúng; venv Python3.12.10 thiếu opencv-python-headless, onnxruntime và python-multipart.
+- Đã dry-run kiểm tra resolver rồi cài vào đúng ai-server/.venv bằng `python -m pip install --upgrade-strategy only-if-needed -r requirements.txt`: bổ sung opencv-python-headless4.14.0.94, onnxruntime1.32.0, python-multipart0.0.34; TensorFlow2.21.0/Keras3.15.1/Numpy2.5.5 giữ nguyên. Không cần python-dotenv hoặc Groq SDK vì code đọc .env/gọi HTTP bằng thư viện chuẩn.
+- Kiểm tra: pip check đạt; import cv2/onnxruntime/python_multipart/main đạt. Uvicorn trên cổng thử18000 startup complete; /health HTTP200, ba task viết ready; /api/homework/health HTTP200, tier1Loaded/tier2bLoaded/ready true. Groq chưa cấu hình; chưa gọi dịch vụ ngoài hoặc gửi ảnh để chấm.
+- /speech/health trả unavailable/SPEECH_MODEL_MISSING: bộ model/phowhisper-vivos-final-clean không có đủ config/checkpoint/tokenizer tại máy này. Đây là giới hạn riêng của học đọc, không phải startup còn lỗi cv2. Không tự tải model hoặc train/cài cả stack speech ngoài phạm vi.
+- Thêm hướng dẫn cập nhật venv sau git pull trong ai-server/README.md. Không sửa logic model, requirements, Java/frontend/database hoặc commit/push. Không chạy lại toàn bộ unit/E2E; đây là kiểm tra dependency/import/HTTP readiness. Server thử được dừng trước bàn giao để người dùng chạy cổng8000.
+
+## Âm thanh và chuỗi đánh vần đủ thanh — 17/12/2026
+
+- Theo yêu cầu bổ sung: BA bờ-a-ba; MẸ mờ-e-me-nặng-mẹ; BÉ bờ-e-be-sắc-bé; CÁ cờ-a-ca-sắc-cá; NHÀ nhờ-a-nha-huyền-nhà. Catalog có tiếng nền/thanh/chuỗi biên soạn; vần tắc có khai báo riêng.
+- Giữ Edge TTS/Hoài My và controller chung. Đủ 18 từ/36 mục, 55 đoạn dùng chung, sáu mẫu thanh. Bản phát PCM WAV, cache nguồn/hash/provenance; xử lý im lặng bằng RMS, giữ interval từ cuối. Không dùng timer cắt lời nói.
+- Engine giải mã trước, chuyển bằng ended; Chrome đo nghỉ 172–248 ms. Bốn nút/tô sáng trên thẻ cũ, BLEND dùng chung, chống chồng/pending, pause/resume/replay, lỗi tải/fallback rõ. Tương thích catalog cũ; cần restart backend để API dùng đầy đủ catalog mới.
+- Kiểm tra: frontend build/lint đạt; 7 Python, 3 Java catalog/bootJar, 11 Chrome E2E đạt (1 đo chuỗi + 9 luồng + 1 hồi quy stalled khi còn bộ đệm). Verify đủ file/hash/chuỗi/sáu thanh, không clipping. ASR fixture vẫn HTTP200/MÈO. Không đổi ASR/checkpoint/migration/DB, không train hoặc sửa dự án ngoài, không commit/push.
+- **Giới hạn:** chưa nghe duyệt ngữ âm bằng người chuyên môn/loa/điện thoại thật; chưa Safari/iOS/Android/micro vật lý. Chẩn đoán ASR từ đơn trước/sau MP3 cho mẹ=MỀ, bé=ĐE không dùng để kết luận nguồn đúng/sai hoặc chấm phát âm. Không tuyên bố “mẹ đúng thanh nặng” đã nghiệm thu chỉ từ test kỹ thuật.
+- Nguồn/audio trước-sau/file sửa/lệnh tạo và giới hạn: [TTS_ACCEPTANCE.md](TTS_ACCEPTANCE.md). Nghe thử /phonics-audio/preview.html; số liệu ở frontend/public/phonics-audio/quality-report.json. Đã dọn file trung gian do lượt này tạo. Không chạy lại toàn bộ test cũ hoặc đối chiếu DB thật trong lượt chỉ sửa catalog/âm thanh.
+
+- Vite kiểm thử cổng 15173 đã dừng trước bàn giao; không dừng các server người dùng đang chạy.
 
 ## Tải ảnh / chụp hình khi AI chấm nhanh cho bé chưa có ảnh — 02/12/2026
 

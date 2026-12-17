@@ -1,5 +1,11 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
+## Đồng bộ mới nhất sau khi người dùng test — 17/12/2026
+
+Người dùng đã test nguyenvanhoang và yêu cầu đồng bộ vào master/GitHub. Đã gộp bản code2efa83c cùng commit ghi chú venvb20cc52 vào mastere591b64, giữ cả lịch sử tài liệu hai phía, báo cáo và DBML. Yêu cầu đồng bộ hiện tại cho phép commit/push để hoàn thành, không áp dụng điểm dừng không tự commit của lượt khảo sát cũ. BackendcompileTestJava/bootJar và frontendbuild/lint sau merge đều đạt; trạng thái commit/remote thực tế xem Git, kết quả và giới hạn ở đầu STATUS.md.
+
+Code nhập có đánh vần/audio mới và StoryController/StoryService/V12 index. Không tự áp V12 lên database trong lượt đồng bộ Git. Môi trường local đã sửa cv2, ba model viết và hai model ONNX đã readiness trong lượt trước; PhoWhisper còn thiếu artifact, Groq chưa cấu hình. Người dùng xác nhận test không được suy diễn thành toàn bộ pipeline đọc/AI ngoài đã sẵn sàng.
+
 Cập nhật: 17/12/2026 — đã giải quyết conflict và stage kết quả merge master local3061add với origin/master a3b4d94 để xử lý push non-fast-forward; đang chờ người dùng commit/push. Trạng thái merge/kiểm tra ghi tại STATUS.md.
 
 ## Code mới từ origin/master — 17/12/2026
@@ -17,6 +23,16 @@ Người dùng yêu cầu phân tích project và code để xem quan hệ trên
 `project-memory/database.dbml` hiện là bản mô tả schema thực đã đối chiếu, thay cho bản tham chiếu có một số cột V6 chưa khớp. `database-overview.dbml` là bản chỉ PK/FK (69cột, cùng31bảng/41FK) để xem đường nối. Hai bản có7TableGroup, ghi chú tiếng Việt; không thêm FK giả cho reading catalog JSON, item_key, email người được mời hoặc model PhoWhisper. Bảng cấu hình theo bé dùng quan hệ1–0..1; bảng nối giữ N–N vật lý.
 
 Đã sửa mô tả classroom_invitations, homework_submission_pages, kích thước ghi chú lớp, review_batches.description và bỏ graded_at không tồn tại. Bản đầy đủ được parser @dbml/core13.1.0 chấp nhận và so khớp metadata từng cột/index/FK/default; export MySQL thành công nhưng không thực thi. Không sửa Java/frontend/AI/migration, không thay database hoặc pull/merge/commit. Bố cục trên website dbdiagram chưa được thử; hướng dẫn dán và phân tích luồng ở SYSTEM_ANALYSIS.md. Các marker conflict/file báo cáo có sẵn trong workspace được giữ nguyên.
+
+## Âm thanh đánh vần hiện tại — 17/12/2026
+
+Yêu cầu mới dùng chuỗi âm đầu–vần–tiếng nền–tên thanh–tiếng hoàn chỉnh, thay chuỗi rút gọn và khoảng nghỉ dài. reading/phonics.json là dữ liệu biên soạn, có baseSyllable, tone, completeWord, spellingSequence; âm tiết đặc biệt có chuỗi riêng.
+
+TTS vẫn Edge/Hoài My tạo trước trong ai-server, không thêm dịch vụ TTS runtime/model mới. Manifest v2 ở frontend/public/phonics-audio có 18 từ/36 mục, cache nguồn/provenance và sáu mẫu thanh. Bản phát PCM WAV; controller chung nạp byte/bộ giải mã trước, chuyển bằng ended, chỉ thêm nghỉ sau khi kết thúc. Chrome đo 172–248 ms. Thẻ có nghe từ/đánh vần/chậm/phát lại; BLEND dùng cùng engine. Loader chung ưu tiên đoạn phonics khớp nguyên văn rồi giữ nguồn đọc/fallback cũ cho phần khác.
+
+Chưa nghiệm thu ngữ âm bằng tai chuyên môn/thiết bị thật; không dùng ASR từ đơn hoặc thời lượng/waveform để khẳng định giọng mẫu đạt chuẩn. Không đổi ASR/checkpoint/schema/DB. Kết quả và giới hạn ở [TTS_ACCEPTANCE.md](TTS_ACCEPTANCE.md) và STATUS.md.
+
+Cập nhật: 01/12/2026 — đã tạo nhánh sync/nguyenvanhoang-d3d2569 và nhập commit d3d2569 theo yêu cầu. Kết quả kiểm tra local trong STATUS.md; database ứng dụng hiện vẫn V1–V9.
 
 ## Nhập commit d3d2569 trên nhánh riêng — 01/12/2026
 

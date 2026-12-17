@@ -1,0 +1,658 @@
+[
+  {
+    "id": "ngon-nen-mo",
+    "title": "Ngọn nến mờ I Quà tặng cuộc sống",
+    "description": "Cùng ba mẹ khám phá một thông điệp về hạnh phúc.",
+    "youtubeId": "H9PUkH9CjIE",
+    "thumbnail": "https://i.ytimg.com/vi/H9PUkH9CjIE/hqdefault.jpg",
+    "category": "GIA_DINH",
+    "summary": "Hạnh phúc không chỉ được đo bằng sự sang trọng hay giàu nghèo.",
+    "lesson": "Trân trọng những giá trị tốt đẹp trong cuộc sống.",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "PUBLISHED",
+    "sourceUrl": "https://www.youtube.com/watch?v=H9PUkH9CjIE",
+    "verification": {
+      "author": "VTV3",
+      "metadataSource": "https://www.youtube.com/watch?v=H9PUkH9CjIE",
+      "descriptionSha256": "ae8dfe11bbf0c5e34c9876c7189cab2703cedaa89d854e332c549da50fc6ca56",
+      "checkedAt": "2026-12-16T17:32:16.066788+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "396",
+      "contentNote": "Mới xác minh metadata và thông điệp mô tả; transcript chưa truy cập được. Chưa xuất bản hoạt động."
+    }
+  },
+  {
+    "id": "rua-va-tho",
+    "title": "Rùa và Thỏ | Truyện cổ tích việt nam",
+    "description": "Một cuộc đua và bài học về sự kiên trì.",
+    "youtubeId": "ghPvityad-s",
+    "thumbnail": "https://i.ytimg.com/vi/ghPvityad-s/hqdefault.jpg",
+    "category": "KIEN_TRI",
+    "summary": "Thỏ chủ quan dừng lại ngủ. Rùa chậm nhưng kiên trì đi đến đích trước.",
+    "lesson": "Kiên trì, tôn trọng bạn và tránh chủ quan.",
+    "preschoolActivities": [
+      {
+        "id": "turtle-p1",
+        "kind": "EMOTION",
+        "prompt": "Rùa có thể buồn khi bị chê. Đâu là mặt buồn?",
+        "options": [
+          {
+            "id": "sad",
+            "label": "Buồn",
+            "icon": "😢"
+          },
+          {
+            "id": "happy",
+            "label": "Vui",
+            "icon": "🙂"
+          },
+          {
+            "id": "angry",
+            "label": "Giận",
+            "icon": "😠"
+          }
+        ],
+        "correctOptionId": "sad",
+        "understanding": "Nhận ra khuôn mặt buồn.",
+        "explanation": "Mặt có nước mắt gợi cảm giác buồn. Mình hãy động viên bạn nhé."
+      },
+      {
+        "id": "turtle-p2",
+        "kind": "ACTION",
+        "prompt": "Rùa đi chậm. Rùa nên làm gì?",
+        "options": [
+          {
+            "id": "continue",
+            "label": "Cứ đi tiếp",
+            "icon": "🐢"
+          },
+          {
+            "id": "sleep",
+            "label": "Ngủ một giấc",
+            "icon": "😴"
+          },
+          {
+            "id": "quit",
+            "label": "Bỏ cuộc",
+            "icon": "🚫"
+          }
+        ],
+        "correctOptionId": "continue",
+        "understanding": "Nhận ra hành động kiên trì của Rùa.",
+        "explanation": "Rùa cứ đi từng bước cho tới đích."
+      },
+      {
+        "id": "turtle-p3",
+        "kind": "LESSON",
+        "prompt": "Con học điều gì từ Rùa?",
+        "options": [
+          {
+            "id": "persist",
+            "label": "Kiên trì",
+            "icon": "⭐"
+          },
+          {
+            "id": "mock",
+            "label": "Chê bạn",
+            "icon": "🙈"
+          },
+          {
+            "id": "careless",
+            "label": "Chủ quan",
+            "icon": "💤"
+          }
+        ],
+        "correctOptionId": "persist",
+        "understanding": "Chọn sự kiên trì thay cho chủ quan.",
+        "explanation": "Mình kiên trì và tôn trọng các bạn nhé."
+      }
+    ],
+    "grade1Activities": [
+      {
+        "id": "turtle-g1",
+        "kind": "CONTENT",
+        "prompt": "Ai về đích trước trong cuộc đua?",
+        "options": [
+          {
+            "id": "turtle",
+            "label": "Rùa",
+            "icon": "🐢"
+          },
+          {
+            "id": "hare",
+            "label": "Thỏ",
+            "icon": "🐇"
+          },
+          {
+            "id": "together",
+            "label": "Cả hai cùng lúc",
+            "icon": "🏁"
+          }
+        ],
+        "correctOptionId": "turtle",
+        "understanding": "Nhớ Rùa về đích trước.",
+        "explanation": "Thỏ ngủ giữa cuộc đua, còn Rùa kiên trì về đích."
+      },
+      {
+        "id": "turtle-g2",
+        "kind": "CHARACTER",
+        "prompt": "Hành động nào khiến Thỏ bỏ lỡ chiến thắng?",
+        "options": [
+          {
+            "id": "nap",
+            "label": "Chủ quan rồi ngủ",
+            "icon": "😴"
+          },
+          {
+            "id": "keep",
+            "label": "Tiếp tục chạy",
+            "icon": "🏃"
+          },
+          {
+            "id": "cheer",
+            "label": "Cổ vũ Rùa",
+            "icon": "👏"
+          }
+        ],
+        "correctOptionId": "nap",
+        "understanding": "Nhận ra sự chủ quan của Thỏ.",
+        "explanation": "Thỏ tưởng mình chắc thắng nên dừng lại ngủ."
+      },
+      {
+        "id": "turtle-g3",
+        "kind": "LIFE",
+        "prompt": "Gặp bài tập khó, con nên làm gì?",
+        "options": [
+          {
+            "id": "steps",
+            "label": "Kiên trì làm từng bước",
+            "icon": "🧩"
+          },
+          {
+            "id": "quit",
+            "label": "Bỏ ngay",
+            "icon": "🚫"
+          },
+          {
+            "id": "mock",
+            "label": "Chê bạn khác",
+            "icon": "🙈"
+          }
+        ],
+        "correctOptionId": "steps",
+        "understanding": "Biết áp dụng sự kiên trì vào việc học.",
+        "explanation": "Con có thể thử từng bước và nhờ người lớn giúp khi cần."
+      }
+    ],
+    "verificationStatus": "CONTENT_VERIFIED",
+    "publicationStatus": "PUBLISHED",
+    "sourceUrl": "https://www.youtube.com/watch?v=ghPvityad-s",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=ghPvityad-s",
+      "descriptionSha256": "ae5414814f00a50cd861508a496284d69e2f65b846d3662cc560dca47374580e",
+      "checkedAt": "2026-12-16T17:32:16.077688+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "482",
+      "contentSource": "https://www.youtube.com/watch?v=ghPvityad-s",
+      "reviewBasis": "Đọc mô tả cốt truyện đầy đủ do nhà phát hành đăng trên chính video.",
+      "reviewedFacts": "Thỏ chê Rùa; thách đua; Thỏ ngủ; Rùa kiên trì về đích trước."
+    }
+  },
+  {
+    "id": "ga-mai-do",
+    "title": "Cô gà mái đỏ câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "Cùng Gà mái đỏ học cách góp công và giúp đỡ.",
+    "youtubeId": "90AfZVarSdI",
+    "thumbnail": "https://i.ytimg.com/vi/90AfZVarSdI/hqdefault.jpg",
+    "category": "HOP_TAC",
+    "summary": "Gà mái đỏ nhờ các bạn giúp trồng lúa mì và làm bánh nhưng bị từ chối. Gà tự chăm chỉ hoàn thành công việc.",
+    "lesson": "Chăm chỉ, chủ động và cùng góp sức trong công việc chung.",
+    "preschoolActivities": [
+      {
+        "id": "hen-p1",
+        "kind": "EMOTION",
+        "prompt": "Gà làm xong bánh. Con chọn khuôn mặt vui nhé!",
+        "options": [
+          {
+            "id": "happy",
+            "label": "Vui",
+            "icon": "🙂"
+          },
+          {
+            "id": "sad",
+            "label": "Buồn",
+            "icon": "😢"
+          },
+          {
+            "id": "angry",
+            "label": "Giận",
+            "icon": "😠"
+          }
+        ],
+        "correctOptionId": "happy",
+        "understanding": "Nhận ra khuôn mặt vui.",
+        "explanation": "Nụ cười thường thể hiện niềm vui."
+      },
+      {
+        "id": "hen-p2",
+        "kind": "ACTION",
+        "prompt": "Khi Gà nhờ cùng làm, con chọn gì?",
+        "options": [
+          {
+            "id": "help",
+            "label": "Cùng giúp Gà",
+            "icon": "🤝"
+          },
+          {
+            "id": "leave",
+            "label": "Bỏ đi",
+            "icon": "🚶"
+          },
+          {
+            "id": "eat",
+            "label": "Chỉ đòi ăn",
+            "icon": "🍽️"
+          }
+        ],
+        "correctOptionId": "help",
+        "understanding": "Biết chọn hành động cùng góp công.",
+        "explanation": "Mình cùng làm để chia sẻ công việc với bạn."
+      },
+      {
+        "id": "hen-p3",
+        "kind": "LESSON",
+        "prompt": "Muốn làm bánh, mình cần điều gì?",
+        "options": [
+          {
+            "id": "work",
+            "label": "Chăm chỉ",
+            "icon": "🍞"
+          },
+          {
+            "id": "lazy",
+            "label": "Lười biếng",
+            "icon": "😴"
+          },
+          {
+            "id": "tease",
+            "label": "Trêu bạn",
+            "icon": "🙈"
+          }
+        ],
+        "correctOptionId": "work",
+        "understanding": "Nhận ra giá trị của sự chăm chỉ.",
+        "explanation": "Gà chăm chỉ làm qua từng công đoạn mới có bánh."
+      }
+    ],
+    "grade1Activities": [
+      {
+        "id": "hen-g1",
+        "kind": "CONTENT",
+        "prompt": "Gà nhờ các bạn cùng làm việc gì?",
+        "options": [
+          {
+            "id": "bread",
+            "label": "Làm bánh từ lúa mì",
+            "icon": "🍞"
+          },
+          {
+            "id": "paint",
+            "label": "Sơn nhà",
+            "icon": "🏠"
+          },
+          {
+            "id": "race",
+            "label": "Đua với Thỏ",
+            "icon": "🏁"
+          }
+        ],
+        "correctOptionId": "bread",
+        "understanding": "Nhớ công việc làm bánh của Gà.",
+        "explanation": "Gà nhờ các bạn giúp trồng lúa mì và làm bánh."
+      },
+      {
+        "id": "hen-g2",
+        "kind": "CHARACTER",
+        "prompt": "Các bạn từ chối giúp Gà. Con nhận xét thế nào?",
+        "options": [
+          {
+            "id": "share",
+            "label": "Nên cùng góp công",
+            "icon": "🤝"
+          },
+          {
+            "id": "wait",
+            "label": "Chỉ cần đợi ăn",
+            "icon": "🍽️"
+          },
+          {
+            "id": "ignore",
+            "label": "Cứ bỏ mặc Gà",
+            "icon": "🚶"
+          }
+        ],
+        "correctOptionId": "share",
+        "understanding": "Biết nhận xét việc từ chối góp sức.",
+        "explanation": "Cùng góp sức giúp công việc chung nhẹ nhàng hơn."
+      },
+      {
+        "id": "hen-g3",
+        "kind": "LIFE",
+        "prompt": "Bạn đang dọn đồ chơi chung. Con nên làm gì?",
+        "options": [
+          {
+            "id": "join",
+            "label": "Cùng dọn",
+            "icon": "🧸"
+          },
+          {
+            "id": "avoid",
+            "label": "Né tránh",
+            "icon": "🙈"
+          },
+          {
+            "id": "wait",
+            "label": "Đợi bạn làm hết",
+            "icon": "😴"
+          }
+        ],
+        "correctOptionId": "join",
+        "understanding": "Biết giúp bạn trong việc chung.",
+        "explanation": "Con có thể tự chọn một việc nhỏ để cùng giúp bạn."
+      }
+    ],
+    "verificationStatus": "CONTENT_VERIFIED",
+    "publicationStatus": "PUBLISHED",
+    "sourceUrl": "https://www.youtube.com/watch?v=90AfZVarSdI",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=90AfZVarSdI",
+      "descriptionSha256": "437c73cb674d3910b593b634152cf5f8d5282f100ec760f9da127fc695b901fc",
+      "checkedAt": "2026-12-16T17:32:20.069658+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "444",
+      "contentSource": "https://www.youtube.com/watch?v=90AfZVarSdI",
+      "reviewBasis": "Đọc bản tóm tắt cốt truyện đầy đủ do nhà phát hành đăng trên chính video.",
+      "reviewedFacts": "Gà tìm hạt lúa mì; nhờ giúp trồng và làm bánh; các bạn từ chối; Gà tự hoàn thành."
+    }
+  },
+  {
+    "id": "vit-con-xau-xi",
+    "title": "Vịt con xấu xí | Truyện cổ tích việt nam",
+    "description": "",
+    "youtubeId": "qA1oVLZBdVc",
+    "thumbnail": "https://i.ytimg.com/vi/qA1oVLZBdVc/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=qA1oVLZBdVc",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=qA1oVLZBdVc",
+      "descriptionSha256": "703fd483ef26b8e8369334315931f301d7181e920268cdfdb1c0ec24a6169f9b",
+      "checkedAt": "2026-12-16T17:32:17.642834+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "564"
+    }
+  },
+  {
+    "id": "kien-va-chau-chau",
+    "title": "Kiến và Châu Chấu câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "036zGCOUz4M",
+    "thumbnail": "https://i.ytimg.com/vi/036zGCOUz4M/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=036zGCOUz4M",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=036zGCOUz4M",
+      "descriptionSha256": "a0e3f8a9c48bf6f5ed7251e4fa93e1c0d996a2b86c6a15c6863c96353d88dec6",
+      "checkedAt": "2026-12-16T17:32:18.509399+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "619"
+    }
+  },
+  {
+    "id": "ba-chu-heo",
+    "title": "Ba Chú Heo Con và chó sói câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "u_w-7DsKmIc",
+    "thumbnail": "https://i.ytimg.com/vi/u_w-7DsKmIc/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=u_w-7DsKmIc",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=u_w-7DsKmIc",
+      "descriptionSha256": "994881ddd5adc4a6064bf191f8660ef72d7f0d3896f95083a618994620d58c12",
+      "checkedAt": "2026-12-16T17:32:18.826607+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "441"
+    }
+  },
+  {
+    "id": "soi-va-bay-de-con",
+    "title": "Chó Sói và Bảy Chú Dê Con câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "SQj4L97HPwI",
+    "thumbnail": "https://i.ytimg.com/vi/SQj4L97HPwI/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=SQj4L97HPwI",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=SQj4L97HPwI",
+      "descriptionSha256": "cef1baa144098647d79f3cf358a7b648edef647d7f1e7c61a588c76869b2acbe",
+      "checkedAt": "2026-12-16T17:32:20.053678+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "629"
+    }
+  },
+  {
+    "id": "su-tu-va-chuot",
+    "title": "Sư Tử và Chuột | Truyện cổ tích việt nam",
+    "description": "",
+    "youtubeId": "bo1QIuOJd6s",
+    "thumbnail": "https://i.ytimg.com/vi/bo1QIuOJd6s/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=bo1QIuOJd6s",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=bo1QIuOJd6s",
+      "descriptionSha256": "872c8e8461390d15dfb3b086163de395c916102d5b3e58ad4a7a8ae5d30c9ae1",
+      "checkedAt": "2026-12-16T17:32:21.833955+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "420"
+    }
+  },
+  {
+    "id": "nhac-si-bremen",
+    "title": "Những Nhạc sĩ Bremen câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "oDv5u-9hzM8",
+    "thumbnail": "https://i.ytimg.com/vi/oDv5u-9hzM8/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=oDv5u-9hzM8",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=oDv5u-9hzM8",
+      "descriptionSha256": "c19df041f66d1eaaf7e41dfc2a51be33571bf9565ac85d8fe0eaed32cbdd0f13",
+      "checkedAt": "2026-12-16T17:32:21.711270+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "528"
+    }
+  },
+  {
+    "id": "chuot-nha-chuot-dong",
+    "title": "Chuột nhà và chuột đồng | Truyện cổ tích việt nam",
+    "description": "",
+    "youtubeId": "o-LKtl1BgoU",
+    "thumbnail": "https://i.ytimg.com/vi/o-LKtl1BgoU/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=o-LKtl1BgoU",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=o-LKtl1BgoU",
+      "descriptionSha256": "b7f9df31bf31fb3574b2775603311ca33f3ba4ca970e5d4d1aa54cf70ddbfc7d",
+      "checkedAt": "2026-12-16T17:32:21.721543+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "368"
+    }
+  },
+  {
+    "id": "cao-va-qua",
+    "title": "CON CÁO VÀ CON QUA câu chuyện cổ tích (The Fox and the Crow) - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "JI_ulcwc1Z0",
+    "thumbnail": "https://i.ytimg.com/vi/JI_ulcwc1Z0/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=JI_ulcwc1Z0",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=JI_ulcwc1Z0",
+      "descriptionSha256": "ca51a821bd6fc2cb6e18b42886330e6fbcb221384f5499b20fdea38ba366e45f",
+      "checkedAt": "2026-12-16T17:32:24.593104+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "336"
+    }
+  },
+  {
+    "id": "lo-lem",
+    "title": "CÔ BÉ LỌ LEM - Cinderella- (MỚI) câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "gDy0ftOoCj0",
+    "thumbnail": "https://i.ytimg.com/vi/gDy0ftOoCj0/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=gDy0ftOoCj0",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=gDy0ftOoCj0",
+      "descriptionSha256": "ddd22029548e31760f4257a940019add62289aec803ac2e2f7969cd49eb6c99a",
+      "checkedAt": "2026-12-16T17:32:23.061409+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "893"
+    }
+  },
+  {
+    "id": "rapunzel",
+    "title": "Rapunzel câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "bIDoM_s5e1w",
+    "thumbnail": "https://i.ytimg.com/vi/bIDoM_s5e1w/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=bIDoM_s5e1w",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=bIDoM_s5e1w",
+      "descriptionSha256": "b7a3b9336e7aeb9298c0f884501ce3b54528a65a48cd784a0566e339a80d9a56",
+      "checkedAt": "2026-12-16T17:32:25.405426+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "701"
+    }
+  },
+  {
+    "id": "muoi-hai-cong-chua",
+    "title": "12 Nàng Công chúa thích Khiêu vũ câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "SGDt7jYPF9E",
+    "thumbnail": "https://i.ytimg.com/vi/SGDt7jYPF9E/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=SGDt7jYPF9E",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=SGDt7jYPF9E",
+      "descriptionSha256": "a466bdeb74a368774a66b6a06b4e0d54a4b904fec4b49de6ce04e387f59305d1",
+      "checkedAt": "2026-12-16T17:32:26.450361+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "637"
+    }
+  },
+  {
+    "id": "bach-tuyet",
+    "title": "Nàng Bạch Tuyết và bảy chú lùn câu chuyện cổ tích - Truyện cổ tích việt nam - Hoạt hình",
+    "description": "",
+    "youtubeId": "GBFriU-3gVM",
+    "thumbnail": "https://i.ytimg.com/vi/GBFriU-3gVM/hqdefault.jpg",
+    "category": "CHO_DUYET",
+    "summary": "",
+    "lesson": "",
+    "preschoolActivities": [],
+    "grade1Activities": [],
+    "verificationStatus": "VIDEO_VERIFIED",
+    "publicationStatus": "DRAFT",
+    "sourceUrl": "https://www.youtube.com/watch?v=GBFriU-3gVM",
+    "verification": {
+      "author": "Câu chuyện cổ tích việt nam",
+      "metadataSource": "https://www.youtube.com/watch?v=GBFriU-3gVM",
+      "descriptionSha256": "fd6ebf1470f9af08391479d908d49c92edcf5a0760add35c381fd60b7df5d986",
+      "checkedAt": "2026-12-16T17:32:26.229181+00:00",
+      "embedAllowed": "true",
+      "durationSeconds": "756"
+    }
+  }
+]

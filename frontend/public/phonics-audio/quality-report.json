@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "date": "2026-12-17",
+  "words": 18,
+  "modes": 36,
+  "uniqueSegments": 55,
+  "toneSamples": [
+    "ma",
+    "mà",
+    "má",
+    "mả",
+    "mã",
+    "mạ"
+  ],
+  "renderFormat": "WAV PCM 16-bit mono 24000 Hz",
+  "sourceFormat": "Original Microsoft Edge TTS MP3",
+  "maximumClippedSamples": 0,
+  "audibleGapsChromeEstimatedMs": {
+    "min": 172,
+    "max": 248,
+    "measurements": [
+      {
+        "word": "ba",
+        "milliseconds": 193
+      },
+      {
+        "word": "ba",
+        "milliseconds": 234
+      },
+      {
+        "word": "mẹ",
+        "milliseconds": 195
+      },
+      {
+        "word": "mẹ",
+        "milliseconds": 239
+      },
+      {
+        "word": "mẹ",
+        "milliseconds": 181
+      },
+      {
+        "word": "mẹ",
+        "milliseconds": 235
+      },
+      {
+        "word": "bé",
+        "milliseconds": 185
+      },
+      {
+        "word": "bé",
+        "milliseconds": 233
+      },
+      {
+        "word": "bé",
+        "milliseconds": 187
+      },
+      {
+        "word": "bé",
+        "milliseconds": 226
+      },
+      {
+        "word": "cá",
+        "milliseconds": 202
+      },
+      {
+        "word": "cá",
+        "milliseconds": 233
+      },
+      {
+        "word": "cá",
+        "milliseconds": 193
+      },
+      {
+        "word": "cá",
+        "milliseconds": 248
+      },
+      {
+        "word": "nhà",
+        "milliseconds": 248
+      },
+      {
+        "word": "nhà",
+        "milliseconds": 228
+      },
+      {
+        "word": "nhà",
+        "milliseconds": 172
+      },
+      {
+        "word": "nhà",
+        "milliseconds": 241
+      }
+    ]
+  },
+  "acceptanceScope": "Technical playback and waveform verification. No physical-device or expert listening acceptance.",
+  "asrDiagnostic": {
+    "mother": {
+      "source": "MỀ",
+      "processedMp3": "MỀ",
+      "expected": "mẹ"
+    },
+    "child": {
+      "source": "ĐE",
+      "processedMp3": "ĐE",
+      "expected": "bé"
+    },
+    "interpretation": "Same mismatches before/after processing. Single-word ASR is not a phonetic verdict; Vietnamese expert listening remains required.",
+    "stage": "Diagnostics on original TTS and processed MP3 before the final PCM render; not a phonetic acceptance result."
+  },
+  "existingAsrFixtureSmoke": {
+    "httpStatus": 200,
+    "transcript": "MÈO",
+    "expected": "MÈO"
+  },
+  "toneSamplesHaveDistinctAudio": true,
+  "cachedRegenerationIsIdempotent": true,
+  "browserTestsPassed": 11
+}

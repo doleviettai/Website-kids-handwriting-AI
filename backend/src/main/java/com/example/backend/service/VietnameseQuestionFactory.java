@@ -19,7 +19,14 @@ public class VietnameseQuestionFactory {
     public VietnameseQuestionFactory(ReadingCatalog reading,NumberQuestionFactory numbers,ObjectMapper json) throws IOException {
         this.reading=reading;this.numbers=numbers;
         try(var input=new ClassPathResource("reading/phonics.json").getInputStream()){examples=List.of(json.readValue(input,PhonicsExample[].class));}
-        for(var example:examples)reading.item(example.itemId());
+        for(var example:examples) {
+            var item=reading.item(example.itemId());
+            if(example.spellingSequence()==null||example.spellingSequence().isEmpty()
+                    ||!item.sampleText().equals(example.completeWord())
+                    ||!example.completeWord().equals(example.spellingSequence().getLast())
+                    ||example.tone()==null||example.rhymeName()==null)
+                throw new IllegalStateException("Invalid curated Vietnamese pronunciation sequence");
+        }
     }
     public VietnameseCatalog catalog() {
         return new VietnameseCatalog(List.of(
@@ -55,7 +62,7 @@ public class VietnameseQuestionFactory {
             }
             case "BLEND","IMAGE_WORD" -> {
                 expected=item.id();prompt=type.equals("BLEND")?"Nghe từng phần rồi chọn từ đã ghép nhé!":"Nhìn hình và chọn đúng tên nhé!";
-                parts=type.equals("BLEND")?example.parts():List.of();audio=type.equals("BLEND")?String.join(", ",parts):null;
+                parts=type.equals("BLEND")?example.spellingSequence():List.of();audio=type.equals("BLEND")?String.join(", ",parts):null;
                 var options=new ArrayList<Choice>();options.add(wordChoice(item));for(var other:pool)if(!other.itemId().equals(item.id())&&options.size()<difficulty+2)options.add(wordChoice(reading.item(other.itemId())));
                 Collections.shuffle(options,random);choices=options;
             }

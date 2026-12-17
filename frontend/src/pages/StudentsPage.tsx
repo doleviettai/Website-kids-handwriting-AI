@@ -11,6 +11,29 @@ import { Icon } from '../components/Icons'
 import { ErrorPanel, Loading } from '../components/Feedback'
 import { Modal } from '../components/Modal'
 
+const GRADE_AGE_OFFSET: Record<Grade, number> = {
+  MAU_GIAO: 5,
+  LOP_1: 6,
+  LOP_2: 7,
+  LOP_3: 8,
+  LOP_4: 9,
+  LOP_5: 10,
+}
+
+function birthYearForGrade(grade: Grade, currentYear: number): number {
+  return currentYear - GRADE_AGE_OFFSET[grade]
+}
+
+function gradeForBirthYear(year: number, currentYear: number): Grade {
+  const age = currentYear - year
+  if (age <= 5) return 'MAU_GIAO'
+  if (age === 6) return 'LOP_1'
+  if (age === 7) return 'LOP_2'
+  if (age === 8) return 'LOP_3'
+  if (age === 9) return 'LOP_4'
+  return 'LOP_5'
+}
+
 function StudentEditor({
   student,
   onClose,
@@ -20,16 +43,38 @@ function StudentEditor({
   onClose: () => void
   onSaved: (student: Student) => void
 }) {
+  const currentYear = new Date().getFullYear()
+  const initialGrade: Grade = student?.gradeLevel ?? 'MAU_GIAO'
+  const initialBirthYear =
+    student?.birthYear ?? birthYearForGrade(initialGrade, currentYear)
+
+  const [birthYear, setBirthYear] = useState(String(initialBirthYear))
+  const [gradeLevel, setGradeLevel] = useState<Grade>(initialGrade)
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+
+  function handleBirthYearChange(raw: string) {
+    setBirthYear(raw)
+    if (raw.trim().length !== 4) return
+    const parsed = Number(raw)
+    if (Number.isInteger(parsed) && parsed >= 2008 && parsed <= currentYear) {
+      setGradeLevel(gradeForBirthYear(parsed, currentYear))
+    }
+  }
+
+  function handleGradeChange(nextGrade: Grade) {
+    setGradeLevel(nextGrade)
+    setBirthYear(String(birthYearForGrade(nextGrade, currentYear)))
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     const values = new FormData(event.currentTarget)
     const input: StudentInput = {
       nickname: String(values.get('nickname')).trim().normalize('NFC'),
-      birthYear: Number(values.get('birthYear')),
-      gradeLevel: values.get('gradeLevel') as Grade,
+      birthYear: Number(birthYear),
+      gradeLevel,
     }
     if (!input.nickname) {
       setError('Ba mẹ nhập biệt danh của bé nhé.')
@@ -79,8 +124,9 @@ function StudentEditor({
               name="birthYear"
               type="number"
               min={2008}
-              max={new Date().getFullYear()}
-              defaultValue={student?.birthYear ?? new Date().getFullYear() - 5}
+              max={currentYear}
+              value={birthYear}
+              onChange={(e) => handleBirthYearChange(e.target.value)}
               required
               disabled={busy}
             />
@@ -90,7 +136,8 @@ function StudentEditor({
             <select
               name="gradeLevel"
               aria-label="Cấp học"
-              defaultValue={student?.gradeLevel ?? 'MAU_GIAO'}
+              value={gradeLevel}
+              onChange={(e) => handleGradeChange(e.target.value as Grade)}
               disabled={busy}
             >
               <option value="MAU_GIAO">Mẫu giáo</option>
@@ -388,8 +435,9 @@ function JoinClassroomModal({
       onClose={onClose}
     >
       <p className="dialog-intro">
-        Nhập mã lớp do giáo viên chủ nhiệm cung cấp để nhận báo cáo & nhận xét
-        trực tiếp trên NétXinh.
+        Nhập mã lớp <strong>{gradeLabels[student.gradeLevel]}</strong> do giáo
+        viên chủ nhiệm cung cấp để liên kết hồ sơ bé và nhận báo cáo trực tiếp
+        trên NétXinh.
       </p>
       <form className="account-form" onSubmit={(e) => void submit(e)}>
         <label>

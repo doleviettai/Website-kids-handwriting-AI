@@ -4151,6 +4151,153 @@
   color: #5b3a91;
   font-size: 13px;
 }
+.hw-ai-summary {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #faf6ff;
+  border: 1px solid #e4d6fa;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hw-ai-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hw-ai-summary-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #55328d;
+  font-size: 13.5px;
+}
+.hw-ai-score-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ece0ff;
+  color: #4f2c89;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.hw-ai-score-pill.is-content {
+  background: #dff6ec;
+  color: #1c7253;
+}
+.hw-ai-time {
+  color: #8b76a8;
+  font-size: 12px;
+}
+.hw-ai-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.hw-ai-metric-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #ece3f8;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hw-ai-metric-box span {
+  font-size: 11.5px;
+  color: #7c6990;
+}
+.hw-ai-metric-box strong {
+  font-size: 14px;
+  color: #3f314d;
+}
+.hw-ai-error-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hw-ai-error-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff1eb;
+  border: 1px solid #f7cfc0;
+  color: #b74a29;
+  font-size: 12px;
+  font-weight: 700;
+}
+.hw-ai-content-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e7dcf5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hw-ai-content-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #3f314d;
+  font-size: 13.5px;
+}
+.hw-ai-transcribed span,
+.hw-ai-spelling-list span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6f5d80;
+  margin-bottom: 4px;
+}
+.hw-ai-transcribed blockquote {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fffaf3;
+  border-left: 3px solid #ef6f59;
+  color: #3f314d;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.hw-ai-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.hw-ai-rubric-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5fbf8;
+  border: 1px solid #d1efe1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hw-ai-rubric-item span {
+  font-size: 11.5px;
+  color: #4c7566;
+}
+.hw-ai-rubric-item strong {
+  font-size: 14px;
+  color: #1c7253;
+}
+.hw-ai-spelling-list ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #9e4326;
+}
+.hw-ai-content-comment {
+  margin: 0;
+  font-size: 13px;
+  color: #4f3d60;
+  line-height: 1.5;
+}
 .hw-publish-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4244,6 +4391,36 @@
 .hw-ai-status-box p {
   margin: 8px 0 0;
 }
+.hw-ai-progress-track {
+  margin-top: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #e6daf8;
+  overflow: hidden;
+}
+.hw-ai-progress-bar,
+.hw-ai-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c4fd3 0%, #ef6f59 100%);
+  transition: width 0.25s ease;
+}
+.hw-ai-regrade-opt {
+  margin-bottom: 12px;
+}
+.hw-ai-progress-track {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  background: #e5d8fa;
+  overflow: hidden;
+}
+.hw-ai-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7f4fd6 0%, #ef6f59 100%);
+  transition: width 0.25s ease;
+}
 .hw-unsubmitted-list {
   padding: 10px 14px;
   border-radius: 12px;
@@ -4306,6 +4483,104 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+.hw-capture-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.hw-capture-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1.5px solid #e5d9f0;
+  background: #fff;
+  color: #3f314d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.hw-capture-choice:hover:not(:disabled) {
+  border-color: #c8a8f0;
+  background: #faf6ff;
+  transform: translateY(-1px);
+}
+.hw-capture-choice.is-active {
+  border-color: #ef6f59;
+  background: #fff7f4;
+}
+.hw-capture-choice:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.hw-capture-choice strong {
+  display: block;
+  font-size: 14.5px;
+  color: #3f314d;
+}
+.hw-capture-choice small {
+  display: block;
+  font-size: 12px;
+  color: #7c698d;
+  margin-top: 2px;
+}
+.hw-capture-choice-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2eaff;
+  color: #6338a8;
+}
+.hw-capture-choice-icon.is-camera {
+  background: #fff0ea;
+  color: #d95b43;
+}
+.hw-camera-box {
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #231b2c;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hw-camera-video {
+  width: 100%;
+  max-height: 320px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #140f1a;
+}
+.hw-camera-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hw-thumb-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid #f0c9bd;
+  background: #fff3ef;
+  color: #c7472a;
+  cursor: pointer;
+  padding: 0;
+}
+.hw-thumb-remove:hover {
+  background: #ffe2d9;
 }
 .hw-published-result {
   padding: 12px 16px;
@@ -4443,7 +4718,8 @@
 @media (max-width: 720px) {
   .hw-grade-grid,
   .hw-grade-grid.two-cols,
-  .hw-publish-stats {
+  .hw-publish-stats,
+  .hw-capture-choices {
     grid-template-columns: 1fr;
   }
 }

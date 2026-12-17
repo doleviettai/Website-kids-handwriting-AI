@@ -21,6 +21,8 @@ from app.speech.audio import MAX_REQUEST_BYTES
 from app.speech.contracts import SpeechError
 from app.speech.loader import speech
 from app.speech.routes import failure as speech_failure, router as speech_router
+from app.homework_grader.loader import homework_grader
+from app.homework_grader.routes import router as homework_router
 from fastapi.concurrency import run_in_threadpool
 
 models = Recognizers()
@@ -38,17 +40,21 @@ async def lifespan(app):
             }
         )
     await run_in_threadpool(speech.load)
+    await run_in_threadpool(homework_grader.load)
     yield
 
 
 app = FastAPI(title="NétXinh Handwriting AI", version="1.0.0", lifespan=lifespan)
 app.include_router(speech_router)
+app.include_router(homework_router)
 
 
 @app.middleware("http")
 async def limit_body(request: Request, call_next):
-    is_speech = request.url.path.rstrip("/") == "/speech/transcribe"
-    limit = MAX_REQUEST_BYTES if is_speech else 3_000_000
+    path = request.url.path.rstrip("/")
+    is_speech = path == "/speech/transcribe"
+    is_homework = path == "/api/homework/grade"
+    limit = 55_000_000 if is_homework else (MAX_REQUEST_BYTES if is_speech else 3_000_000)
     total, chunks = 0, []
     async for chunk in request.stream():
         total += len(chunk)
@@ -81,6 +87,7 @@ def health():
     return {
         "status": "UP" if len(models.models) == 3 else "DEGRADED",
         "models": models.status(),
+        "homeworkGrader": homework_grader.status(),
         "cameraSupported": False,
         "paragraphMode": "WORD_BY_WORD",
     }

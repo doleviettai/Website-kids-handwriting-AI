@@ -1,6 +1,14 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
-Cập nhật: 06/12/2026 — đã đối chiếu schema local V1–V11 và viết lại DBML theo metadata thật. Chi tiết tại SYSTEM_ANALYSIS.md; các mục ngày01/12 bên dưới là lịch sử, không phải trạng thái database mới nhất.
+Cập nhật: 17/12/2026 — đã giải quyết conflict và stage kết quả merge master local3061add với origin/master a3b4d94 để xử lý push non-fast-forward; đang chờ người dùng commit/push. Trạng thái merge/kiểm tra ghi tại STATUS.md.
+
+## Code mới từ origin/master — 17/12/2026
+
+Đã nhập thay đổi `5261b1e`/`a3b4d94` về AI chấm ảnh bài tập vào working tree trong merge hiện tại: FastAPI homework_grader ONNX/Groq, Java API giáo viên chấm từng bài/cả lớp, upload ảnh giáo viên, xuất dataset và UI liên quan. Không có migration SQL mới so với V1–V11. Giữ commit báo cáo/DBML3061add và lịch sử sửa V7; không reset/rebase/force-push.
+
+Đã giữ nội dung cả hai phía STATUS và dọn marker conflict cũ, kiểm tra bảo toàn các file báo cáo/DBML local. Backend compileTestJava/bootJar và frontendbuild/lint đạt sau gộp; chưa chạy test runtime/model/E2E. Kết quả merge đã stage, hướng dẫn commit/push để người dùng thực hiện theo quy tắc không tự commit của workspace.
+
+Mô tả chấm ảnh chưa tích hợp trong các mục lịch sử bên dưới cần đọc theo thời điểm: code nhập mới đã có luồng chấm ảnh riêng, không thay ba model nét online và không suy ra ảnh có dữ liệu hướng/thứ tự nét. Chưa chạy suy luận hoặc xác minh cấu hình model/Groq/camera trên máy này; kết quả test ở phần remote STATUS là bàn giao nguồn. Không đưa secret, ảnh hoặc dữ liệu bài trẻ lên dịch vụ trong lượt đồng bộ Git.
 
 ## Phân tích hệ thống và DBML hiện tại — 06/12/2026
 

@@ -1,0 +1,27 @@
+{
+  "model_version": "tier2b-stroke-v2",
+  "onnx_file": "tier2b_stroke_net.onnx",
+  "window_oly": 9.5,
+  "baseline_frac": 0.64,
+  "defect_threshold": 0.625,
+  "defect_names": [
+    "WRONG_HEIGHT_GRID",
+    "BASELINE_DRIFT",
+    "BAD_SHAPE_OR_LOOP",
+    "POOR_PROPORTION"
+  ],
+  "val_macro_f1": 0.6727,
+  "val_qwk": 0.6771,
+  "test_acc": 0.6799,
+  "test_macro_f1": 0.6759,
+  "test_qwk": 0.6256,
+  "test_mae": 0.1058,
+  "test_defect_f1": {
+    "WRONG_HEIGHT_GRID": 0.8145,
+    "BASELINE_DRIFT": 0.9199,
+    "BAD_SHAPE_OR_LOOP": 0.6828,
+    "POOR_PROPORTION": 0.5714
+  },
+  "onnx_parity_max_diff": 4.29e-06,
+  "onnx_sha256": "B5D37E33FCADC1680F5A5EF3D62744B7350933F33DE371BCED25E3A59E271179"
+}

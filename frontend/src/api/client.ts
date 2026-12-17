@@ -54,12 +54,14 @@ api.interceptors.response.use(
 export function apiError(error: unknown): string {
   if (axios.isAxiosError<{ message?: string }>(error)) {
     if (error.response?.data?.message) return error.response.data.message
+    if (error.code === 'ECONNABORTED')
+      return 'Hệ thống đang xử lý lâu hơn dự kiến. Vui lòng tải lại trang sau giây lát để kiểm tra kết quả.'
     if (!error.response || error.response.status >= 500)
-      return 'Chưa kết nối được máy chủ. Ba mẹ kiểm tra backend đang chạy rồi thử lại nhé.'
+      return 'Chưa kết nối được máy chủ. Vui lòng kiểm tra backend đang chạy rồi thử lại nhé.'
     if (error.response.status === 403)
       return 'Tài khoản này chưa có quyền truy cập chức năng đó.'
     if (error.response.status === 404)
-      return 'Không tìm thấy dữ liệu. Ba mẹ tải lại trang nhé.'
+      return 'Không tìm thấy dữ liệu. Vui lòng tải lại trang nhé.'
   }
-  return 'Chưa thực hiện được thao tác. Ba mẹ thử lại nhé.'
+  return 'Chưa thực hiện được thao tác. Vui lòng thử lại nhé.'
 }

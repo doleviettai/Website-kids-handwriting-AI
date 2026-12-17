@@ -1,5 +1,13 @@
 # Trạng thái và bàn giao
 
+## Đồng bộ master sau push non-fast-forward — 17/12/2026
+
+- Người dùng đã tạo commit local `3061add` gồm báo cáo, phân tích hệ thống và DBML; push bị từ chối vì origin/master có2commit `5261b1e`/`a3b4d94` chưa có trong local. Đã fetch và tạo nhánh dự phòng `backup/master-before-sync-3061add` trước khi merge.
+- Gộp origin/master bằng merge không tự commit; chỉ STATUS.md xung đột. Giữ cả phần phân tích ngày06/12 và phần chấm bài AI từ remote; dọn các marker conflict cũ có phía incoming rỗng, không bỏ nội dung lịch sử. Đối chiếu từng dòng không phải marker ở stage2/stage3 xác nhận đều còn.
+- Code remote bổ sung chấm ảnh bài tập (ONNX và Groq tùy chế độ), upload/chụp ảnh từ giáo viên, ràng buộc lớp/khối, xuất dataset và làm mới thông báo. Đây là cập nhật được nhập từ remote, chưa phải xác nhận model/camera/API ngoài chạy trên máy này. Những mô tả chấm ảnh còn chờ trong tài liệu cũ là mốc trước cập nhật.
+- Kiểm tra hoàn tất: `gradlew compileTestJava bootJar` đạt (chỉ biên dịch code/test và đóng JAR, không chạy test); frontend `npm run build` và `npm run lint` đạt. Đối chiếu hash/nội dung xác nhận hai DOCX, báo cáoMD, SYSTEM_ANALYSIS và haiDBML từ3061add giữ nguyên. Chỉ bỏ dòng trống cuối file Python preprocessing.py do remote mang vào để `git diff --check` sạch, không đổi logic.
+- Đã stage toàn bộ kết quả merge và tài liệu cập nhật; không còn unmerged entry hoặc markerconflict trong STATUS.md. Không khởi động server, gửi ảnh đến AI, sửa database hoặc tự commit/push. Người dùng hoàn tất `git commit --no-edit` và `git push origin master`. Master local giữ lịch sử3061add, không force-push/rebase/reset; nhánh backup/master-before-sync-3061add trỏ tới commit trước merge.
+
 ## Phân tích hệ thống, xuất DBML cho dbdiagram — 06/12/2026
 
 - Phạm vi: yêu cầu phân tích hệ thống hiện tại và viết code DBML để người dùng tự kiểm tra các đường nối. Đã đọc memory/schema tham chiếu, migration V1–V11, controller/entity/service và metadata database; không triển khai thêm chức năng.
@@ -9,7 +17,54 @@
 - Kiểm tra @dbml/core13.1.0: parse cả2filePASS; bản đầy đủ so khớp metadata đủ31bảng/247cột,kiểuenum,PK,78index/unique,nullable,default,auto_increment,41FK/delete/update; MySQL exportPASS nhưng không thực thi. Chỉ cài parser và lưu metadata vào backend/build/dbdiagram-review bị Git bỏ qua; không đổi package runtime.
 - Không chạy ứng dụng/testbackend/AI/E2E do chỉ đổi tài liệu; chưa QA bố cục trên website dbdiagram. Không truy vấn dữ liệu cá nhân/ảnh/bài viết, không sửa database/migration, không commit/push/pull/merge. Các file báo cáo untracked và marker conflict có sẵn phía dưới được giữ nguyên, không xử lý ngoài phạm vi.
 
-<<<<<<< HEAD
+## Tải ảnh / chụp hình khi AI chấm nhanh cho bé chưa có ảnh — 02/12/2026
+
+- **`backend` (Spring Boot)**:
+  - Thêm API giáo viên tải ảnh bài làm cho học sinh `POST /api/teacher/homework/{batchId}/enrollments/{eid}/pages` (`HomeworkController.java`, `HomeworkService.uploadHomeworkPagesByTeacher`), dùng chung logic kiểm tra JPG/PNG tối đa 10 trang / 10 MB mỗi ảnh và ràng buộc quyền `TEACHER` sở hữu lớp/đợt bài tập.
+  - Bổ sung test `teacherCanUploadHomeworkPagesForUnsubmittedStudentAndParentCannotCallTeacherEndpoint`, `studentCannotJoinOrRequestClassroomWithMismatchedGradeLevel` và `teacherAndParentGradeChangeAndDeleteConstraintsAreEnforced` trong `HomeworkApiTests.java`.
+  - Siết chặt toàn bộ ràng buộc liên kết Giáo viên ↔ Phụ huynh/Học sinh:
+    - Kiểm tra khớp khối lớp (`student.gradeLevel == classroom.gradeLevel`) ở cả 5 điểm: phụ huynh xin vào lớp (`requestJoin`), chấp nhận lời mời (`respondInvitation`), nhập mã lớp (`joinClassroom`), giáo viên duyệt yêu cầu (`reviewJoinRequest`), và giáo viên thêm/nhập CSV học sinh trùng tên (`buildEnrollment`).
+    - Chặn đổi khối lớp (`409 Conflict`) khi lớp đã có học sinh/yêu cầu chờ duyệt (`TeacherService.updateClassroom`) hoặc khi bé đang tham gia lớp/có yêu cầu chờ duyệt khác khối (`StudentService.update`).
+    - Kiểm tra email đích là tài khoản `PARENT` tồn tại khi giáo viên gửi lời mời (`inviteParent`).
+    - Khi xóa hồ sơ bé (`StudentService.delete`): kiểm tra thêm `student_evaluations` (chặn xóa nếu đã có đánh giá lớp học) và dọn `classroom_join_requests` trước khi xóa `students` để tránh lỗi khóa ngoại FK.
+    - Dọn file ảnh vật lý `uploads/homework/` qua `HomeworkStorageService.deleteQuietly` khi giáo viên gỡ học sinh, xóa đợt chấm hoặc xóa lớp.
+    - Tối ưu chấm AI theo đúng thao tác giáo viên (giữ nguyên 100% độ chính xác model): chỉ chạy AI khi giáo viên bấm **Chấm nhanh bằng AI** hoặc **AI chấm nhanh** trong trang chấm bài (không tự động chấm trước khi phụ huynh nộp); `aiGradeAll(..., force=false)` bỏ qua các bài đã có `ai_metrics_json` trừ khi truyền `force=true`.
+- **`frontend` (React/Vite)**:
+  - Trong `TeacherHomeworkPage.tsx`, khi bấm **AI chấm nhanh** trên thẻ học sinh chưa có ảnh (`row.pages.length === 0`), mở modal `MissingImageAiModal` cung cấp 2 lựa chọn: **Tải hình ảnh lên** (chọn một hoặc nhiều ảnh JPG/PNG) và **Chụp hình** (mở camera trực tiếp qua `getUserMedia`, chụp từng trang ra JPEG và tự tắt stream khi đóng/gửi).
+  - Sau khi chọn/chụp ảnh, bấm **Tải ảnh & AI chấm ngay** sẽ tải ảnh lên server rồi gọi `POST /api/teacher/homework/{batchId}/enrollments/{eid}/ai-grade`; nếu ảnh đã lưu nhưng AI lỗi thì hỗ trợ thử chấm AI lại mà không tải trùng ảnh.
+  - Bổ sung kiểu dáng cho modal chọn ảnh/camera tại `frontend/src/ConnectedApp.css`.
+  - Bỏ nút và modal **Chấm bài tại lớp** (`NewBatchModal`) trùng lặp trong `TeacherClassroomPage.tsx`, gộp tiêu đề/mô tả về **Bài tập về nhà**.
+  - Trong `ParentClassroomPage.tsx`: hiển thị thông báo thành công/lỗi ngay bên dưới form **Vào lớp bằng mã** (phân biệt mới vào lớp hay bé đã ở trong lớp rồi); kiểm tra khối lớp của bé khi tìm lớp và nhận lời mời (hiển thị nút vô hiệu hóa **Lớp không phù hợp với bé** nếu khác khối, **Đã xin vào · Chờ cô duyệt** nếu đã gửi yêu cầu, **Bé đang học lớp này** nếu đã tham gia).
+  - Trong `StudentsPage.tsx`: hiển thị rõ khối lớp của bé trong lời nhắc modal nhập mã lớp (`JoinClassroomModal`); đồng bộ 2 chiều giữa **Năm sinh** và **Cấp học** (Mẫu giáo ↔ Lớp 5 theo tuổi quy định) trong form thêm/sửa hồ sơ bé (`StudentEditor`).
+  - Tăng timeout riêng cho API chấm AI trong `TeacherHomeworkPage.tsx` (`120s` cho 1 bài, tối thiểu `180s` hoặc `30s/bài` cho chấm cả lớp), tách thông báo timeout `ECONNABORTED` trong `api/client.ts` và đơn giản hóa nội dung modal chấm AI sang ngôn ngữ thân thiện với giáo viên (bỏ thuật ngữ ONNX/Groq Vision).
+  - Nâng cấp `AiBatchGradeModal` trong `TeacherHomeworkPage.tsx`: mặc định bỏ qua bài giáo viên đã tự chấm hoặc đã chấm trước đó (có tùy chọn chấm lại), chấm từng bài với thanh tiến độ trực tiếp và tự làm mới nền (`detail.refresh()`) sau mỗi bài + khi quay lại tab. Chấm nền `@Async` ở `HomeworkService` chỉ lưu cache ẩn trong `ai_metrics_json` (chưa hiển thị và chưa điền điểm); khi giáo viên bấm **AI chấm nhanh** / **Chấm nhanh bằng AI**, các bài chưa chấm sẽ áp dụng ngay từ cache (gần như tức thì) và trừ ra các bài giáo viên đã tự chấm.
+  - Rút gọn `HomeworkAiSummary.tsx`: chỉ hiển thị điểm gợi ý/xếp loại, các ô điểm trình bày & nội dung viết văn/chính tả và chip lỗi ngắn gọn; bỏ khối trích xuất văn bản AI đọc (`transcribed_text`), danh sách lỗi chi tiết và nhận xét trùng lặp.
+  - Thêm chức năng thu thập & xuất dataset từ các bài giáo viên chấm có ảnh: `HomeworkDatasetService` tự động lưu ảnh ẩn danh + file nhãn JSON/JSONL vào `uploads/homework-dataset/` khi giáo viên bấm **Lưu điểm**, kèm API `GET /api/admin/homework-dataset/summary` & `/export` (`.zip` gồm `images/`, `labels/`, `labels.jsonl`, `labels.csv`) và mục tải dataset trên `AdminPage.tsx`. Nâng cấp `AiBatchGradeModal` tự bỏ qua bài đã có kết quả AI (kèm tùy chọn tick chấm lại), chấm từng học sinh kèm thanh tiến độ trực tiếp và làm mới thẻ bài nền ngay khi từng em xong.
+  - Thêm `refresh()` làm mới nền không nháy loading trong `useResource.ts`; `ParentClassroomPage.tsx` tự động làm mới bài tập/lời mời/lớp khi quay lại tab (`focus`/`visibilitychange`), định kỳ 15s khi tab đang mở và ngay khi bấm thông báo bài tập/lời mời từ `NotificationBell`/`NotificationsPage` (kèm tự chuyển sang đúng hồ sơ bé `studentId` nếu cần). `useNotifications.ts` giảm chu kỳ kiểm tra thông báo từ 60s xuống 15s.
+- **Kiểm tra**:
+  - Frontend: `npm run build` (`tsc -b && vite build`) và `npm run lint` đạt (0 lỗi).
+  - Backend: `.\gradlew.bat test --tests com.example.backend.HomeworkApiTests --tests com.example.backend.TeacherApiTests --tests com.example.backend.AdminUserApiTests` đạt (`BUILD SUCCESSFUL`).
+  - Giới hạn: chưa kiểm thử camera vật lý trực tiếp trên trình duyệt hoặc chạy lại toàn bộ bộ test/E2E.
+
+## Tích hợp AI Chấm vở ô ly & Bài tập về nhà (Pha 3) — 02/12/2026
+
+- **`ai-server` (FastAPI)**:
+  - Copy chỉ runtime sạch từ `D:\namoadidaphat\Ai_Kid_2` sang `ai-server/app/homework_grader/` và 4 file ONNX+manifest sang `ai-server/model/homework_onnx/` (~18 MB, không sửa repo nguồn, không cài PyTorch).
+  - Copy `GROQ_API_KEY` & `GROQ_VISION_MODEL=qwen/qwen3.8-27b` vào `ai-server/.env` (đã nằm trong `.gitignore`, không lộ sang frontend/backend).
+  - Singleton `homework_grader` nạp 1 lần lúc FastAPI startup (`lifespan`); thêm `/api/homework/health` và `POST /api/homework/grade` (1–10 ảnh multipart, giới hạn body 55 MB, giữ nguyên toàn bộ endpoint cũ `/health`, `/recognize`, `/analyze`, `/speech/transcribe`).
+  - Kiểm chứng thực tế trên ảnh thật từ `Ai_Kid_2`:
+    - Lớp 1 (`LOP_1`, `AUTO`): chạy 100% ONNX (~3.5s, `content_grading.enabled = false`, `direction_score = null`, `stroke_order_score = null`).
+    - Lớp 3 (`LOP_3`, `AUTO` + `essay_prompt`): chạy song song ONNX + Groq Vision `qwen/qwen3.8-27b` (~2.6s), trả đủ `transcribed_text`, 4 tiêu chí `rubric`, `spelling_errors`, `suggested_score` và lời phê tiếng Việt.
+- **`backend` (Spring Boot)**:
+  - Thêm `HomeworkAiClient` / `HttpHomeworkAiClient` gọi multipart `POST ${app.ai.base-url}/api/homework/grade`.
+  - Thêm 2 API giáo viên: `POST /api/teacher/homework/{batchId}/enrollments/{eid}/ai-grade` và `POST /api/teacher/homework/{batchId}/ai-grade-all`.
+  - Tự map khối lớp (`MAU_GIAO..LOP_5`), ghép tiêu đề + đề bài + ghi chú thành `essay_prompt`, gửi `content_mode = AUTO`, lưu điểm/xếp loại/lời phê/JSON chi tiết vào `student_evaluations.ai_metrics_json` (không sửa `V1..V7`, không cần migration mới).
+  - Kiểm tra: `.\gradlew.bat test` với JDK 21 trên MySQL thật **BUILD SUCCESSFUL**.
+- **`frontend` (React/Vite)**:
+  - Tạo `HomeworkAiSummary.tsx` hiển thị điểm gợi ý `/10`, xếp loại, 5 chỉ số Trình bày/Nét chữ/Thẳng hàng/Đều cỡ/Tẩy xóa, chip lỗi, và khối `content_grading` (`transcribed_text`, 4 tiêu chí `Đúng đề / Chính tả / Diễn đạt / Cảm xúc`, danh sách `spelling_errors`).
+  - Nối 2 nút **Chấm nhanh bằng AI** (cả lớp & từng học sinh) trong `TeacherHomeworkPage.tsx` và hiển thị phân tích AI đã công bố trong `ParentClassroomPage.tsx`.
+  - Kiểm tra: `npm run build` (`tsc -b && vite build`) và `npm run lint` đạt (0 lỗi, 0 cảnh báo).
+
 Cập nhật cuối **01/12/2026**: đã nhập commit d3d2569 trên nhánh sync/nguyenvanhoang-d3d2569; frontend build/lint và15test backend liên quan đạt trên database thử. Database ứng dụng vẫn V1–V9. Các kết quả46test/E2E bên dưới thuộc từng lượt lịch sử được ghi rõ.
 
 ## Rẽ nhánh và nhập commit nguyenvanhoang d3d2569 — 01/12/2026
@@ -48,8 +103,6 @@ Cập nhật cuối **01/12/2026**: đã nhập commit d3d2569 trên nhánh sync
 - Frontend numbers/advanced đã có; sửa lỗi thông báo lưu bị unmount, alt ảnh lựa chọn lặp và tràn ngang phần vần. Kiểm tra cuối: `npm run build` và `npm run lint` đạt; `node e2e/run-local-suite.cjs e2e/learning.spec.ts` đạt **5/5 E2E** trong 52,6 giây. Năm bài bao phủ cấu hình số theo tuổi và 4 viewport, 9 hoạt động số với đáp án/phần thưởng server, 7 hoạt động phonics/thử thách hằng ngày, 5 vòng memory, responsive/navigation và hồi quy mở khu luyện viết. Harness đã xóa admin UUID tạm và fixture tự dọn gia đình UUID; dữ liệu tài khoản có sẵn không bị đụng đến.
 
 Cập nhật cuối **01/12/2026**: bổ sung âm đọc mẫu local và sửa vòng đời âm thanh/micro; **21/21 E2E đạt**. Module đọc/viết dùng chung hệ thống như trước. Báo cáo file/route/API, kết quả và giới hạn tại [READING_ACCEPTANCE.md](READING_ACCEPTANCE.md).
-=======
->>>>>>> origin/nguyenvanhoang
 
 ## Chặng âm đọc mẫu và ổn định âm thanh — 01/12/2026
 

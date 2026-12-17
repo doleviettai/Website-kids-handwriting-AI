@@ -31,8 +31,17 @@ export function AdminPage() {
   const [viewingTeacher, setViewingTeacher] = useState<Account | null>(null)
   const [deleting, setDeleting] = useState<Account | null>(null)
   const [notice, setNotice] = useState('')
+  const [downloadingDataset, setDownloadingDataset] = useState(false)
+  const [datasetError, setDatasetError] = useState('')
 
   const summary = useResource<AdminOverview>('/admin/overview')
+  const dataset = useResource<{
+    totalSamples: number
+    manualSamples: number
+    reviewedAiSamples: number
+    totalImages: number
+    datasetDir: string
+  }>('/admin/homework-dataset/summary')
 
   const params = new URLSearchParams({ page: String(page) })
   if (roleFilter !== 'ALL') params.set('role', roleFilter)
@@ -62,6 +71,30 @@ export function AdminPage() {
   function changeRoleFilter(next: RoleFilter) {
     setRoleFilter(next)
     setPage(0)
+  }
+
+  async function downloadDatasetZip() {
+    if (downloadingDataset) return
+    setDownloadingDataset(true)
+    setDatasetError('')
+    try {
+      const res = await api.get<Blob>('/admin/homework-dataset/export', {
+        responseType: 'blob',
+        timeout: 60000,
+      })
+      const url = URL.createObjectURL(res.data)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'homework-dataset.zip'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch (failure) {
+      setDatasetError(apiError(failure))
+    } finally {
+      setDownloadingDataset(false)
+    }
   }
 
   return (
@@ -154,6 +187,57 @@ export function AdminPage() {
           ))}
         </div>
       )}
+      <section className="panel history-panel">
+        <div className="small-heading">
+          <div>
+            <h3>Bộ dữ liệu huấn luyện (Dataset bài giáo viên chấm)</h3>
+            <p className="hw-meta" style={{ margin: '4px 0 0' }}>
+              Tự động lưu ảnh vở (ẩn danh) kèm nhãn điểm, xếp loại và nhận xét mỗi khi giáo viên lưu điểm bài có ảnh.
+            </p>
+          </div>
+          <div className="teacher-roster-btns">
+            <button
+              type="button"
+              className="soft-button"
+              onClick={dataset.reload}
+            >
+              Làm mới
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              disabled={downloadingDataset || (dataset.data?.totalSamples ?? 0) === 0}
+              onClick={() => void downloadDatasetZip()}
+            >
+              <Icon name="download" size={16} />
+              {downloadingDataset
+                ? 'Đang đóng gói...'
+                : `Tải dataset (.zip)${dataset.data ? ` (${dataset.data.totalSamples})` : ''}`}
+            </button>
+          </div>
+        </div>
+        {dataset.data && (
+          <div className="hw-summary-pills" style={{ marginTop: 12 }}>
+            <span className="hw-stat-pill">
+              Tổng mẫu: <strong>{dataset.data.totalSamples}</strong>
+            </span>
+            <span className="hw-stat-pill is-graded">
+              GV tự chấm: <strong>{dataset.data.manualSamples}</strong>
+            </span>
+            <span className="hw-stat-pill is-sent">
+              GV duyệt từ AI: <strong>{dataset.data.reviewedAiSamples}</strong>
+            </span>
+            <span className="hw-stat-pill is-pending">
+              Tổng ảnh trang vở: <strong>{dataset.data.totalImages}</strong>
+            </span>
+          </div>
+        )}
+        {datasetError && (
+          <p role="alert" className="form-error" style={{ marginTop: 10 }}>
+            {datasetError}
+          </p>
+        )}
+      </section>
       <section className="panel history-panel">
         <div className="small-heading">
           <h3>Quản lý tài khoản</h3>

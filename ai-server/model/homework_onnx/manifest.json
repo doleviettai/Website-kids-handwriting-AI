@@ -1,0 +1,50 @@
+{
+  "schema": "netxinh-presentation-onnx/2",
+  "model_version": "ai-kid-2-grid-v2",
+  "architecture": "pilot_unet_gn24_v1",
+  "channels": [
+    "handwriting",
+    "correction",
+    "whiteout",
+    "correction_pen",
+    "writer_dirt"
+  ],
+  "patch_size": 512,
+  "tile_stride": 384,
+  "threshold": 0.46,
+  "thresholds": {
+    "handwriting": 0.46,
+    "correction": 0.45,
+    "whiteout": 0.45,
+    "correction_pen": 0.5,
+    "writer_dirt": 0.7
+  },
+  "calibration_source": "D:\\namoadidaphat\\Ai_Kid_2\\models\\v2_grid\\threshold_calibration.json",
+  "deskew_enabled": true,
+  "min_deskew_deg": 2.5,
+  "writer_dirt_enabled": false,
+  "writer_dirt_min_dice": 0.35,
+  "writer_dirt_val_dice": 0.1282176764216502,
+  "onnx_file": "presentation_grid_v2.onnx",
+  "onnx_sha256": "1ce9e7c8c363fd5f01f1d7d7d06bbfd0a96681443dacb86d0908d12c3bff31e5",
+  "checkpoint_source": "D:\\namoadidaphat\\Ai_Kid_2\\models\\v2_grid\\best_model.pt",
+  "checkpoint_sha256": "cfaf3dfc4f022c96ee1e6554fbb10a4185b69569a7efd04df7cd62582be66aca",
+  "opset": 17,
+  "parity": {
+    "tile_batch_max_logit_abs_diff": 0.0001894235610961914,
+    "tile_batch_max_prob_abs_diff": 4.0203332901000977e-05,
+    "full_page": {
+      "image": "den_lu_p049_o425.png",
+      "shape": [
+        427,
+        508,
+        3
+      ],
+      "mean_prob_abs_diff": 2.497304649295984e-06,
+      "max_prob_abs_diff": 0.0020710229873657227,
+      "binary_mask_agreement": 0.9999972339523133,
+      "passed": true
+    },
+    "passed": true
+  }
+}

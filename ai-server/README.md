@@ -11,6 +11,18 @@ py -3.12 -m venv .venv
 
 Nếu venv và dependencies đã có trên máy hiện tại, chỉ cần dòng uvicorn. Không cần train lại. Mở [Swagger AI](http://127.0.0.1:8000/docs) và [trạng thái model](http://127.0.0.1:8000/health). Đợi thông báo startup complete trước khi gửi bài. CPU trên Windows được hỗ trợ, không cần CUDA.
 
+### Sau khi lấy nhánh mới: lỗi thiếu cv2 hoặc onnxruntime
+
+Git chỉ đồng bộ code và file requirements, không cài thư viện vào `.venv`. Module chấm ảnh vở cần `opencv-python-headless` (import tên `cv2`), `onnxruntime` và `python-multipart`; các gói này đã có trong `requirements.txt`. Từ thư mục `ai-server`, dùng đúng Python của môi trường dự án:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade-strategy only-if-needed -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Không cài gói tên `cv2`; OpenCV dùng gói `opencv-python-headless` cho server. Ngày17/12/2026, venv local thiếu ba gói trên; sau khi cài, import app và HTTP startup đã đạt, ba model viết và cả hai model ONNX sẵn sàng. Kiểm tra riêng `/speech/health`: máy này chưa có bộ `model/phowhisper-vivos-final-clean/`, nên học đọc báo `SPEECH_MODEL_MISSING` dù server chạy. Cài thư viện không tự tạo hoặc tải checkpoint; xem phần PhoWhisper dưới đây để cấu hình bộ model local và dependencies speech.
+
 ## PhoWhisper — Giai đoạn 2
 
 Module `app/speech/` dùng bộ model local `model/phowhisper-vivos-final-clean/`.

@@ -1,5 +1,13 @@
 # Trạng thái và bàn giao
 
+## Sửa AI server thiếu cv2 sau lấy nhánh nguyenvanhoang — 17/12/2026
+
+- Người dùng chạy Uvicorn gặp ModuleNotFoundError cv2 từ homework_grader.loader. Repo đang ở nguyenvanhoang, working tree sạch khi bắt đầu. requirements.txt đã khai báo đúng; venv Python3.12.10 thiếu opencv-python-headless, onnxruntime và python-multipart.
+- Đã dry-run kiểm tra resolver rồi cài vào đúng ai-server/.venv bằng `python -m pip install --upgrade-strategy only-if-needed -r requirements.txt`: bổ sung opencv-python-headless4.14.0.94, onnxruntime1.32.0, python-multipart0.0.34; TensorFlow2.21.0/Keras3.15.1/Numpy2.5.5 giữ nguyên. Không cần python-dotenv hoặc Groq SDK vì code đọc .env/gọi HTTP bằng thư viện chuẩn.
+- Kiểm tra: pip check đạt; import cv2/onnxruntime/python_multipart/main đạt. Uvicorn trên cổng thử18000 startup complete; /health HTTP200, ba task viết ready; /api/homework/health HTTP200, tier1Loaded/tier2bLoaded/ready true. Groq chưa cấu hình; chưa gọi dịch vụ ngoài hoặc gửi ảnh để chấm.
+- /speech/health trả unavailable/SPEECH_MODEL_MISSING: bộ model/phowhisper-vivos-final-clean không có đủ config/checkpoint/tokenizer tại máy này. Đây là giới hạn riêng của học đọc, không phải startup còn lỗi cv2. Không tự tải model hoặc train/cài cả stack speech ngoài phạm vi.
+- Thêm hướng dẫn cập nhật venv sau git pull trong ai-server/README.md. Không sửa logic model, requirements, Java/frontend/database hoặc commit/push. Không chạy lại toàn bộ unit/E2E; đây là kiểm tra dependency/import/HTTP readiness. Server thử được dừng trước bàn giao để người dùng chạy cổng8000.
+
 ## Âm thanh và chuỗi đánh vần đủ thanh — 17/12/2026
 
 - Theo yêu cầu bổ sung: BA bờ-a-ba; MẸ mờ-e-me-nặng-mẹ; BÉ bờ-e-be-sắc-bé; CÁ cờ-a-ca-sắc-cá; NHÀ nhờ-a-nha-huyền-nhà. Catalog có tiếng nền/thanh/chuỗi biên soạn; vần tắc có khai báo riêng.

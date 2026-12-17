@@ -1,0 +1,322 @@
+// SƠ ĐỒ RÚT GỌN: chỉ PK/FK, không phải schema đầy đủ để tạo database.
+// Cùng 31 bảng và 41 FK thật như database.dbml; xem file đầy đủ để kiểm tra mọi cột/index/default.
+Project kids_handwriting_overview {
+  database_type: 'MySQL'
+  Note: 'Sơ đồ quan hệ rút gọn từ MySQL local ngày 06/12/2026. Không dùng để sinh migration.'
+}
+
+Table users [headercolor: #5D78C4] {
+  id bigint [pk, not null]
+  Note: 'Tài khoản đăng nhập dùng chung. ADMIN, TEACHER và PARENT là giá trị role, không phải ba bảng riêng.'
+}
+
+Table students [headercolor: #5D78C4] {
+  id bigint [pk, not null]
+  parent_id bigint [not null]
+  Note: 'Hồ sơ bé; mỗi bé có đúng một tài khoản PARENT sở hữu. Trẻ không có tài khoản đăng nhập riêng.'
+}
+
+Table lessons [headercolor: #EB886F] {
+  id bigint [pk, not null]
+  Note: 'Thư viện bài học luyện viết do ADMIN quản lý; cấp học Mẫu giáo đến lớp 5.'
+}
+
+Table writing_items [headercolor: #EB886F] {
+  id bigint [pk, not null]
+  lesson_id bigint
+  Note: 'Chữ, số, chữ ghép, từ hoặc câu. Một nội dung có thể chưa xếp bài (lesson_id NULL).'
+}
+
+Table ai_models [headercolor: #EB886F] {
+  id int [pk, not null]
+  Note: 'Metadata phiên bản model VIẾT TAY. Trọng số là file ở ai-server; không lưu trong MySQL. PhoWhisper được ghi riêng trong reading_attempts.'
+}
+
+Table submissions [headercolor: #EB886F] {
+  id bigint [pk, not null]
+  student_id bigint [not null]
+  item_id bigint [not null]
+  model_id int
+  Note: 'Bài luyện viết và kết quả nhận dạng thật. predicted_text/confidence là nhận dạng; text_accuracy là độ khớp nội dung; các tiêu chí hình học nullable là tham khảo.'
+}
+
+Table error_types [headercolor: #EB886F] {
+  id int [pk, not null]
+  Note: 'Danh mục mã lỗi và mẫu phản hồi tiếng Việt; một loại lỗi có thể xuất hiện ở nhiều bài viết.'
+}
+
+Table submission_errors [headercolor: #EB886F] {
+  id bigint [pk, not null]
+  submission_id bigint [not null]
+  error_type_id int [not null]
+  Note: 'Bảng nối bài viết và loại lỗi; thêm vị trí từ/nét nếu xác định được. Không unique cặp bài/lỗi vì một lỗi có thể lặp ở nhiều vị trí.'
+}
+
+Table student_progress [headercolor: #EB886F] {
+  student_id bigint [not null]
+  item_id bigint [not null]
+  indexes {
+    (student_id, item_id) [pk]
+  }
+  Note: 'Một hàng cho mỗi cặp bé/nội dung luyện viết. Tiến độ tổng hợp từ các bài nộp đã lưu.'
+}
+
+Table student_goals [headercolor: #67A886] {
+  student_id bigint [pk, not null]
+  Note: 'Mỗi bé có tối đa một mục tiêu luyện viết hằng ngày; hàng chỉ tồn tại khi đã đặt mục tiêu.'
+}
+
+Table practice_plans [headercolor: #67A886] {
+  id bigint [pk, not null]
+  student_id bigint [not null]
+  Note: 'Kế hoạch luyện viết theo khoảng ngày của một bé.'
+}
+
+Table practice_plan_items [headercolor: #67A886] {
+  plan_id bigint [not null]
+  item_id bigint [not null]
+  indexes {
+    (plan_id, item_id) [pk]
+  }
+  Note: 'Bảng nối kế hoạch và nội dung: quan hệ nhiều-nhiều; có số lượt mỗi ngày và thứ tự.'
+}
+
+Table submission_comments [headercolor: #D2A14E] {
+  id bigint [pk, not null]
+  submission_id bigint [not null]
+  author_id bigint [not null]
+  Note: 'Nhận xét bài viết; API hiện cho ADMIN tạo nhận xét, phụ huynh sở hữu bài được xem.'
+}
+
+Table notifications [headercolor: #D2A14E] {
+  id bigint [pk, not null]
+  recipient_id bigint [not null]
+  submission_id bigint
+  student_id bigint
+  Note: 'Thông báo trong web gửi cho một tài khoản, có trạng thái đã đọc. student_id/submission_id có thể NULL. Không có FK trực tiếp tới lớp hoặc đợt chấm.'
+}
+
+Table classrooms [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  teacher_id bigint [not null]
+  Note: 'Lớp học do một TEACHER phụ trách. Một giáo viên có nhiều lớp; vai trò được kiểm tra ở backend.'
+}
+
+Table classroom_enrollments [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  classroom_id bigint [not null]
+  student_id bigint
+  indexes {
+    (classroom_id, student_id) [unique]
+  }
+  Note: 'Bảng ghi danh nối lớp và bé; lưu tên/ghi chú riêng trong lớp. student_id có thể NULL để giữ sổ lớp khi không còn liên kết hồ sơ.'
+}
+
+Table review_batches [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  classroom_id bigint [not null]
+  Note: 'Đợt chấm hoặc bài tập về nhà của một lớp. is_homework phân biệt hai luồng; hỗ trợ môn Toán và Tiếng Việt.'
+}
+
+Table student_evaluations [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  batch_id bigint [not null]
+  enrollment_id bigint [not null]
+  indexes {
+    (batch_id, enrollment_id) [unique]
+  }
+  Note: 'Một đánh giá cho mỗi cặp đợt chấm/ghi danh; điểm thủ công 0–10, xếp loại, nhận xét và hẹn gửi. Cột AI có sẵn, không khẳng định đã nối model chấm ảnh.'
+}
+
+Table homework_submission_pages [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  evaluation_id bigint [not null]
+  Note: 'Các trang ảnh vở thuộc một đánh giá. File nằm trên đĩa, DB lưu đường dẫn/MIME/kích thước. Index evaluation_id/page_number hiện KHÔNG unique.'
+}
+
+Table classroom_invitations [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  classroom_id bigint [not null]
+  invited_by bigint [not null]
+  Note: 'Lời mời phụ huynh theo email; invited_by là người gửi. parent_email chỉ là chuỗi, không phải FK users.email và có thể chưa có tài khoản.'
+}
+
+Table classroom_join_requests [headercolor: #9975BA] {
+  id bigint [pk, not null]
+  classroom_id bigint [not null]
+  parent_id bigint [not null]
+  student_id bigint [not null]
+  Note: 'Yêu cầu một PARENT cho bé vào lớp; backend xác minh bé thuộc phụ huynh trước khi gửi/duyệt.'
+}
+
+Table reading_attempts [headercolor: #53A5BD] {
+  id bigint [pk, not null]
+  student_id bigint [not null]
+  Note: 'Kết quả ASR và đối chiếu nội dung đọc. Học liệu nằm trong reading/catalog.json; item_id/lesson_id là mã chuỗi, không nối tới writing_items/lessons.'
+}
+
+Table reading_progress [headercolor: #53A5BD] {
+  student_id bigint [not null]
+  item_id varchar(80) [not null]
+  indexes {
+    (student_id, item_id) [pk]
+  }
+  Note: 'Tiến độ đọc theo bé và mã học liệu JSON, độc lập student_progress của luyện viết.'
+}
+
+Table reading_game_sessions [headercolor: #53A5BD] {
+  id char(36) [pk, not null]
+  student_id bigint [not null]
+  Note: 'Phiên trò chơi đọc: server giữ kế hoạch, đáp án và phần thưởng; thuộc một bé.'
+}
+
+Table reading_game_answers [headercolor: #53A5BD] {
+  id bigint [pk, not null]
+  session_id char(36) [not null]
+  reading_attempt_id bigint
+  indexes {
+    (reading_attempt_id) [unique]
+  }
+  Note: 'Câu trả lời của phiên trò chơi. Chỉ trò dùng giọng đọc mới liên kết reading_attempt_id; mỗi attempt được dùng tối đa một lần.'
+}
+
+Table reading_activity_sessions [headercolor: #53A5BD] {
+  id char(36) [pk, not null]
+  student_id bigint [not null]
+  Note: 'Phiên đo thời gian hoạt động bằng heartbeat server; khác thời lượng bản ghi âm, không phải phép đo mức tập trung.'
+}
+
+Table learning_preferences [headercolor: #BA7C9F] {
+  student_id bigint [pk, not null]
+  Note: 'Mỗi bé có tối đa một cấu hình học số/học mở rộng. Nhóm tuổi do phụ huynh chọn, không suy đoán.'
+}
+
+Table learning_sessions [headercolor: #BA7C9F] {
+  id char(36) [pk, not null]
+  student_id bigint [not null]
+  Note: 'Phiên học số hoặc Tiếng Việt nâng cao; domain/loại hoạt động là VARCHAR được backend kiểm tra, không phải ENUM của MySQL.'
+}
+
+Table learning_answers [headercolor: #BA7C9F] {
+  id bigint [pk, not null]
+  session_id char(36) [not null]
+  Note: 'Câu trả lời đã được server đối chiếu của một phiên học mở rộng.'
+}
+
+Table learning_progress [headercolor: #BA7C9F] {
+  student_id bigint [not null]
+  domain varchar(20) [not null]
+  item_key varchar(100) [not null]
+  indexes {
+    (student_id, domain, item_key) [pk]
+  }
+  Note: 'Tiến độ tổng hợp theo bé, lĩnh vực và mã nội dung; item_key là mã nghiệp vụ, không phải FK writing_items.'
+}
+
+Table learning_memory_moves [headercolor: #BA7C9F] {
+  id bigint [pk, not null]
+  session_id char(36) [not null]
+  Note: 'Lịch sử lật thẻ trò ghi nhớ âm thanh để chống xử lý lặp; không phải bảng điểm AI.'
+}
+
+// ==================== KHÓA NGOẠI THẬT ====================
+// Dấu >: nhiều-một. Dấu -: một-một theo khóa unique/PK của phía con.
+// Nullability ở cột cho biết liên kết tùy chọn; không bắt buộc phía cha có hàng con.
+// Trong Ref một-một dạng này, cột ở BÊN PHẢI là FK.
+// NO ACTION trong MySQL/InnoDB chặn xóa khi còn phụ thuộc; service có thể dọn trong transaction.
+
+Ref fk_enrollments_classroom: classroom_enrollments.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_enrollments_student: classroom_enrollments.student_id > students.id [delete: no action, update: no action]
+Ref fk_invitations_classroom: classroom_invitations.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_invitations_inviter: classroom_invitations.invited_by > users.id [delete: no action, update: no action]
+Ref fk_join_req_classroom: classroom_join_requests.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_join_req_parent: classroom_join_requests.parent_id > users.id [delete: no action, update: no action]
+Ref fk_join_req_student: classroom_join_requests.student_id > students.id [delete: no action, update: no action]
+Ref fk_classrooms_teacher: classrooms.teacher_id > users.id [delete: no action, update: no action]
+Ref fk_hw_pages_eval: homework_submission_pages.evaluation_id > student_evaluations.id [delete: no action, update: no action]
+Ref fk_learning_answer_session: learning_answers.session_id > learning_sessions.id [delete: cascade, update: no action]
+Ref fk_learning_memory_session: learning_memory_moves.session_id > learning_sessions.id [delete: cascade, update: no action]
+Ref fk_learning_prefs_student: students.id - learning_preferences.student_id [delete: cascade, update: no action]
+Ref fk_learning_progress_student: learning_progress.student_id > students.id [delete: cascade, update: no action]
+Ref fk_learning_session_student: learning_sessions.student_id > students.id [delete: cascade, update: no action]
+Ref fk_notifications_recipient: notifications.recipient_id > users.id [delete: no action, update: no action]
+Ref fk_notifications_student: notifications.student_id > students.id [delete: no action, update: no action]
+Ref fk_notifications_submission: notifications.submission_id > submissions.id [delete: no action, update: no action]
+Ref fk_plan_items_item: practice_plan_items.item_id > writing_items.id [delete: no action, update: no action]
+Ref fk_plan_items_plan: practice_plan_items.plan_id > practice_plans.id [delete: no action, update: no action]
+Ref fk_plans_student: practice_plans.student_id > students.id [delete: no action, update: no action]
+Ref fk_reading_activity_student: reading_activity_sessions.student_id > students.id [delete: cascade, update: no action]
+Ref fk_reading_attempt_student: reading_attempts.student_id > students.id [delete: cascade, update: no action]
+Ref fk_reading_answer_attempt: reading_attempts.id - reading_game_answers.reading_attempt_id [delete: cascade, update: no action]
+Ref fk_reading_answer_session: reading_game_answers.session_id > reading_game_sessions.id [delete: cascade, update: no action]
+Ref fk_reading_game_student: reading_game_sessions.student_id > students.id [delete: cascade, update: no action]
+Ref fk_reading_progress_student: reading_progress.student_id > students.id [delete: cascade, update: no action]
+Ref fk_batches_classroom: review_batches.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_evaluations_batch: student_evaluations.batch_id > review_batches.id [delete: no action, update: no action]
+Ref fk_evaluations_enrollment: student_evaluations.enrollment_id > classroom_enrollments.id [delete: no action, update: no action]
+Ref fk_goals_student: students.id - student_goals.student_id [delete: no action, update: no action]
+Ref fk_progress_item: student_progress.item_id > writing_items.id [delete: no action, update: no action]
+Ref fk_progress_student: student_progress.student_id > students.id [delete: no action, update: no action]
+Ref fk_students_parent: students.parent_id > users.id [delete: no action, update: no action]
+Ref fk_comments_author: submission_comments.author_id > users.id [delete: no action, update: no action]
+Ref fk_comments_submission: submission_comments.submission_id > submissions.id [delete: no action, update: no action]
+Ref fk_submission_errors_submission: submission_errors.submission_id > submissions.id [delete: no action, update: no action]
+Ref fk_submission_errors_type: submission_errors.error_type_id > error_types.id [delete: no action, update: no action]
+Ref fk_submissions_item: submissions.item_id > writing_items.id [delete: no action, update: no action]
+Ref fk_submissions_model: submissions.model_id > ai_models.id [delete: no action, update: no action]
+Ref fk_submissions_student: submissions.student_id > students.id [delete: no action, update: no action]
+Ref fk_writing_items_lesson: writing_items.lesson_id > lessons.id [delete: no action, update: no action]
+
+// ==================== NHÓM BẢNG TRÊN DIAGRAM ====================
+
+TableGroup Tai_khoan_va_ho_so {
+  users
+  students
+}
+
+TableGroup Thu_vien_va_luyen_viet {
+  lessons
+  writing_items
+  ai_models
+  submissions
+  error_types
+  submission_errors
+  student_progress
+}
+
+TableGroup Ke_hoach_luyen_tap {
+  student_goals
+  practice_plans
+  practice_plan_items
+}
+
+TableGroup Nhan_xet_va_thong_bao {
+  submission_comments
+  notifications
+}
+
+TableGroup Lop_hoc_va_bai_tap {
+  classrooms
+  classroom_enrollments
+  review_batches
+  student_evaluations
+  homework_submission_pages
+  classroom_invitations
+  classroom_join_requests
+}
+
+TableGroup Hoc_doc_va_tro_choi {
+  reading_attempts
+  reading_progress
+  reading_game_sessions
+  reading_game_answers
+  reading_activity_sessions
+}
+
+TableGroup Hoc_so_va_mo_rong {
+  learning_preferences
+  learning_sessions
+  learning_answers
+  learning_progress
+  learning_memory_moves
+}

@@ -1,5 +1,14 @@
 # Trạng thái và bàn giao
 
+## Phân tích hệ thống, xuất DBML cho dbdiagram — 06/12/2026
+
+- Phạm vi: yêu cầu phân tích hệ thống hiện tại và viết code DBML để người dùng tự kiểm tra các đường nối. Đã đọc memory/schema tham chiếu, migration V1–V11, controller/entity/service và metadata database; không triển khai thêm chức năng.
+- MySQL local8.0.16/kids_handwriting hiện đủV1–V11success,31bảng nghiệp vụ/247cột/78indexgồmPK/41FK; bảng kỹ thuật flyway_schema_history không nằm trong diagram. Đây là metadata kiểm tra ngày06/12, thay thế trạng thái9migration trong mục bàn giao01/12.
+- Viết lại `database.dbml` theo schema thật: cập nhật lời mời parent_email/invited_by, ảnh storage_path/content_type/file_size, index ảnh không unique, ghi chú lớp30/300, description TEXT, bỏ graded_at không có thật. Ghi rõ enum/PK/FK/unique/nullable/default và41quytắcxóa(11CASCADE,30NOACTION). Có7nhómbảng và chú giải tiếng Việt.
+- Thêm `database-overview.dbml`:31bảng/69cộtkhóa/41FK/7nhóm để xem quan hệ gọn; không dùng làm migration. Thêm `SYSTEM_ANALYSIS.md`: kiến trúc, vai trò,7nhóm, bội số, Mermaid trung tâm, luồng lưu viết/đọc/bài tập/học số, các mãJSONkhôngFK và hướng dẫn dán vào dbdiagram/copy clipboard.
+- Kiểm tra @dbml/core13.1.0: parse cả2filePASS; bản đầy đủ so khớp metadata đủ31bảng/247cột,kiểuenum,PK,78index/unique,nullable,default,auto_increment,41FK/delete/update; MySQL exportPASS nhưng không thực thi. Chỉ cài parser và lưu metadata vào backend/build/dbdiagram-review bị Git bỏ qua; không đổi package runtime.
+- Không chạy ứng dụng/testbackend/AI/E2E do chỉ đổi tài liệu; chưa QA bố cục trên website dbdiagram. Không truy vấn dữ liệu cá nhân/ảnh/bài viết, không sửa database/migration, không commit/push/pull/merge. Các file báo cáo untracked và marker conflict có sẵn phía dưới được giữ nguyên, không xử lý ngoài phạm vi.
+
 <<<<<<< HEAD
 Cập nhật cuối **01/12/2026**: đã nhập commit d3d2569 trên nhánh sync/nguyenvanhoang-d3d2569; frontend build/lint và15test backend liên quan đạt trên database thử. Database ứng dụng vẫn V1–V9. Các kết quả46test/E2E bên dưới thuộc từng lượt lịch sử được ghi rõ.
 

@@ -1,6 +1,14 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
-Cập nhật: 01/12/2026 — đã tạo nhánh sync/nguyenvanhoang-d3d2569 và nhập commit d3d2569 theo yêu cầu. Kết quả kiểm tra local trong STATUS.md; database ứng dụng hiện vẫn V1–V9.
+Cập nhật: 06/12/2026 — đã đối chiếu schema local V1–V11 và viết lại DBML theo metadata thật. Chi tiết tại SYSTEM_ANALYSIS.md; các mục ngày01/12 bên dưới là lịch sử, không phải trạng thái database mới nhất.
+
+## Phân tích hệ thống và DBML hiện tại — 06/12/2026
+
+Người dùng yêu cầu phân tích project và code để xem quan hệ trên dbdiagram. Đã đọc migration V1–V11, entity/service, DBML cũ và truy vấn metadata MySQL8.0.16/kids_handwriting ở chế độ chỉ đọc: **31bảng nghiệp vụ,247cột,78index gồmPK,41FK,11migration success**; có thêm flyway_schema_history là bảng kỹ thuật không đưa vào ERD nghiệp vụ.
+
+`project-memory/database.dbml` hiện là bản mô tả schema thực đã đối chiếu, thay cho bản tham chiếu có một số cột V6 chưa khớp. `database-overview.dbml` là bản chỉ PK/FK (69cột, cùng31bảng/41FK) để xem đường nối. Hai bản có7TableGroup, ghi chú tiếng Việt; không thêm FK giả cho reading catalog JSON, item_key, email người được mời hoặc model PhoWhisper. Bảng cấu hình theo bé dùng quan hệ1–0..1; bảng nối giữ N–N vật lý.
+
+Đã sửa mô tả classroom_invitations, homework_submission_pages, kích thước ghi chú lớp, review_batches.description và bỏ graded_at không tồn tại. Bản đầy đủ được parser @dbml/core13.1.0 chấp nhận và so khớp metadata từng cột/index/FK/default; export MySQL thành công nhưng không thực thi. Không sửa Java/frontend/AI/migration, không thay database hoặc pull/merge/commit. Bố cục trên website dbdiagram chưa được thử; hướng dẫn dán và phân tích luồng ở SYSTEM_ANALYSIS.md. Các marker conflict/file báo cáo có sẵn trong workspace được giữ nguyên.
 
 ## Nhập commit d3d2569 trên nhánh riêng — 01/12/2026
 

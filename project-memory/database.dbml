@@ -1,34 +1,19 @@
-// Schema tham chiếu do người dùng cung cấp. Đã ánh xạ V1 trong backend.
-// Database local thực tế: kids_handwriting; Project dưới đây giữ tên gốc.
-// Không thêm status/PENDING_AI từ demo vào đây nếu chưa có quyết định thay đổi schema.
-Project kids_writing_ai {
+// NétXinh: schema vật lý MySQL đã đối chiếu ngày 06/12/2026.
+// Nguồn: metadata INFORMATION_SCHEMA chỉ đọc + migration V1–V11 + entity/service.
+// 31 bảng nghiệp vụ, 247 cột, 41 FK; không bao gồm bảng kỹ thuật flyway_schema_history.
+// Copy TOÀN BỘ file vào dbdiagram.io. File này là tài liệu, không phải migration.
+// Không tạo bảng/cột/Ref giả cho học liệu JSON, token phiên trong RAM hoặc file model/audio.
+// tinyint(1) được trình bày thành boolean; bỏ display width int(n), giữ nguyên độ dài VARCHAR/precision.
+
+Project kids_handwriting {
   database_type: 'MySQL'
-  Note: 'Luyện viết chữ, số tiếng Việt cho trẻ - 3 model: chữ đơn, chữ ghép, đoạn văn'
+  Note: 'NétXinh: luyện viết AI, học đọc ASR, học số, gia đình và lớp học. MySQL local 8.0.16; V1–V11 success. Bảng nghiệp vụ dùng utf8mb4_0900_as_cs. Quyền PARENT/TEACHER/ADMIN kiểm tra tại backend.'
 }
 
-Enum user_role {
-  PARENT
-  TEACHER
-  ADMIN
-}
-
-Enum grade_level {
-  MAU_GIAO
-  LOP_1
-  LOP_2
-  LOP_3
-  LOP_4
-  LOP_5
-}
-
-Enum subject_type {
-  TIENG_VIET
-  TOAN
-}
-
-Enum grading_mode {
-  MANUAL
-  AI_ASSISTED
+Enum model_task {
+  SINGLE_CHAR
+  COMPOUND
+  PARAGRAPH
 }
 
 Enum invitation_status {
@@ -44,23 +29,13 @@ Enum join_request_status {
   REJECTED
 }
 
-Enum item_type {
-  LETTER
-  DIGIT
-  DIGRAPH
-  WORD
-  SENTENCE
-}
-
-Enum submission_source {
-  TOUCH
-  CAMERA
-}
-
-Enum model_task {
-  SINGLE_CHAR
-  COMPOUND
-  PARAGRAPH
+Enum grade_level {
+  MAU_GIAO
+  LOP_1
+  LOP_2
+  LOP_3
+  LOP_4
+  LOP_5
 }
 
 Enum notification_type {
@@ -73,122 +48,179 @@ Enum notification_type {
   HOMEWORK_GRADED
 }
 
+Enum subject_type {
+  TIENG_VIET
+  TOAN
+}
+
 Enum evaluation_rating {
   HOAN_THANH_TOT
   HOAN_THANH
   CAN_CO_GANG
 }
 
-// ============ NGƯỜI DÙNG ============
-Table users {
-  id bigint [pk, increment]
-  email varchar(255) [unique, not null]
-  password_hash varchar(255) [not null]
-  full_name varchar(100)
-  role user_role [not null, default: 'PARENT']
-  created_at datetime [default: `now()`]
+Enum grading_mode {
+  MANUAL
+  AI_ASSISTED
 }
 
-Table students {
-  id bigint [pk, increment]
-  parent_id bigint [not null, ref: > users.id]
+Enum submission_source {
+  TOUCH
+  CAMERA
+}
+
+Enum user_role {
+  PARENT
+  TEACHER
+  ADMIN
+}
+
+Enum item_type {
+  LETTER
+  DIGIT
+  DIGRAPH
+  WORD
+  SENTENCE
+}
+
+// ==================== Tai_khoan_va_ho_so ====================
+
+Table users [headercolor: #5D78C4] {
+  id bigint [pk, increment, not null]
+  email varchar(255) [not null]
+  password_hash varchar(255) [not null]
+  full_name varchar(100)
+  role user_role [not null, default: 'PARENT', note: 'Phân quyền ở Spring Security và service; FK users.id không tự kiểm tra role.']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (email) [name: 'uk_users_email', unique]
+  }
+
+  Note: 'Tài khoản đăng nhập dùng chung. ADMIN, TEACHER và PARENT là giá trị role, không phải ba bảng riêng.'
+}
+
+Table students [headercolor: #5D78C4] {
+  id bigint [pk, increment, not null]
+  parent_id bigint [not null, note: 'Chủ hồ sơ; backend chỉ chấp nhận PARENT.']
   nickname varchar(50) [not null]
   birth_year smallint
   grade_level grade_level [not null]
-  created_at datetime [default: `now()`]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (parent_id) [name: 'fk_students_parent']
+  }
+
+  Note: 'Hồ sơ bé; mỗi bé có đúng một tài khoản PARENT sở hữu. Trẻ không có tài khoản đăng nhập riêng.'
 }
 
-// ============ NỘI DUNG HỌC ============
-Table lessons {
-  id bigint [pk, increment]
+// ==================== Thu_vien_va_luyen_viet ====================
+
+Table lessons [headercolor: #EB886F] {
+  id bigint [pk, increment, not null]
   title varchar(200) [not null]
   grade_level grade_level [not null]
   sort_order int [default: 0]
+
+  Note: 'Thư viện bài học luyện viết do ADMIN quản lý; cấp học Mẫu giáo đến lớp 5.'
 }
 
-Table writing_items {
-  id bigint [pk, increment]
-  lesson_id bigint [ref: > lessons.id]
+Table writing_items [headercolor: #EB886F] {
+  id bigint [pk, increment, not null]
+  lesson_id bigint
   item_type item_type [not null]
-  text_value varchar(255) [not null, note: 'Chuẩn hóa NFC trước khi lưu. Câu dài nên để 255']
+  text_value varchar(255) [not null, note: 'Chuẩn hóa Unicode NFC; unique theo item_type và text_value trên toàn thư viện.']
   difficulty tinyint [default: 1]
-  template_json json [note: 'Mẫu chuẩn: {width, height, strokes: [[{x,y},...], ...]}. Với đoạn văn có thể để NULL']
+  template_json json [note: 'Mẫu nét do ADMIN vẽ: width, height, strokes. Không có mẫu thì NULL.']
   sort_order int [default: 0]
 
-  Note: 'LETTER, DIGIT dùng model SINGLE_CHAR; DIGRAPH dùng COMPOUND; WORD, SENTENCE dùng PARAGRAPH'
-
   indexes {
-    (item_type, text_value) [unique]
+    (lesson_id) [name: 'fk_writing_items_lesson']
+    (item_type, text_value) [name: 'uk_writing_items_type_text', unique]
   }
+
+  Note: 'Chữ, số, chữ ghép, từ hoặc câu. Một nội dung có thể chưa xếp bài (lesson_id NULL).'
 }
 
-// ============ MODEL AI ============
-Table ai_models {
-  id int [pk, increment]
+Table ai_models [headercolor: #EB886F] {
+  id int [pk, increment, not null]
   task model_task [not null]
   name varchar(100) [not null]
-  version varchar(30) [not null, note: 'VD: v1, v2']
-  model_path varchar(255) [note: 'Đường dẫn trong ai-service/models, VD: single_char/v1']
-  is_active boolean [default: true, note: 'Mỗi task chỉ nên có 1 bản đang active']
-  created_at datetime [default: `now()`]
+  version varchar(30) [not null]
+  model_path varchar(255)
+  is_active boolean [default: true, note: 'Mỗi task nên có một bản active; DB hiện không có unique có điều kiện để cưỡng chế.']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    (task, version) [unique]
+    (task, version) [name: 'uk_ai_models_task_version', unique]
   }
+
+  Note: 'Metadata phiên bản model VIẾT TAY. Trọng số là file ở ai-server; không lưu trong MySQL. PhoWhisper được ghi riêng trong reading_attempts.'
 }
 
-// ============ BÀI VIẾT + KẾT QUẢ AI ============
-Table submissions {
-  id bigint [pk, increment]
-  student_id bigint [not null, ref: > students.id]
-  item_id bigint [not null, ref: > writing_items.id]
-  model_id int [ref: > ai_models.id, note: 'Model đã xử lý bài này']
+Table submissions [headercolor: #EB886F] {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  item_id bigint [not null]
+  model_id int [note: 'Phiên bản model viết đã xử lý bài; khác model_name/model_sha256 của ASR.']
   source submission_source [not null]
   image_url varchar(500)
-  stroke_data json [note: 'Chỉ có khi TOUCH: các nét, mỗi điểm gồm x, y, t']
-
-  // Kết quả nhận dạng
+  stroke_data json [note: 'Nét cảm ứng x/y/t và kích thước khung; ảnh giấy không có thứ tự thời gian nét.']
   predicted_text varchar(500)
-  confidence decimal(5,4)
-  is_correct boolean [note: 'Chữ đơn/chữ ghép: predicted_text khớp item yêu cầu']
-  text_accuracy decimal(5,4) [note: 'Độ chính xác ký tự (1 - tỉ lệ lỗi). Chữ đơn: 1 hoặc 0; đoạn văn: dùng để chấm']
-  segments_json json [note: 'Chỉ đoạn văn: [{index, expected, predicted, confidence, score, bbox}] theo từng từ/chữ']
-
-  // Kết quả chấm điểm (0-100)
+  confidence decimal(5,4) [note: 'Độ tin cậy nhận dạng, không phải điểm đẹp chữ.']
+  is_correct boolean
+  text_accuracy decimal(5,4)
+  segments_json json [note: 'Kết quả theo từ/chữ khi nội dung có nhiều phần.']
   shape_score tinyint
   similarity_score tinyint
-  direction_score tinyint [note: 'NULL nếu CAMERA']
-  stroke_order_score tinyint [note: 'NULL nếu CAMERA']
-  total_score tinyint
+  direction_score tinyint [note: 'Phải NULL cho CAMERA; ba model online hiện chưa hỗ trợ nhận ảnh giấy.']
+  stroke_order_score tinyint [note: 'Phải NULL cho CAMERA hoặc khi không đủ cơ sở đánh giá.']
+  total_score tinyint [note: 'Thang 0–100 của bài viết; khác score 0–10 do giáo viên chấm.']
   stars tinyint
   feedback_text text
-
-  created_at datetime [default: `now()`]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    (student_id, item_id, created_at)
+    (item_id) [name: 'fk_submissions_item']
+    (model_id) [name: 'fk_submissions_model']
+    (student_id, item_id, created_at) [name: 'ix_submissions_student_item_created']
   }
+
+  Note: 'Bài luyện viết và kết quả nhận dạng thật. predicted_text/confidence là nhận dạng; text_accuracy là độ khớp nội dung; các tiêu chí hình học nullable là tham khảo.'
 }
 
-Table error_types {
-  id int [pk, increment]
-  code varchar(50) [unique, not null, note: 'VD: ROUND_TOO_OPEN, WRONG_START_POINT, STROKE_ORDER_WRONG, TOO_SMALL, WRONG_SPACING']
+Table error_types [headercolor: #EB886F] {
+  id int [pk, increment, not null]
+  code varchar(50) [not null]
   name_vi varchar(150) [not null]
   feedback_template_vi text [not null]
+
+  indexes {
+    (code) [name: 'uk_error_types_code', unique]
+  }
+
+  Note: 'Danh mục mã lỗi và mẫu phản hồi tiếng Việt; một loại lỗi có thể xuất hiện ở nhiều bài viết.'
 }
 
-Table submission_errors {
-  id bigint [pk, increment]
-  submission_id bigint [not null, ref: > submissions.id]
-  error_type_id int [not null, ref: > error_types.id]
-  segment_index tinyint [note: 'Chỉ đoạn văn: lỗi nằm ở chữ/từ thứ mấy']
+Table submission_errors [headercolor: #EB886F] {
+  id bigint [pk, increment, not null]
+  submission_id bigint [not null]
+  error_type_id int [not null]
+  segment_index tinyint
   stroke_index tinyint
+
+  indexes {
+    (submission_id) [name: 'fk_submission_errors_submission']
+    (error_type_id) [name: 'fk_submission_errors_type']
+  }
+
+  Note: 'Bảng nối bài viết và loại lỗi; thêm vị trí từ/nét nếu xác định được. Không unique cặp bài/lỗi vì một lỗi có thể lặp ở nhiều vị trí.'
 }
 
-// ============ TIẾN ĐỘ ============
-Table student_progress {
-  student_id bigint [not null, ref: > students.id]
-  item_id bigint [not null, ref: > writing_items.id]
+Table student_progress [headercolor: #EB886F] {
+  student_id bigint [not null]
+  item_id bigint [not null]
   attempts int [default: 0]
   best_score tinyint
   last_score tinyint
@@ -196,207 +228,270 @@ Table student_progress {
   last_attempt_at datetime
 
   indexes {
+    (item_id) [name: 'fk_progress_item']
     (student_id, item_id) [pk]
   }
+
+  Note: 'Một hàng cho mỗi cặp bé/nội dung luyện viết. Tiến độ tổng hợp từ các bài nộp đã lưu.'
 }
 
+// ==================== Ke_hoach_luyen_tap ====================
 
-// ============ MỤC TIÊU, KẾ HOẠCH, NHẬN XÉT & THÔNG BÁO (V4) ============
-Table student_goals {
-  student_id bigint [pk, ref: - students.id]
-  daily_target tinyint [not null, note: '1..30 bài/ngày']
-  updated_at datetime [default: `now()`]
+Table student_goals [headercolor: #67A886] {
+  student_id bigint [pk, not null]
+  daily_target tinyint [not null, note: 'Backend kiểm tra 1–30 bài/ngày.']
+  updated_at datetime [default: `CURRENT_TIMESTAMP`, note: 'MySQL có ON UPDATE CURRENT_TIMESTAMP.']
+
+  Note: 'Mỗi bé có tối đa một mục tiêu luyện viết hằng ngày; hàng chỉ tồn tại khi đã đặt mục tiêu.'
 }
 
-Table practice_plans {
-  id bigint [pk, increment]
-  student_id bigint [not null, ref: > students.id]
+Table practice_plans [headercolor: #67A886] {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
   title varchar(100) [not null]
   start_date date [not null]
   end_date date [not null]
-  created_at datetime [default: `now()`]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    (student_id, start_date, end_date)
+    (student_id, start_date, end_date) [name: 'ix_plans_student_dates']
   }
+
+  Note: 'Kế hoạch luyện viết theo khoảng ngày của một bé.'
 }
 
-Table practice_plan_items {
-  plan_id bigint [not null, ref: > practice_plans.id]
-  item_id bigint [not null, ref: > writing_items.id]
-  repetitions tinyint [not null, note: '1..10 lượt/ngày']
+Table practice_plan_items [headercolor: #67A886] {
+  plan_id bigint [not null]
+  item_id bigint [not null]
+  repetitions tinyint [not null, note: 'Backend kiểm tra 1–10 lượt/ngày.']
   sort_order int [default: 0]
 
   indexes {
+    (item_id) [name: 'fk_plan_items_item']
     (plan_id, item_id) [pk]
   }
+
+  Note: 'Bảng nối kế hoạch và nội dung: quan hệ nhiều-nhiều; có số lượt mỗi ngày và thứ tự.'
 }
 
-Table submission_comments {
-  id bigint [pk, increment]
-  submission_id bigint [not null, ref: > submissions.id]
-  author_id bigint [not null, ref: > users.id]
+// ==================== Nhan_xet_va_thong_bao ====================
+
+Table submission_comments [headercolor: #D2A14E] {
+  id bigint [pk, increment, not null]
+  submission_id bigint [not null]
+  author_id bigint [not null]
   content varchar(1000) [not null]
-  created_at datetime [default: `now()`]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    (submission_id, created_at)
+    (author_id) [name: 'fk_comments_author']
+    (submission_id, created_at) [name: 'ix_comments_submission']
   }
+
+  Note: 'Nhận xét bài viết; API hiện cho ADMIN tạo nhận xét, phụ huynh sở hữu bài được xem.'
 }
 
-Table notifications {
-  id bigint [pk, increment]
-  recipient_id bigint [not null, ref: > users.id]
+Table notifications [headercolor: #D2A14E] {
+  id bigint [pk, increment, not null]
+  recipient_id bigint [not null]
   type notification_type [not null]
-  submission_id bigint [ref: > submissions.id]
-  student_id bigint [ref: > students.id]
+  submission_id bigint
+  student_id bigint
   title varchar(150) [not null]
   message varchar(500) [not null]
-  read_at datetime [note: 'NULL = chưa đọc']
-  created_at datetime [default: `now()`]
+  read_at datetime [note: 'NULL nghĩa là chưa đọc.']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    (recipient_id, read_at, created_at)
+    (student_id) [name: 'fk_notifications_student']
+    (submission_id) [name: 'fk_notifications_submission']
+    (recipient_id, read_at, created_at) [name: 'ix_notifications_recipient']
   }
+
+  Note: 'Thông báo trong web gửi cho một tài khoản, có trạng thái đã đọc. student_id/submission_id có thể NULL. Không có FK trực tiếp tới lớp hoặc đợt chấm.'
 }
 
+// ==================== Lop_hoc_va_bai_tap ====================
 
-// ============ GIÁO VIÊN CHỦ NHIỆM, LỚP HỌC, BÀI TẬP VỀ NHÀ & SỔ ĐIỂM (V5 + V6) ============
-Table classrooms {
-  id bigint [pk, increment]
-  teacher_id bigint [not null, ref: > users.id]
+Table classrooms [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  teacher_id bigint [not null, note: 'Backend kiểm tra TEACHER sở hữu lớp.']
   name varchar(100) [not null]
   school_year varchar(30) [not null]
   grade_level grade_level [not null]
-  join_code varchar(16) [unique, not null]
-  created_at datetime [default: `now()`]
-}
-
-Table classroom_enrollments {
-  id bigint [pk, increment]
-  classroom_id bigint [not null, ref: > classrooms.id]
-  student_id bigint [ref: > students.id]
-  display_name varchar(80) [not null]
-  birth_year smallint
-  parent_name_note varchar(100) [note: 'V6: ghi chú tên phụ huynh riêng trong lớp']
-  parent_phone varchar(25) [note: 'V6: số điện thoại liên hệ phụ huynh trong lớp']
-  teacher_note varchar(500) [note: 'V6: ghi chú của giáo viên về học sinh']
-  joined_at datetime [default: `now()`]
+  join_code varchar(16) [not null]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
 
   indexes {
-    (classroom_id, student_id) [unique]
+    (teacher_id) [name: 'ix_classrooms_teacher']
+    (join_code) [name: 'uk_classrooms_join_code', unique]
   }
+
+  Note: 'Lớp học do một TEACHER phụ trách. Một giáo viên có nhiều lớp; vai trò được kiểm tra ở backend.'
 }
 
-Table review_batches {
-  id bigint [pk, increment]
-  classroom_id bigint [not null, ref: > classrooms.id]
+Table classroom_enrollments [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  classroom_id bigint [not null]
+  student_id bigint [note: 'Liên kết tùy chọn tới hồ sơ của PARENT; không chuyển quyền sở hữu bé.']
+  display_name varchar(80) [not null]
+  birth_year smallint
+  parent_name_note varchar(100)
+  parent_phone varchar(30)
+  teacher_note varchar(300)
+  joined_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (student_id) [name: 'ix_enrollments_student']
+    (classroom_id, student_id) [name: 'uk_classroom_student', unique]
+  }
+
+  Note: 'Bảng ghi danh nối lớp và bé; lưu tên/ghi chú riêng trong lớp. student_id có thể NULL để giữ sổ lớp khi không còn liên kết hồ sơ.'
+}
+
+Table review_batches [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  classroom_id bigint [not null]
   title varchar(150) [not null]
-  subject subject_type [not null, default: 'TIENG_VIET', note: 'V6: TIENG_VIET hoặc TOAN']
-  description varchar(2000) [note: 'V6: nội dung đề bài tập về nhà']
+  subject subject_type [not null, default: 'TIENG_VIET']
+  is_homework boolean [not null, default: false]
   batch_date date [not null]
-  due_at datetime [note: 'V6: hạn nộp bài tập']
-  required_pages tinyint [not null, default: 1, note: 'V6: số trang ảnh yêu cầu (1..10)']
-  is_homework boolean [not null, default: false, note: 'V6: phân biệt bài tập về nhà và đợt chấm tại lớp']
   notes varchar(500)
-  created_at datetime [default: `now()`]
+  description text
+  due_at datetime
+  required_pages tinyint [not null, default: 1, note: 'Backend kiểm tra 1–10 trang.']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (classroom_id, batch_date) [name: 'ix_batches_classroom_date']
+  }
+
+  Note: 'Đợt chấm hoặc bài tập về nhà của một lớp. is_homework phân biệt hai luồng; hỗ trợ môn Toán và Tiếng Việt.'
 }
 
-Table student_evaluations {
-  id bigint [pk, increment]
-  batch_id bigint [not null, ref: > review_batches.id]
-  enrollment_id bigint [not null, ref: > classroom_enrollments.id]
-  score decimal(4,2) [note: 'V6: điểm số 0.00..10.00']
+Table student_evaluations [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  batch_id bigint [not null]
+  enrollment_id bigint [not null]
   rating evaluation_rating
+  score decimal(4,2) [note: 'Điểm giáo viên 0.00–10.00, không gộp với total_score bài viết.']
   grading_mode grading_mode [not null, default: 'MANUAL']
   teacher_comment varchar(1000)
   needs_attention boolean [not null, default: false]
-  image_url varchar(500) [note: 'Chờ tích hợp model chụp vở V5+Kids']
-  ai_metrics_json json [note: 'Chờ tích hợp model chụp vở V5+Kids']
-  submitted_at datetime [note: 'V6: thời điểm phụ huynh nộp ảnh bài tập']
-  graded_at datetime [note: 'V6: thời điểm giáo viên chấm']
-  scheduled_send_at datetime [note: 'V6: hẹn giờ tự động gửi điểm cho phụ huynh']
+  image_url varchar(500)
+  ai_metrics_json json [note: 'Dành cho tích hợp chấm ảnh; chưa có kết quả tự sinh.']
+  submitted_at datetime
   sent_to_parent_at datetime
-  updated_at datetime [default: `now()`]
+  scheduled_send_at datetime
+  updated_at datetime [default: `CURRENT_TIMESTAMP`, note: 'MySQL có ON UPDATE CURRENT_TIMESTAMP.']
 
   indexes {
-    (batch_id, enrollment_id) [unique]
+    (enrollment_id) [name: 'fk_evaluations_enrollment']
+    (sent_to_parent_at, scheduled_send_at) [name: 'ix_evaluations_scheduled_send']
+    (batch_id, enrollment_id) [name: 'uk_batch_enrollment', unique]
   }
+
+  Note: 'Một đánh giá cho mỗi cặp đợt chấm/ghi danh; điểm thủ công 0–10, xếp loại, nhận xét và hẹn gửi. Cột AI có sẵn, không khẳng định đã nối model chấm ảnh.'
 }
 
-Table classroom_invitations {
-  id bigint [pk, increment]
-  classroom_id bigint [not null, ref: > classrooms.id]
-  enrollment_id bigint [ref: > classroom_enrollments.id]
-  invited_email varchar(255) [not null]
-  invited_user_id bigint [ref: > users.id]
+Table homework_submission_pages [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  evaluation_id bigint [not null]
+  page_number tinyint [not null]
+  storage_path varchar(500) [not null, note: 'Đường dẫn file local, chỉ phục vụ qua API có kiểm tra JWT và quyền.']
+  original_filename varchar(255) [not null]
+  content_type varchar(100) [not null]
+  file_size bigint [not null]
+  uploaded_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (evaluation_id, page_number) [name: 'ix_hw_pages_eval']
+  }
+
+  Note: 'Các trang ảnh vở thuộc một đánh giá. File nằm trên đĩa, DB lưu đường dẫn/MIME/kích thước. Index evaluation_id/page_number hiện KHÔNG unique.'
+}
+
+Table classroom_invitations [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  classroom_id bigint [not null]
+  parent_email varchar(255) [not null, note: 'Không tạo Ref tới users.email: database không có khóa ngoại này.']
+  invited_by bigint [not null]
   status invitation_status [not null, default: 'PENDING']
-  created_at datetime [default: `now()`]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
   responded_at datetime
+
+  indexes {
+    (invited_by) [name: 'fk_invitations_inviter']
+    (classroom_id, status) [name: 'ix_invitations_classroom']
+    (parent_email, status) [name: 'ix_invitations_email_status']
+  }
+
+  Note: 'Lời mời phụ huynh theo email; invited_by là người gửi. parent_email chỉ là chuỗi, không phải FK users.email và có thể chưa có tài khoản.'
 }
 
-Table classroom_join_requests {
-  id bigint [pk, increment]
-  classroom_id bigint [not null, ref: > classrooms.id]
-  student_id bigint [not null, ref: > students.id]
-  parent_id bigint [not null, ref: > users.id]
+Table classroom_join_requests [headercolor: #9975BA] {
+  id bigint [pk, increment, not null]
+  classroom_id bigint [not null]
+  parent_id bigint [not null]
+  student_id bigint [not null]
   message varchar(300)
   status join_request_status [not null, default: 'PENDING']
-  created_at datetime [default: `now()`]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
   reviewed_at datetime
-}
-
-Table homework_submission_pages {
-  id bigint [pk, increment]
-  evaluation_id bigint [not null, ref: > student_evaluations.id]
-  page_number tinyint [not null]
-  image_path varchar(500) [not null]
-  original_filename varchar(255)
-  uploaded_at datetime [default: `now()`]
 
   indexes {
-    (evaluation_id, page_number) [unique]
+    (student_id) [name: 'fk_join_req_student']
+    (classroom_id, status) [name: 'ix_join_req_classroom_status']
+    (parent_id, status) [name: 'ix_join_req_parent']
   }
+
+  Note: 'Yêu cầu một PARENT cho bé vào lớp; backend xác minh bé thuộc phụ huynh trước khi gửi/duyệt.'
 }
 
-// ============ LUYỆN ĐỌC & TRÒ CHƠI (V8) ============
-// Học liệu có ID ổn định tại backend/src/main/resources/reading/catalog.json.
-// Không dùng submissions/student_progress viết tay để ghi kết quả đọc.
-// Các FK V8 tới students có ON DELETE CASCADE; xóa hồ sơ qua PARENT vẫn chặn khi có lịch sử.
-Table reading_attempts {
-  id bigint [pk, increment]
-  student_id bigint [not null, ref: > students.id]
-  request_id char(36) [not null]
-  payload_sha256 char(64) [not null]
-  item_id varchar(80) [not null]
-  lesson_id varchar(80) [not null]
+// ==================== Hoc_doc_va_tro_choi ====================
+
+Table reading_attempts [headercolor: #53A5BD] {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  request_id char(36) [not null, note: 'UUID chống gửi bài lặp, unique trong phạm vi một bé.']
+  payload_sha256 char(64) [not null, note: 'Phát hiện cùng request_id nhưng payload khác.']
+  item_id varchar(80) [not null, note: 'Mã nội dung ở reading/catalog.json; không phải writing_items.id.']
+  lesson_id varchar(80) [not null, note: 'Mã nhóm bài ở reading/catalog.json; không phải lessons.id.']
   expected_text varchar(255) [not null]
   transcript text [not null]
-  comparison_json json [not null, note: 'Đối chiếu văn bản giữ dấu, không phải chấm phát âm']
+  comparison_json json [not null, note: 'Đối chiếu văn bản giữ dấu; không phải chấm âm vị/phát âm chuẩn.']
   is_matched boolean [not null]
-  duration_seconds double [not null]
+  duration_seconds double [not null, note: 'Thời lượng audio; không phải tổng thời gian học đang hoạt động.']
   processing_time_ms double [not null]
   model_name varchar(128) [not null]
-  model_sha256 char(64) [not null]
+  model_sha256 char(64) [not null, note: 'Định danh checkpoint PhoWhisper thực sự dùng, không có FK ai_models.']
   created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+
   indexes {
-    (student_id, request_id) [unique]
-    (student_id, created_at, id)
+    (student_id, created_at, id) [name: 'ix_reading_attempt_history']
+    (student_id, request_id) [name: 'uk_reading_attempt_request', unique]
   }
+
+  Note: 'Kết quả ASR và đối chiếu nội dung đọc. Học liệu nằm trong reading/catalog.json; item_id/lesson_id là mã chuỗi, không nối tới writing_items/lessons.'
 }
 
-Table reading_progress {
-  student_id bigint [not null, ref: > students.id]
-  item_id varchar(80) [not null]
+Table reading_progress [headercolor: #53A5BD] {
+  student_id bigint [not null]
+  item_id varchar(80) [not null, note: 'Mã học liệu JSON, không có FK nội dung trong MySQL.']
   attempts int [not null, default: 0]
   matched_attempts int [not null, default: 0]
   last_attempt_at datetime(6) [not null]
-  indexes { (student_id, item_id) [pk] }
+
+  indexes {
+    (student_id, item_id) [pk]
+  }
+
+  Note: 'Tiến độ đọc theo bé và mã học liệu JSON, độc lập student_progress của luyện viết.'
 }
 
-Table reading_game_sessions {
-  id char(36) [pk]
-  student_id bigint [not null, ref: > students.id]
+Table reading_game_sessions [headercolor: #53A5BD] {
+  id char(36) [pk, not null]
+  student_id bigint [not null]
   game_type varchar(30) [not null]
   difficulty tinyint [not null]
   plan_json json [not null]
@@ -406,105 +501,237 @@ Table reading_game_sessions {
   xp int [not null, default: 0]
   started_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
   completed_at datetime(6)
-  indexes { (student_id, started_at) }
+
+  indexes {
+    (student_id, started_at) [name: 'ix_reading_games_student']
+  }
+
+  Note: 'Phiên trò chơi đọc: server giữ kế hoạch, đáp án và phần thưởng; thuộc một bé.'
 }
 
-Table reading_game_answers {
-  id bigint [pk, increment]
-  session_id char(36) [not null, ref: > reading_game_sessions.id]
+Table reading_game_answers [headercolor: #53A5BD] {
+  id bigint [pk, increment, not null]
+  session_id char(36) [not null]
   question_index tinyint [not null]
   request_id char(36) [not null]
   payload_sha256 char(64) [not null]
   is_correct boolean [not null]
-  reading_attempt_id bigint [unique, ref: > reading_attempts.id]
+  reading_attempt_id bigint [note: 'Nullable và unique: attempt đọc có thể chưa dùng trong trò chơi; một câu trả lời có thể không cần audio.']
   created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+
   indexes {
-    (session_id, question_index) [unique]
-    (session_id, request_id) [unique]
+    (session_id, question_index) [name: 'uk_reading_game_question', unique]
+    (session_id, request_id) [name: 'uk_reading_game_request', unique]
+    (reading_attempt_id) [name: 'uk_reading_game_voice_attempt', unique]
   }
+
+  Note: 'Câu trả lời của phiên trò chơi. Chỉ trò dùng giọng đọc mới liên kết reading_attempt_id; mỗi attempt được dùng tối đa một lần.'
 }
 
-// V9: Ước lượng thời gian học đang hoạt động từ heartbeat bằng đồng hồ server.
-// Không nhận số giây từ client, không dùng thời gian để cộng phần thưởng.
-Table reading_activity_sessions {
-  id char(36) [pk]
-  student_id bigint [not null, ref: > students.id]
+Table reading_activity_sessions [headercolor: #53A5BD] {
+  id char(36) [pk, not null]
+  student_id bigint [not null]
   started_at datetime(6) [not null]
   last_seen_at datetime(6) [not null]
-  credited_until_at datetime(6) [note: 'Mốc chống cộng trùng giữa các tab']
+  credited_until_at datetime(6)
   ended_at datetime(6)
   total_seconds double [not null, default: 0]
-  indexes { (student_id, started_at) }
+
+  indexes {
+    (student_id, started_at) [name: 'ix_reading_activity_student']
+  }
+
+  Note: 'Phiên đo thời gian hoạt động bằng heartbeat server; khác thời lượng bản ghi âm, không phải phép đo mức tập trung.'
 }
 
-// ============ HỌC SỐ VÀ TIẾNG VIỆT MỞ RỘNG (V10/V11) ============
-// Các FK students/session có ON DELETE CASCADE trong migration.
-Table learning_preferences {
-  student_id bigint [pk, ref: > students.id]
-  age_band varchar(3) [not null, default: '3-4', note: '3-4, 5-6 hoặc 6-7; không suy đoán tuổi']
+// ==================== Hoc_so_va_mo_rong ====================
+
+Table learning_preferences [headercolor: #BA7C9F] {
+  student_id bigint [pk, not null]
+  age_band varchar(3) [not null, default: '3-4', note: 'Các giá trị hiện dùng: 3-4, 5-6, 6-7; cột thật là VARCHAR(3).']
   difficulty tinyint [not null, default: 1]
-  daily_minutes tinyint [not null, default: 10]
+  daily_minutes tinyint [not null, default: 10, note: 'Mục tiêu phút học mở rộng; khác daily_target của luyện viết.']
   updated_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+
+  Note: 'Mỗi bé có tối đa một cấu hình học số/học mở rộng. Nhóm tuổi do phụ huynh chọn, không suy đoán.'
 }
 
-Table learning_sessions {
-  id char(36) [pk]
-  student_id bigint [not null, ref: > students.id]
+Table learning_sessions [headercolor: #BA7C9F] {
+  id char(36) [pk, not null]
+  student_id bigint [not null]
   request_id char(36) [not null]
   payload_sha256 char(64) [not null]
-  domain varchar(20) [not null, note: 'NUMBERS / VIETNAMESE']
+  domain varchar(20) [not null, note: 'NUMBERS hoặc VIETNAMESE; giá trị được service kiểm tra.']
   activity_type varchar(40) [not null]
   age_band varchar(3) [not null]
   difficulty tinyint [not null]
-  plan_json json [not null, note: 'Câu hỏi và đáp án server; DTO không trả đáp án riêng']
-  state_json json [note: 'Trạng thái thẻ nhớ do server quản lý']
-  daily_date date
+  plan_json json [not null, note: 'Câu hỏi và đáp án server, không trả đáp án riêng cho client.']
+  state_json json [note: 'Trạng thái tương tác do server quản lý.']
+  daily_date date [note: 'Chỉ cho thử thách ngày; unique student_id/domain/daily_date vẫn cho phép nhiều hàng NULL.']
   answered tinyint [not null, default: 0]
   correct tinyint [not null, default: 0]
   stars tinyint [not null, default: 0]
   xp int [not null, default: 0]
   started_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
   completed_at datetime(6)
+
   indexes {
-    (student_id, request_id) [unique]
-    (student_id, domain, daily_date) [unique]
-    (student_id, started_at, id)
+    (student_id, started_at, id) [name: 'ix_learning_history']
+    (student_id, domain, daily_date) [name: 'uk_learning_daily', unique]
+    (student_id, request_id) [name: 'uk_learning_session_request', unique]
   }
+
+  Note: 'Phiên học số hoặc Tiếng Việt nâng cao; domain/loại hoạt động là VARCHAR được backend kiểm tra, không phải ENUM của MySQL.'
 }
 
-Table learning_answers {
-  id bigint [pk, increment]
-  session_id char(36) [not null, ref: > learning_sessions.id]
+Table learning_answers [headercolor: #BA7C9F] {
+  id bigint [pk, increment, not null]
+  session_id char(36) [not null]
   question_index tinyint [not null]
   request_id char(36) [not null]
   payload_sha256 char(64) [not null]
-  item_key varchar(100) [not null]
+  item_key varchar(100) [not null, note: 'Mã logic của câu hỏi/nội dung; không có FK tới thư viện viết.']
   answer_json json [not null]
   is_correct boolean [not null]
   created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+
   indexes {
-    (session_id, request_id) [unique]
-    (session_id, question_index) [unique]
+    (session_id, question_index) [name: 'uk_learning_answer_question', unique]
+    (session_id, request_id) [name: 'uk_learning_answer_request', unique]
   }
+
+  Note: 'Câu trả lời đã được server đối chiếu của một phiên học mở rộng.'
 }
 
-Table learning_progress {
-  student_id bigint [not null, ref: > students.id]
+Table learning_progress [headercolor: #BA7C9F] {
+  student_id bigint [not null]
   domain varchar(20) [not null]
   item_key varchar(100) [not null]
   attempts int [not null, default: 0]
   correct_attempts int [not null, default: 0]
   last_attempt_at datetime(6) [not null]
-  indexes { (student_id, domain, item_key) [pk] }
+
+  indexes {
+    (student_id, domain, item_key) [pk]
+  }
+
+  Note: 'Tiến độ tổng hợp theo bé, lĩnh vực và mã nội dung; item_key là mã nghiệp vụ, không phải FK writing_items.'
 }
 
-Table learning_memory_moves {
-  id bigint [pk, increment]
-  session_id char(36) [not null, ref: > learning_sessions.id]
+Table learning_memory_moves [headercolor: #BA7C9F] {
+  id bigint [pk, increment, not null]
+  session_id char(36) [not null]
   question_index tinyint [not null]
   request_id char(36) [not null]
   payload_sha256 char(64) [not null]
   card_id varchar(80) [not null]
   created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
-  indexes { (session_id, request_id) [unique] }
+
+  indexes {
+    (session_id, request_id) [name: 'uk_learning_memory_request', unique]
+  }
+
+  Note: 'Lịch sử lật thẻ trò ghi nhớ âm thanh để chống xử lý lặp; không phải bảng điểm AI.'
+}
+
+// ==================== KHÓA NGOẠI THẬT ====================
+// Dấu >: nhiều-một. Dấu -: một-một theo khóa unique/PK của phía con.
+// Nullability ở cột cho biết liên kết tùy chọn; không bắt buộc phía cha có hàng con.
+// Trong Ref một-một dạng này, cột ở BÊN PHẢI là FK.
+// NO ACTION trong MySQL/InnoDB chặn xóa khi còn phụ thuộc; service có thể dọn trong transaction.
+
+Ref fk_enrollments_classroom: classroom_enrollments.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_enrollments_student: classroom_enrollments.student_id > students.id [delete: no action, update: no action]
+Ref fk_invitations_classroom: classroom_invitations.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_invitations_inviter: classroom_invitations.invited_by > users.id [delete: no action, update: no action]
+Ref fk_join_req_classroom: classroom_join_requests.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_join_req_parent: classroom_join_requests.parent_id > users.id [delete: no action, update: no action]
+Ref fk_join_req_student: classroom_join_requests.student_id > students.id [delete: no action, update: no action]
+Ref fk_classrooms_teacher: classrooms.teacher_id > users.id [delete: no action, update: no action]
+Ref fk_hw_pages_eval: homework_submission_pages.evaluation_id > student_evaluations.id [delete: no action, update: no action]
+Ref fk_learning_answer_session: learning_answers.session_id > learning_sessions.id [delete: cascade, update: no action]
+Ref fk_learning_memory_session: learning_memory_moves.session_id > learning_sessions.id [delete: cascade, update: no action]
+Ref fk_learning_prefs_student: students.id - learning_preferences.student_id [delete: cascade, update: no action]
+Ref fk_learning_progress_student: learning_progress.student_id > students.id [delete: cascade, update: no action]
+Ref fk_learning_session_student: learning_sessions.student_id > students.id [delete: cascade, update: no action]
+Ref fk_notifications_recipient: notifications.recipient_id > users.id [delete: no action, update: no action]
+Ref fk_notifications_student: notifications.student_id > students.id [delete: no action, update: no action]
+Ref fk_notifications_submission: notifications.submission_id > submissions.id [delete: no action, update: no action]
+Ref fk_plan_items_item: practice_plan_items.item_id > writing_items.id [delete: no action, update: no action]
+Ref fk_plan_items_plan: practice_plan_items.plan_id > practice_plans.id [delete: no action, update: no action]
+Ref fk_plans_student: practice_plans.student_id > students.id [delete: no action, update: no action]
+Ref fk_reading_activity_student: reading_activity_sessions.student_id > students.id [delete: cascade, update: no action]
+Ref fk_reading_attempt_student: reading_attempts.student_id > students.id [delete: cascade, update: no action]
+Ref fk_reading_answer_attempt: reading_attempts.id - reading_game_answers.reading_attempt_id [delete: cascade, update: no action]
+Ref fk_reading_answer_session: reading_game_answers.session_id > reading_game_sessions.id [delete: cascade, update: no action]
+Ref fk_reading_game_student: reading_game_sessions.student_id > students.id [delete: cascade, update: no action]
+Ref fk_reading_progress_student: reading_progress.student_id > students.id [delete: cascade, update: no action]
+Ref fk_batches_classroom: review_batches.classroom_id > classrooms.id [delete: no action, update: no action]
+Ref fk_evaluations_batch: student_evaluations.batch_id > review_batches.id [delete: no action, update: no action]
+Ref fk_evaluations_enrollment: student_evaluations.enrollment_id > classroom_enrollments.id [delete: no action, update: no action]
+Ref fk_goals_student: students.id - student_goals.student_id [delete: no action, update: no action]
+Ref fk_progress_item: student_progress.item_id > writing_items.id [delete: no action, update: no action]
+Ref fk_progress_student: student_progress.student_id > students.id [delete: no action, update: no action]
+Ref fk_students_parent: students.parent_id > users.id [delete: no action, update: no action]
+Ref fk_comments_author: submission_comments.author_id > users.id [delete: no action, update: no action]
+Ref fk_comments_submission: submission_comments.submission_id > submissions.id [delete: no action, update: no action]
+Ref fk_submission_errors_submission: submission_errors.submission_id > submissions.id [delete: no action, update: no action]
+Ref fk_submission_errors_type: submission_errors.error_type_id > error_types.id [delete: no action, update: no action]
+Ref fk_submissions_item: submissions.item_id > writing_items.id [delete: no action, update: no action]
+Ref fk_submissions_model: submissions.model_id > ai_models.id [delete: no action, update: no action]
+Ref fk_submissions_student: submissions.student_id > students.id [delete: no action, update: no action]
+Ref fk_writing_items_lesson: writing_items.lesson_id > lessons.id [delete: no action, update: no action]
+
+// ==================== NHÓM BẢNG TRÊN DIAGRAM ====================
+
+TableGroup Tai_khoan_va_ho_so {
+  users
+  students
+}
+
+TableGroup Thu_vien_va_luyen_viet {
+  lessons
+  writing_items
+  ai_models
+  submissions
+  error_types
+  submission_errors
+  student_progress
+}
+
+TableGroup Ke_hoach_luyen_tap {
+  student_goals
+  practice_plans
+  practice_plan_items
+}
+
+TableGroup Nhan_xet_va_thong_bao {
+  submission_comments
+  notifications
+}
+
+TableGroup Lop_hoc_va_bai_tap {
+  classrooms
+  classroom_enrollments
+  review_batches
+  student_evaluations
+  homework_submission_pages
+  classroom_invitations
+  classroom_join_requests
+}
+
+TableGroup Hoc_doc_va_tro_choi {
+  reading_attempts
+  reading_progress
+  reading_game_sessions
+  reading_game_answers
+  reading_activity_sessions
+}
+
+TableGroup Hoc_so_va_mo_rong {
+  learning_preferences
+  learning_sessions
+  learning_answers
+  learning_progress
+  learning_memory_moves
 }

@@ -1,20 +1,400 @@
 [
- {"itemId":"word-ba","onset":"b","rhyme":"a","parts":["bờ","a","ba"]},
- {"itemId":"word-me","onset":"m","rhyme":"e","parts":["mờ","e","me","nặng","mẹ"]},
- {"itemId":"word-be","onset":"b","rhyme":"e","parts":["bờ","e","be","sắc","bé"]},
- {"itemId":"word-nha","onset":"nh","rhyme":"a","parts":["nhờ","a","nha","huyền","nhà"]},
- {"itemId":"animal-cat","onset":"m","rhyme":"eo","parts":["mờ","eo","meo","huyền","mèo"]},
- {"itemId":"animal-dog","onset":"ch","rhyme":"o","parts":["chờ","o","cho","sắc","chó"]},
- {"itemId":"animal-chicken","onset":"g","rhyme":"a","parts":["gờ","a","ga","huyền","gà"]},
- {"itemId":"animal-duck","onset":"v","rhyme":"it","parts":["vờ","it","vit","nặng","vịt"]},
- {"itemId":"animal-cow","onset":"b","rhyme":"o","parts":["bờ","o","bo","huyền","bò"]},
- {"itemId":"animal-fish","onset":"c","rhyme":"a","parts":["cờ","a","ca","sắc","cá"]},
- {"itemId":"animal-shrimp","onset":"t","rhyme":"ôm","parts":["tờ","ôm","tôm"]},
- {"itemId":"animal-crab","onset":"c","rhyme":"ua","parts":["cờ","ua","cua"]},
- {"itemId":"animal-elephant","onset":"v","rhyme":"oi","parts":["vờ","oi","voi"]},
- {"itemId":"animal-bee","onset":"","rhyme":"ong","parts":["ong"]},
- {"itemId":"fruit-orange","onset":"c","rhyme":"am","parts":["cờ","am","cam"]},
- {"itemId":"fruit-grape","onset":"nh","rhyme":"o","parts":["nhờ","o","nho"]},
- {"itemId":"plant-leaf","onset":"l","rhyme":"a","parts":["lờ","a","la","sắc","lá"]},
- {"itemId":"object-pen","onset":"b","rhyme":"ut","parts":["bờ","ut","but","sắc","bút"]}
+  {
+    "itemId": "word-ba",
+    "onset": "b",
+    "rhyme": "a",
+    "parts": [
+      "bờ",
+      "a",
+      "ba"
+    ],
+    "initialName": "bờ",
+    "tone": "ngang",
+    "rhymeName": "a",
+    "baseSyllable": "ba",
+    "completeWord": "ba",
+    "spellingSequence": [
+      "bờ",
+      "a",
+      "ba"
+    ]
+  },
+  {
+    "itemId": "word-me",
+    "onset": "m",
+    "rhyme": "e",
+    "parts": [
+      "mờ",
+      "e",
+      "me",
+      "nặng",
+      "mẹ"
+    ],
+    "initialName": "mờ",
+    "tone": "nặng",
+    "rhymeName": "e",
+    "baseSyllable": "me",
+    "completeWord": "mẹ",
+    "spellingSequence": [
+      "mờ",
+      "e",
+      "me",
+      "nặng",
+      "mẹ"
+    ]
+  },
+  {
+    "itemId": "word-be",
+    "onset": "b",
+    "rhyme": "e",
+    "parts": [
+      "bờ",
+      "e",
+      "be",
+      "sắc",
+      "bé"
+    ],
+    "initialName": "bờ",
+    "tone": "sắc",
+    "rhymeName": "e",
+    "baseSyllable": "be",
+    "completeWord": "bé",
+    "spellingSequence": [
+      "bờ",
+      "e",
+      "be",
+      "sắc",
+      "bé"
+    ]
+  },
+  {
+    "itemId": "word-nha",
+    "onset": "nh",
+    "rhyme": "a",
+    "parts": [
+      "nhờ",
+      "a",
+      "nha",
+      "huyền",
+      "nhà"
+    ],
+    "initialName": "nhờ",
+    "tone": "huyền",
+    "rhymeName": "a",
+    "baseSyllable": "nha",
+    "completeWord": "nhà",
+    "spellingSequence": [
+      "nhờ",
+      "a",
+      "nha",
+      "huyền",
+      "nhà"
+    ]
+  },
+  {
+    "itemId": "animal-cat",
+    "onset": "m",
+    "rhyme": "eo",
+    "parts": [
+      "mờ",
+      "eo",
+      "meo",
+      "huyền",
+      "mèo"
+    ],
+    "initialName": "mờ",
+    "tone": "huyền",
+    "rhymeName": "eo",
+    "baseSyllable": "meo",
+    "completeWord": "mèo",
+    "spellingSequence": [
+      "mờ",
+      "eo",
+      "meo",
+      "huyền",
+      "mèo"
+    ]
+  },
+  {
+    "itemId": "animal-dog",
+    "onset": "ch",
+    "rhyme": "o",
+    "parts": [
+      "chờ",
+      "o",
+      "cho",
+      "sắc",
+      "chó"
+    ],
+    "initialName": "chờ",
+    "tone": "sắc",
+    "rhymeName": "o",
+    "baseSyllable": "cho",
+    "completeWord": "chó",
+    "spellingSequence": [
+      "chờ",
+      "o",
+      "cho",
+      "sắc",
+      "chó"
+    ]
+  },
+  {
+    "itemId": "animal-chicken",
+    "onset": "g",
+    "rhyme": "a",
+    "parts": [
+      "gờ",
+      "a",
+      "ga",
+      "huyền",
+      "gà"
+    ],
+    "initialName": "gờ",
+    "tone": "huyền",
+    "rhymeName": "a",
+    "baseSyllable": "ga",
+    "completeWord": "gà",
+    "spellingSequence": [
+      "gờ",
+      "a",
+      "ga",
+      "huyền",
+      "gà"
+    ]
+  },
+  {
+    "itemId": "animal-duck",
+    "onset": "v",
+    "rhyme": "it",
+    "parts": [
+      "vờ",
+      "it",
+      "vit",
+      "nặng",
+      "vịt"
+    ],
+    "initialName": "vờ",
+    "tone": "nặng",
+    "rhymeName": "ít",
+    "baseSyllable": null,
+    "completeWord": "vịt",
+    "spellingSequence": [
+      "vờ",
+      "ít",
+      "nặng",
+      "vịt"
+    ]
+  },
+  {
+    "itemId": "animal-cow",
+    "onset": "b",
+    "rhyme": "o",
+    "parts": [
+      "bờ",
+      "o",
+      "bo",
+      "huyền",
+      "bò"
+    ],
+    "initialName": "bờ",
+    "tone": "huyền",
+    "rhymeName": "o",
+    "baseSyllable": "bo",
+    "completeWord": "bò",
+    "spellingSequence": [
+      "bờ",
+      "o",
+      "bo",
+      "huyền",
+      "bò"
+    ]
+  },
+  {
+    "itemId": "animal-fish",
+    "onset": "c",
+    "rhyme": "a",
+    "parts": [
+      "cờ",
+      "a",
+      "ca",
+      "sắc",
+      "cá"
+    ],
+    "initialName": "cờ",
+    "tone": "sắc",
+    "rhymeName": "a",
+    "baseSyllable": "ca",
+    "completeWord": "cá",
+    "spellingSequence": [
+      "cờ",
+      "a",
+      "ca",
+      "sắc",
+      "cá"
+    ]
+  },
+  {
+    "itemId": "animal-shrimp",
+    "onset": "t",
+    "rhyme": "ôm",
+    "parts": [
+      "tờ",
+      "ôm",
+      "tôm"
+    ],
+    "initialName": "tờ",
+    "tone": "ngang",
+    "rhymeName": "ôm",
+    "baseSyllable": "tôm",
+    "completeWord": "tôm",
+    "spellingSequence": [
+      "tờ",
+      "ôm",
+      "tôm"
+    ]
+  },
+  {
+    "itemId": "animal-crab",
+    "onset": "c",
+    "rhyme": "ua",
+    "parts": [
+      "cờ",
+      "ua",
+      "cua"
+    ],
+    "initialName": "cờ",
+    "tone": "ngang",
+    "rhymeName": "ua",
+    "baseSyllable": "cua",
+    "completeWord": "cua",
+    "spellingSequence": [
+      "cờ",
+      "ua",
+      "cua"
+    ]
+  },
+  {
+    "itemId": "animal-elephant",
+    "onset": "v",
+    "rhyme": "oi",
+    "parts": [
+      "vờ",
+      "oi",
+      "voi"
+    ],
+    "initialName": "vờ",
+    "tone": "ngang",
+    "rhymeName": "oi",
+    "baseSyllable": "voi",
+    "completeWord": "voi",
+    "spellingSequence": [
+      "vờ",
+      "oi",
+      "voi"
+    ]
+  },
+  {
+    "itemId": "animal-bee",
+    "onset": "",
+    "rhyme": "ong",
+    "parts": [
+      "ong"
+    ],
+    "initialName": "",
+    "tone": "ngang",
+    "rhymeName": "ong",
+    "baseSyllable": "ong",
+    "completeWord": "ong",
+    "spellingSequence": [
+      "ong"
+    ]
+  },
+  {
+    "itemId": "fruit-orange",
+    "onset": "c",
+    "rhyme": "am",
+    "parts": [
+      "cờ",
+      "am",
+      "cam"
+    ],
+    "initialName": "cờ",
+    "tone": "ngang",
+    "rhymeName": "am",
+    "baseSyllable": "cam",
+    "completeWord": "cam",
+    "spellingSequence": [
+      "cờ",
+      "am",
+      "cam"
+    ]
+  },
+  {
+    "itemId": "fruit-grape",
+    "onset": "nh",
+    "rhyme": "o",
+    "parts": [
+      "nhờ",
+      "o",
+      "nho"
+    ],
+    "initialName": "nhờ",
+    "tone": "ngang",
+    "rhymeName": "o",
+    "baseSyllable": "nho",
+    "completeWord": "nho",
+    "spellingSequence": [
+      "nhờ",
+      "o",
+      "nho"
+    ]
+  },
+  {
+    "itemId": "plant-leaf",
+    "onset": "l",
+    "rhyme": "a",
+    "parts": [
+      "lờ",
+      "a",
+      "la",
+      "sắc",
+      "lá"
+    ],
+    "initialName": "lờ",
+    "tone": "sắc",
+    "rhymeName": "a",
+    "baseSyllable": "la",
+    "completeWord": "lá",
+    "spellingSequence": [
+      "lờ",
+      "a",
+      "la",
+      "sắc",
+      "lá"
+    ]
+  },
+  {
+    "itemId": "object-pen",
+    "onset": "b",
+    "rhyme": "ut",
+    "parts": [
+      "bờ",
+      "ut",
+      "but",
+      "sắc",
+      "bút"
+    ],
+    "initialName": "bờ",
+    "tone": "sắc",
+    "rhymeName": "út",
+    "baseSyllable": null,
+    "completeWord": "bút",
+    "spellingSequence": [
+      "bờ",
+      "út",
+      "sắc",
+      "bút"
+    ]
+  }
 ]

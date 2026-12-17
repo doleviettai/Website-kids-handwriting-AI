@@ -173,8 +173,8 @@ public class ExtendedLearningService {
     @Transactional(readOnly=true)
     public History history(long parentId,long studentId,int page) {
         reading.requireOwned(parentId,studentId);if(page<0||page>100000)throw invalid("Trang lịch sử chưa hợp lệ.");
-        long count=jdbc.queryForObject("SELECT COUNT(*) FROM learning_sessions WHERE student_id=?",Long.class,studentId);
-        List<HistoryItem> content=jdbc.query("SELECT * FROM learning_sessions WHERE student_id=? ORDER BY started_at DESC,id DESC LIMIT 20 OFFSET ?",(rs,n)->new HistoryItem(rs.getString("id"),rs.getString("domain"),rs.getString("activity_type"),rs.getInt("answered"),rs.getInt("correct"),rs.getInt("stars"),rs.getInt("xp"),rs.getTimestamp("started_at").toLocalDateTime(),rs.getTimestamp("completed_at")==null?null:rs.getTimestamp("completed_at").toLocalDateTime()),studentId,(long)page*20);
+        long count=jdbc.queryForObject("SELECT COUNT(*) FROM learning_sessions WHERE student_id=? AND domain IN ('NUMBERS','VIETNAMESE')",Long.class,studentId);
+        List<HistoryItem> content=jdbc.query("SELECT * FROM learning_sessions WHERE student_id=? AND domain IN ('NUMBERS','VIETNAMESE') ORDER BY started_at DESC,id DESC LIMIT 20 OFFSET ?",(rs,n)->new HistoryItem(rs.getString("id"),rs.getString("domain"),rs.getString("activity_type"),rs.getInt("answered"),rs.getInt("correct"),rs.getInt("stars"),rs.getInt("xp"),rs.getTimestamp("started_at").toLocalDateTime(),rs.getTimestamp("completed_at")==null?null:rs.getTimestamp("completed_at").toLocalDateTime()),studentId,(long)page*20);
         return new History(content,page,(int)((count+19)/20),count);
     }
     private Session session(Map<String,Object> row,Boolean last,String feedback) {
@@ -191,7 +191,7 @@ public class ExtendedLearningService {
         return new MemoryState(index,List.of(),List.of(),0);
     }
     private Map<String,Object> load(long parentId,String id,boolean lock) {
-        var rows=jdbc.queryForList("SELECT g.* FROM learning_sessions g JOIN students s ON s.id=g.student_id WHERE g.id=? AND s.parent_id=?"+(lock?" FOR UPDATE":""),id,parentId);
+        var rows=jdbc.queryForList("SELECT g.* FROM learning_sessions g JOIN students s ON s.id=g.student_id WHERE g.id=? AND s.parent_id=? AND g.domain IN ('NUMBERS','VIETNAMESE')"+(lock?" FOR UPDATE":""),id,parentId);
         if(rows.isEmpty())throw new ApiException(HttpStatus.NOT_FOUND,"Không tìm thấy lượt học trong tài khoản.");return rows.getFirst();
     }
     private void lock(long parentId,long studentId){students.lockOwned(studentId,parentId).orElseThrow(()->new ApiException(HttpStatus.NOT_FOUND,"Không tìm thấy hồ sơ của bé trong tài khoản."));}

@@ -23,7 +23,7 @@ public final class ExtendedLearningDtos {
     public record Reveal(@NotBlank @Size(max=36) String requestId,@Min(0) @Max(4) int questionIndex,
             @NotBlank @Size(max=80) String cardId) {}
     public record ActivityDefinition(String id,String title,String description) {}
-    public record PhonicsExample(String itemId,String onset,String rhyme,List<String> parts) {}
+    public record PhonicsExample(String itemId,String onset,String rhyme,List<String> parts,String initialName,String tone,String rhymeName,String baseSyllable,String completeWord,List<String> spellingSequence) {}
     public record VietnameseCatalog(List<ActivityDefinition> activities,List<PhonicsExample> examples) {}
     public record Question(int index,String type,String promptText,String audioText,String illustration,Integer quantity,
             List<Integer> numbers,String operator,String expression,List<String> parts,String maskedText,

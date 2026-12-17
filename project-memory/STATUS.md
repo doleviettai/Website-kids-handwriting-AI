@@ -1,5 +1,16 @@
 # Trạng thái và bàn giao
 
+## Âm thanh và chuỗi đánh vần đủ thanh — 17/12/2026
+
+- Theo yêu cầu bổ sung: BA bờ-a-ba; MẸ mờ-e-me-nặng-mẹ; BÉ bờ-e-be-sắc-bé; CÁ cờ-a-ca-sắc-cá; NHÀ nhờ-a-nha-huyền-nhà. Catalog có tiếng nền/thanh/chuỗi biên soạn; vần tắc có khai báo riêng.
+- Giữ Edge TTS/Hoài My và controller chung. Đủ 18 từ/36 mục, 55 đoạn dùng chung, sáu mẫu thanh. Bản phát PCM WAV, cache nguồn/hash/provenance; xử lý im lặng bằng RMS, giữ interval từ cuối. Không dùng timer cắt lời nói.
+- Engine giải mã trước, chuyển bằng ended; Chrome đo nghỉ 172–248 ms. Bốn nút/tô sáng trên thẻ cũ, BLEND dùng chung, chống chồng/pending, pause/resume/replay, lỗi tải/fallback rõ. Tương thích catalog cũ; cần restart backend để API dùng đầy đủ catalog mới.
+- Kiểm tra: frontend build/lint đạt; 7 Python, 3 Java catalog/bootJar, 11 Chrome E2E đạt (1 đo chuỗi + 9 luồng + 1 hồi quy stalled khi còn bộ đệm). Verify đủ file/hash/chuỗi/sáu thanh, không clipping. ASR fixture vẫn HTTP200/MÈO. Không đổi ASR/checkpoint/migration/DB, không train hoặc sửa dự án ngoài, không commit/push.
+- **Giới hạn:** chưa nghe duyệt ngữ âm bằng người chuyên môn/loa/điện thoại thật; chưa Safari/iOS/Android/micro vật lý. Chẩn đoán ASR từ đơn trước/sau MP3 cho mẹ=MỀ, bé=ĐE không dùng để kết luận nguồn đúng/sai hoặc chấm phát âm. Không tuyên bố “mẹ đúng thanh nặng” đã nghiệm thu chỉ từ test kỹ thuật.
+- Nguồn/audio trước-sau/file sửa/lệnh tạo và giới hạn: [TTS_ACCEPTANCE.md](TTS_ACCEPTANCE.md). Nghe thử /phonics-audio/preview.html; số liệu ở frontend/public/phonics-audio/quality-report.json. Đã dọn file trung gian do lượt này tạo. Không chạy lại toàn bộ test cũ hoặc đối chiếu DB thật trong lượt chỉ sửa catalog/âm thanh.
+
+- Vite kiểm thử cổng 15173 đã dừng trước bàn giao; không dừng các server người dùng đang chạy.
+
 ## Tải ảnh / chụp hình khi AI chấm nhanh cho bé chưa có ảnh — 02/12/2026
 
 - **`backend` (Spring Boot)**:

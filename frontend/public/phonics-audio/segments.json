@@ -1,0 +1,3479 @@
+{
+  "dfa662e2576ece52857efaa8": {
+    "text": "bờ",
+    "src": "/phonics-audio/segment-5db2966d346df3bcc8a4ff4e.wav",
+    "sha256": "5db2966d346df3bcc8a4ff4eeb82957a89220f9c52ae9e8dbc75a63c56c82344",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "bờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.469536,
+        "rms": 0.053357,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.205208,
+        "trailingSilenceSeconds": 1.3715,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4205,
+      "retainedSourceEnd": 13932,
+      "providerWordEndSeconds": 0.457916,
+      "gain": 1.661216,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.405292,
+        "peak": 0.78,
+        "rms": 0.190496,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "bờ",
+          "start": 0.142125,
+          "end": 0.457916
+        }
+      ],
+      "providerText": "bờ."
+    },
+    "sourceSrc": "/phonics-audio/source-dfa662e2576ece52857efaa8.mp3",
+    "sourceSha256": "acdd0bc24f12a6d5302f8ea7aaff3258cb452de6cd0969be8acb3bd11865f668",
+    "durationSeconds": 0.405292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.405292,
+      "peak": 0.779999,
+      "rms": 0.190496,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "d2a8af0277d016a140eb2e97": {
+    "text": "a",
+    "src": "/phonics-audio/segment-00636f18b98d6b5d27258be4.wav",
+    "sha256": "00636f18b98d6b5d27258be403505b741a24447dae26e4c6f3e826f26152d25d",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "A"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.56421,
+        "rms": 0.051337,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.446583,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 12130,
+      "providerWordEndSeconds": 0.378957,
+      "gain": 1.382465,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.35525,
+        "peak": 0.78,
+        "rms": 0.162919,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "A",
+          "start": 0.115791,
+          "end": 0.378957
+        }
+      ],
+      "providerText": "A."
+    },
+    "sourceSrc": "/phonics-audio/source-d2a8af0277d016a140eb2e97.mp3",
+    "sourceSha256": "b7dfaf520a074c1859e546f7dc042ddcf50254c8e1bd34f47465c7c195c4acc2",
+    "durationSeconds": 0.35525,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.35525,
+      "peak": 0.779999,
+      "rms": 0.162919,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "804e2b6a183e5301f02886f0": {
+    "text": "ba",
+    "src": "/phonics-audio/segment-0da0e72c92948c09392cb3e2.wav",
+    "sha256": "0da0e72c92948c09392cb3e21d44732329b71027b08d51164cfbaf5823a988fe",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Ba"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.559895,
+        "rms": 0.056647,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.356458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 14293,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.393119,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.430333,
+        "peak": 0.78,
+        "rms": 0.164596,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Ba",
+          "start": 0.128958,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "Ba."
+    },
+    "sourceSrc": "/phonics-audio/source-804e2b6a183e5301f02886f0.mp3",
+    "sourceSha256": "2d24c6d9c334d0b0173836e31ba315ee9123267e9a4d956bdd39d3aecbf66124",
+    "durationSeconds": 0.430333,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.430333,
+      "peak": 0.779999,
+      "rms": 0.164596,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "53ab490cf5926cddf1a73fc0": {
+    "text": "mờ",
+    "src": "/phonics-audio/segment-8cebd33f20074958ed8197d6.wav",
+    "sha256": "8cebd33f20074958ed8197d6ef4891ec89e22aa5a9d93c9d452b63ae8b965bd8",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Mờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.534285,
+        "rms": 0.064594,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.311417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 15374,
+      "providerWordEndSeconds": 0.523708,
+      "gain": 1.459895,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.470375,
+        "peak": 0.78,
+        "rms": 0.188125,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Mờ",
+          "start": 0.128958,
+          "end": 0.523708
+        }
+      ],
+      "providerText": "Mờ."
+    },
+    "sourceSrc": "/phonics-audio/source-53ab490cf5926cddf1a73fc0.mp3",
+    "sourceSha256": "fbfdf75a4bccc43dd2bbc4803cdf2c0c390b13aa0703beba3f8267ac94d74e82",
+    "durationSeconds": 0.470375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.470375,
+      "peak": 0.779999,
+      "rms": 0.188125,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "f70f244db5d02d3984f1feca": {
+    "text": "e",
+    "src": "/phonics-audio/segment-d017d1bba90fdd72eec7dabd.wav",
+    "sha256": "d017d1bba90fdd72eec7dabd2f96113e839f213fc90aaf58cf230cb193457a67",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "e"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.64997,
+        "rms": 0.063936,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185167,
+        "trailingSilenceSeconds": 1.436542,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3724,
+      "retainedSourceEnd": 12371,
+      "providerWordEndSeconds": 0.392124,
+      "gain": 1.200055,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.360292,
+        "peak": 0.78,
+        "rms": 0.174893,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "e",
+          "start": 0.128958,
+          "end": 0.392124
+        }
+      ],
+      "providerText": "e."
+    },
+    "sourceSrc": "/phonics-audio/source-f70f244db5d02d3984f1feca.mp3",
+    "sourceSha256": "71a5a75d879d7b51ed85bdcb12d3b218ec773f93d34ec778fccebf8619451e9c",
+    "durationSeconds": 0.360292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.360292,
+      "peak": 0.779999,
+      "rms": 0.174892,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "e96327e9d0ffa1c531053a1e": {
+    "text": "me",
+    "src": "/phonics-audio/segment-c74dc4a262428cda1569dbf9.wav",
+    "sha256": "c74dc4a262428cda1569dbf9f564a99a486777b27ba6a356e78175dbe0ed5245",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Me"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.588709,
+        "rms": 0.074447,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.346458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 14533,
+      "providerWordEndSeconds": 0.484207,
+      "gain": 1.324934,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.455375,
+        "peak": 0.78,
+        "rms": 0.199991,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Me",
+          "start": 0.115791,
+          "end": 0.484207
+        }
+      ],
+      "providerText": "Me."
+    },
+    "sourceSrc": "/phonics-audio/source-e96327e9d0ffa1c531053a1e.mp3",
+    "sourceSha256": "11088764358809dfec08bb6013e7670ffba6251f99de0af2769c3c46cf4a5d6a",
+    "durationSeconds": 0.455375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.455375,
+      "peak": 0.779999,
+      "rms": 0.199991,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "b82cff52550fd9292c004173": {
+    "text": "nặng",
+    "src": "/phonics-audio/segment-8efe5347dd67c1d589f66058.wav",
+    "sha256": "8efe5347dd67c1d589f66058d04db92ee14401d062d53e20c490e77f240a3ead",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Nặng"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.567451,
+        "rms": 0.05274,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190167,
+        "trailingSilenceSeconds": 1.356458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3844,
+      "retainedSourceEnd": 14293,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.374569,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.435375,
+        "peak": 0.78,
+        "rms": 0.150323,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Nặng",
+          "start": 0.128958,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "Nặng."
+    },
+    "sourceSrc": "/phonics-audio/source-b82cff52550fd9292c004173.mp3",
+    "sourceSha256": "be4bf8922b6e90a8be882da0c2a2553ac3dc54fb9d4d2aef277bdb6e8d0066e9",
+    "durationSeconds": 0.435375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.435375,
+      "peak": 0.779999,
+      "rms": 0.150323,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "a1dc1568d3bfdd34884b0102": {
+    "text": "mẹ",
+    "src": "/phonics-audio/segment-0e6fd220170eb3f55c84e00e.wav",
+    "sha256": "0e6fd220170eb3f55c84e00e1431f49edeb97dbbad09a770448d3c7c07aa7c3a",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "mẹ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.581721,
+        "rms": 0.061745,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190167,
+        "trailingSilenceSeconds": 1.316417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3844,
+      "retainedSourceEnd": 15254,
+      "providerWordEndSeconds": 0.510541,
+      "gain": 1.340849,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.475417,
+        "peak": 0.78,
+        "rms": 0.164285,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "mẹ",
+          "start": 0.128958,
+          "end": 0.510541
+        }
+      ],
+      "providerText": "mẹ"
+    },
+    "sourceSrc": "/phonics-audio/source-a1dc1568d3bfdd34884b0102.mp3",
+    "sourceSha256": "b8603ac7f5672f576fdcbeae1f561df60e5d3e513bec598c6599d8a2b316e939",
+    "durationSeconds": 0.475417,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.475417,
+      "peak": 0.779999,
+      "rms": 0.164285,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "58e681cdd50c319183da2e47": {
+    "text": "nhờ",
+    "src": "/phonics-audio/segment-b8cfed34c6f2f47e209e5ee4.wav",
+    "sha256": "b8cfed34c6f2f47e209e5ee412d06d9c036db276911e2f739f0bcb0d518cc26e",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Nhờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.522384,
+        "rms": 0.062229,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.316417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 15254,
+      "providerWordEndSeconds": 0.510541,
+      "gain": 1.493154,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.465375,
+        "peak": 0.78,
+        "rms": 0.18636,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Nhờ",
+          "start": 0.128958,
+          "end": 0.510541
+        }
+      ],
+      "providerText": "Nhờ."
+    },
+    "sourceSrc": "/phonics-audio/source-58e681cdd50c319183da2e47.mp3",
+    "sourceSha256": "126b8905365e4fd4e8cc1f0369ccea5d62885becc6595b5850e2a6a5d7296948",
+    "durationSeconds": 0.465375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.465375,
+      "peak": 0.779999,
+      "rms": 0.18636,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "6c15cce126beff9c20d6e478": {
+    "text": "nha",
+    "src": "/phonics-audio/segment-d61461d76d8228f4bb7ade22.wav",
+    "sha256": "d61461d76d8228f4bb7ade228d01b1b7e2421d8144eef6ba6c807bcfbc173537",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "nha"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.589317,
+        "rms": 0.078534,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.160167,
+        "trailingSilenceSeconds": 1.336458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3124,
+      "retainedSourceEnd": 14773,
+      "providerWordEndSeconds": 0.497375,
+      "gain": 1.323567,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.485375,
+        "peak": 0.78,
+        "rms": 0.204136,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "nha",
+          "start": 0.102625,
+          "end": 0.497375
+        }
+      ],
+      "providerText": "nha"
+    },
+    "sourceSrc": "/phonics-audio/source-6c15cce126beff9c20d6e478.mp3",
+    "sourceSha256": "0ac1d7ad7b74500008f353aea599a993fd52d975a6747569587441e8c524fc80",
+    "durationSeconds": 0.485375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.485375,
+      "peak": 0.779999,
+      "rms": 0.204135,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "75f76e362fe685f48ba9a2ae": {
+    "text": "huyền",
+    "src": "/phonics-audio/segment-15a5ba3ba74bef9de49a4685.wav",
+    "sha256": "15a5ba3ba74bef9de49a4685a5581da325663ba6091910657c64d254f25adeb8",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Huyền"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.462908,
+        "rms": 0.064342,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.175167,
+        "trailingSilenceSeconds": 1.346458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3484,
+      "retainedSourceEnd": 14533,
+      "providerWordEndSeconds": 0.484207,
+      "gain": 1.685,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.460375,
+        "peak": 0.78,
+        "rms": 0.218619,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Huyền",
+          "start": 0.115791,
+          "end": 0.484207
+        }
+      ],
+      "providerText": "Huyền."
+    },
+    "sourceSrc": "/phonics-audio/source-75f76e362fe685f48ba9a2ae.mp3",
+    "sourceSha256": "f376ebdceb582f73b6121288bed789fe1e9945fc6dd0b0753601359388ac803c",
+    "durationSeconds": 0.460375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.460375,
+      "peak": 0.779999,
+      "rms": 0.218619,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "78b733ff249a6cb5f468d85e": {
+    "text": "nhà",
+    "src": "/phonics-audio/segment-71ffdfe5305242692f2b333c.wav",
+    "sha256": "71ffdfe5305242692f2b333c16ce8d3fc73780d1ef18cabe99489b0b371a0f07",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "nhà"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.506944,
+        "rms": 0.062554,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.311417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 15374,
+      "providerWordEndSeconds": 0.510541,
+      "gain": 1.538632,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.490417,
+        "peak": 0.78,
+        "rms": 0.188045,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "nhà",
+          "start": 0.128958,
+          "end": 0.510541
+        }
+      ],
+      "providerText": "nhà"
+    },
+    "sourceSrc": "/phonics-audio/source-78b733ff249a6cb5f468d85e.mp3",
+    "sourceSha256": "245be70d9c87fda041161c5947e94e8a7fb49b6e4fdc9d7cb17f597c796c94bd",
+    "durationSeconds": 0.490417,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.490417,
+      "peak": 0.779999,
+      "rms": 0.188045,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "f2220daa89c45e81abab4654": {
+    "text": "cờ",
+    "src": "/phonics-audio/segment-e77444761272b79b125eb544.wav",
+    "sha256": "e77444761272b79b125eb5442928d1052648a71e0b6fd54ab7bd918326919ca5",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "cờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.530544,
+        "rms": 0.053564,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.3965,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 13332,
+      "providerWordEndSeconds": 0.44475,
+      "gain": 1.470189,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.385292,
+        "peak": 0.78,
+        "rms": 0.173581,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.070083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "cờ",
+          "start": 0.142125,
+          "end": 0.44475
+        }
+      ],
+      "providerText": "cờ"
+    },
+    "sourceSrc": "/phonics-audio/source-f2220daa89c45e81abab4654.mp3",
+    "sourceSha256": "5b3d082651861f25c21de848a2e494855d3d88622c0306eb95bc621047a55756",
+    "durationSeconds": 0.385292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.070083,
+    "quality": {
+      "durationSeconds": 0.385292,
+      "peak": 0.779999,
+      "rms": 0.173581,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.070083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "8d3d550a3012e0d31ec4c734": {
+    "text": "ca",
+    "src": "/phonics-audio/segment-8d1ca9c1666d6795bd79d961.wav",
+    "sha256": "8d1ca9c1666d6795bd79d9615e4a5b7d71aa0f0af8c6b7074ef1f99af56d021f",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Ca"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.568838,
+        "rms": 0.066575,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.356458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 14293,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.371216,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.425333,
+        "peak": 0.78,
+        "rms": 0.191517,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Ca",
+          "start": 0.142125,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "Ca."
+    },
+    "sourceSrc": "/phonics-audio/source-8d3d550a3012e0d31ec4c734.mp3",
+    "sourceSha256": "01248fa9dfaa0e62416f0630b19575651eab850a317e908992fddb5d8b1ecc0b",
+    "durationSeconds": 0.425333,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.425333,
+      "peak": 0.779999,
+      "rms": 0.191517,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "d07688c936f2f2a6cfed7b3a": {
+    "text": "sắc",
+    "src": "/phonics-audio/segment-a976e27c76430abdd3260376.wav",
+    "sha256": "a976e27c76430abdd3260376802b65e1a5ed8d9860efe52476ac0f85a1eaa070",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Sắc"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.595945,
+        "rms": 0.04293,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190167,
+        "trailingSilenceSeconds": 1.471583,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3844,
+      "retainedSourceEnd": 11530,
+      "providerWordEndSeconds": 0.365791,
+      "gain": 1.308845,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.32025,
+        "peak": 0.78,
+        "rms": 0.135849,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Sắc",
+          "start": 0.128958,
+          "end": 0.365791
+        }
+      ],
+      "providerText": "Sắc."
+    },
+    "sourceSrc": "/phonics-audio/source-d07688c936f2f2a6cfed7b3a.mp3",
+    "sourceSha256": "4d934788d8bb26d471f7fe36d63930b316cf6932638fdb257d6b4bbe427eac33",
+    "durationSeconds": 0.32025,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.32025,
+      "peak": 0.779999,
+      "rms": 0.135849,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "0d0976c9e17f1c2a3cbacb34": {
+    "text": "cá",
+    "src": "/phonics-audio/segment-6e18261907a6ffff6308de94.wav",
+    "sha256": "6e18261907a6ffff6308de943de5ac0eb1fa13e35a44eaa0dc1dd8ceec203521",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "cá"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.561618,
+        "rms": 0.052214,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.3965,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 13332,
+      "providerWordEndSeconds": 0.431583,
+      "gain": 1.388844,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.385292,
+        "peak": 0.78,
+        "rms": 0.159846,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "cá",
+          "start": 0.142125,
+          "end": 0.431583
+        }
+      ],
+      "providerText": "cá"
+    },
+    "sourceSrc": "/phonics-audio/source-0d0976c9e17f1c2a3cbacb34.mp3",
+    "sourceSha256": "d45f029d6f1e74b84f69826dce15e3d53fd230df36027c6fa7fd636dfcbc9c6b",
+    "durationSeconds": 0.385292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.385292,
+      "peak": 0.779999,
+      "rms": 0.159846,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "4a48674ce21dae09283014b2": {
+    "text": "eo",
+    "src": "/phonics-audio/segment-27bd19944b06c21f22b4e878.wav",
+    "sha256": "27bd19944b06c21f22b4e8783108152f04b9d657bcd54497573235df3afc1cc7",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "eo"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.472521,
+        "rms": 0.05383,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.165167,
+        "trailingSilenceSeconds": 1.461583,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3244,
+      "retainedSourceEnd": 11770,
+      "providerWordEndSeconds": 0.365791,
+      "gain": 1.650721,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.35525,
+        "peak": 0.78,
+        "rms": 0.20398,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "eo",
+          "start": 0.115791,
+          "end": 0.365791
+        }
+      ],
+      "providerText": "eo"
+    },
+    "sourceSrc": "/phonics-audio/source-4a48674ce21dae09283014b2.mp3",
+    "sourceSha256": "4be1f97ae97bd0764cd9883f799f20b213c8c7885730b651dc71b3516f5a664b",
+    "durationSeconds": 0.35525,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.35525,
+      "peak": 0.779999,
+      "rms": 0.20398,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "bc9081d831970d50da28a4b8": {
+    "text": "meo",
+    "src": "/phonics-audio/segment-8bbf3057e3b840c8d3bc7bc0.wav",
+    "sha256": "8bbf3057e3b840c8d3bc7bc07078d108e0690366ed69fa8545a828d2dee385b5",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "meo"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.521934,
+        "rms": 0.062872,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190167,
+        "trailingSilenceSeconds": 1.331458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3844,
+      "retainedSourceEnd": 14893,
+      "providerWordEndSeconds": 0.497374,
+      "gain": 1.494443,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.460375,
+        "peak": 0.78,
+        "rms": 0.189467,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "meo",
+          "start": 0.128958,
+          "end": 0.497374
+        }
+      ],
+      "providerText": "meo"
+    },
+    "sourceSrc": "/phonics-audio/source-bc9081d831970d50da28a4b8.mp3",
+    "sourceSha256": "e1f8e64c359e3bc231f2cfe6aa375d3228d3599caac63aed11331f8137a86133",
+    "durationSeconds": 0.460375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.460375,
+      "peak": 0.779999,
+      "rms": 0.189467,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "96071cbbacb2280b83733a1a": {
+    "text": "mèo",
+    "src": "/phonics-audio/segment-f555ba37745e4e5e3cc0cf2f.wav",
+    "sha256": "f555ba37745e4e5e3cc0cf2f6c55978372226f73bc2e0dfea47128ba051d9ac1",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "mèo"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.45728,
+        "rms": 0.05951,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.336458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 14773,
+      "providerWordEndSeconds": 0.484208,
+      "gain": 1.705737,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.450333,
+        "peak": 0.78,
+        "rms": 0.206961,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "mèo",
+          "start": 0.128958,
+          "end": 0.484208
+        }
+      ],
+      "providerText": "mèo"
+    },
+    "sourceSrc": "/phonics-audio/source-96071cbbacb2280b83733a1a.mp3",
+    "sourceSha256": "7fbcf6e8af8488ccdda64269cdda9b32049acbfea75afea11934572a8f75e2e3",
+    "durationSeconds": 0.450333,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.450333,
+      "peak": 0.779999,
+      "rms": 0.206962,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "e6518694f7d484eb401d5feb": {
+    "text": "o",
+    "src": "/phonics-audio/segment-9947063c2e7609b2a8219e2e.wav",
+    "sha256": "9947063c2e7609b2a8219e2e385ee66f8274f4e1fbb141ccf6c04732ed5780d7",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "o"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.561941,
+        "rms": 0.054841,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.175167,
+        "trailingSilenceSeconds": 1.446583,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3484,
+      "retainedSourceEnd": 12130,
+      "providerWordEndSeconds": 0.378957,
+      "gain": 1.388046,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.36025,
+        "peak": 0.78,
+        "rms": 0.173523,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "o",
+          "start": 0.115791,
+          "end": 0.378957
+        }
+      ],
+      "providerText": "o"
+    },
+    "sourceSrc": "/phonics-audio/source-e6518694f7d484eb401d5feb.mp3",
+    "sourceSha256": "06df6bd754bfb55d6be8d6708a79f57208bd54c8116ddde985ef14dd6e58dcf5",
+    "durationSeconds": 0.36025,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.36025,
+      "peak": 0.779999,
+      "rms": 0.173523,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "4b6cca1f62b9115862b37afb": {
+    "text": "bo",
+    "src": "/phonics-audio/segment-04675af94c604014df8ad7cc.wav",
+    "sha256": "04675af94c604014df8ad7cc3b02e0f5d65681df00da2e0fdec295535dc55a5f",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "bo"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.70113,
+        "rms": 0.059007,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.356458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 14293,
+      "providerWordEndSeconds": 0.457916,
+      "gain": 1.11249,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.430333,
+        "peak": 0.78,
+        "rms": 0.136916,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "bo",
+          "start": 0.128958,
+          "end": 0.457916
+        }
+      ],
+      "providerText": "bo"
+    },
+    "sourceSrc": "/phonics-audio/source-4b6cca1f62b9115862b37afb.mp3",
+    "sourceSha256": "eb125599f0a0fe6f667656dfdb97a674dd612c08ea7016a02c0c01fa60c45756",
+    "durationSeconds": 0.430333,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.430333,
+      "peak": 0.779999,
+      "rms": 0.136916,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "f9165fc5b0448cc3c72226ff": {
+    "text": "tờ",
+    "src": "/phonics-audio/segment-7adcfd8f65807ab036a1a2b1.wav",
+    "sha256": "7adcfd8f65807ab036a1a2b1f4c4c2c96b5b6119e6215bc6cdb762ac1b7585f2",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "tờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.584748,
+        "rms": 0.051119,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.3765,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 13812,
+      "providerWordEndSeconds": 0.44475,
+      "gain": 1.333909,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.410292,
+        "peak": 0.78,
+        "rms": 0.145652,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "tờ",
+          "start": 0.142125,
+          "end": 0.44475
+        }
+      ],
+      "providerText": "tờ"
+    },
+    "sourceSrc": "/phonics-audio/source-f9165fc5b0448cc3c72226ff.mp3",
+    "sourceSha256": "ea7b73686a8e854e1b01d42644f1fc42272a178e265aae4d3482866ddb62a5a9",
+    "durationSeconds": 0.410292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.410292,
+      "peak": 0.779999,
+      "rms": 0.145652,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "39265aa73818bc11408ecb5c": {
+    "text": "ua",
+    "src": "/phonics-audio/segment-956d713c2ed7c8f1e0f8a002.wav",
+    "sha256": "956d713c2ed7c8f1e0f8a002649a6c366a141bdd57a52f69d3719b0fe08103ae",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "ua"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.653729,
+        "rms": 0.072163,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.160167,
+        "trailingSilenceSeconds": 1.451583,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3124,
+      "retainedSourceEnd": 12010,
+      "providerWordEndSeconds": 0.365791,
+      "gain": 1.193156,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.37025,
+        "peak": 0.78,
+        "rms": 0.193606,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.035,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "ua",
+          "start": 0.102625,
+          "end": 0.365791
+        }
+      ],
+      "providerText": "ua"
+    },
+    "sourceSrc": "/phonics-audio/source-39265aa73818bc11408ecb5c.mp3",
+    "sourceSha256": "3adb92541201be5d5d943a4ce98e4c4ee069929207ee148dfe753d500fb2c8a8",
+    "durationSeconds": 0.37025,
+    "leadingSilenceSeconds": 0.035,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.37025,
+      "peak": 0.779999,
+      "rms": 0.193606,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.035,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "05e9a5e1214557a45def3c49": {
+    "text": "vờ",
+    "src": "/phonics-audio/segment-1b2aa66802dbcb0fe54cca80.wav",
+    "sha256": "1b2aa66802dbcb0fe54cca807cba4f584d31de9706458dc108fe2c483576b7dd",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "vờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.550032,
+        "rms": 0.057379,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.361458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 14173,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.418099,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.420333,
+        "peak": 0.78,
+        "rms": 0.171718,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "vờ",
+          "start": 0.128958,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "vờ"
+    },
+    "sourceSrc": "/phonics-audio/source-05e9a5e1214557a45def3c49.mp3",
+    "sourceSha256": "7e8d7f64ae32452f96a25d621e94c5baa95fff53216154ef5a402bdef0ca56b2",
+    "durationSeconds": 0.420333,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.420333,
+      "peak": 0.779999,
+      "rms": 0.171718,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "fb4b1d24ac78b93466fd798f": {
+    "text": "oi",
+    "src": "/phonics-audio/segment-8ab46b746c2ce9636b51058d.wav",
+    "sha256": "8ab46b746c2ce9636b51058d6cb0da8b82ee70ea8bb8cf4bda395ef876111f85",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Oi"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.53435,
+        "rms": 0.05559,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.170167,
+        "trailingSilenceSeconds": 1.436542,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3364,
+      "retainedSourceEnd": 12371,
+      "providerWordEndSeconds": 0.392124,
+      "gain": 1.459718,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.375292,
+        "peak": 0.78,
+        "rms": 0.181232,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Oi",
+          "start": 0.115791,
+          "end": 0.392124
+        }
+      ],
+      "providerText": "Oi."
+    },
+    "sourceSrc": "/phonics-audio/source-fb4b1d24ac78b93466fd798f.mp3",
+    "sourceSha256": "1369f69aa7d4906fc0d0d4e6c5e0975c7db9c01401c69f2b1ad21b64c42fff08",
+    "durationSeconds": 0.375292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.375292,
+      "peak": 0.779999,
+      "rms": 0.181232,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "9a24c9ad336ad1df638ae050": {
+    "text": "voi",
+    "src": "/phonics-audio/segment-91ef9ee17d2498921aa08ca2.wav",
+    "sha256": "91ef9ee17d2498921aa08ca252f57c5883ae93f4d6c2bdaa67d5e687bff0990d",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "voi"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.514033,
+        "rms": 0.06175,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.356458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 14293,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.517412,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.445375,
+        "peak": 0.78,
+        "rms": 0.192102,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "voi",
+          "start": 0.128958,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "voi"
+    },
+    "sourceSrc": "/phonics-audio/source-9a24c9ad336ad1df638ae050.mp3",
+    "sourceSha256": "61ffbd2af404397cc0c3f33bdfa76a62703e2934c9b4540d9812e649e59956b9",
+    "durationSeconds": 0.445375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.445375,
+      "peak": 0.779999,
+      "rms": 0.192102,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "781e92e63c91e0d161b80834": {
+    "text": "ong",
+    "src": "/phonics-audio/segment-d4417058e12c6adc2582614a.wav",
+    "sha256": "d4417058e12c6adc2582614a63e6a5406e57c75bab590f531235438f28fa9d79",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Ong"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.587641,
+        "rms": 0.05455,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.461583,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 11770,
+      "providerWordEndSeconds": 0.378957,
+      "gain": 1.327341,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.34025,
+        "peak": 0.78,
+        "rms": 0.169837,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.035,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Ong",
+          "start": 0.115791,
+          "end": 0.378957
+        }
+      ],
+      "providerText": "Ong."
+    },
+    "sourceSrc": "/phonics-audio/source-781e92e63c91e0d161b80834.mp3",
+    "sourceSha256": "5574783cd0bdb2e03ec2e6a1b675414f5b5c09364b2ef865d7c28b2d7ceec18e",
+    "durationSeconds": 0.34025,
+    "leadingSilenceSeconds": 0.035,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.34025,
+      "peak": 0.779999,
+      "rms": 0.169837,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.035,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "b04bcd8ad5957b7d2e949b35": {
+    "text": "am",
+    "src": "/phonics-audio/segment-ccbf6af49ee534f1a7889b3f.wav",
+    "sha256": "ccbf6af49ee534f1a7889b3fdfb77e9f5c42db32fc565e92479d18112f1ad27e",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "am"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.575802,
+        "rms": 0.054296,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.441542,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 12251,
+      "providerWordEndSeconds": 0.392124,
+      "gain": 1.354632,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.360292,
+        "peak": 0.78,
+        "rms": 0.167653,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "am",
+          "start": 0.128958,
+          "end": 0.392124
+        }
+      ],
+      "providerText": "am"
+    },
+    "sourceSrc": "/phonics-audio/source-b04bcd8ad5957b7d2e949b35.mp3",
+    "sourceSha256": "d5cb01a9a0ca80d701d2552044c5424b058b56abd49603ae973c640d26cece3e",
+    "durationSeconds": 0.360292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.360292,
+      "peak": 0.779999,
+      "rms": 0.167653,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "47a9f09841f81fa5fed9b6d2": {
+    "text": "cam",
+    "src": "/phonics-audio/segment-f3bd193fe2f60c60d870550d.wav",
+    "sha256": "f3bd193fe2f60c60d870550dac97852cbb0a0004f8982b7819330e19dfb16ca6",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Cam"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.570763,
+        "rms": 0.061607,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.205208,
+        "trailingSilenceSeconds": 1.361458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4205,
+      "retainedSourceEnd": 14173,
+      "providerWordEndSeconds": 0.457916,
+      "gain": 1.366592,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.415333,
+        "peak": 0.78,
+        "rms": 0.178742,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Cam",
+          "start": 0.142125,
+          "end": 0.457916
+        }
+      ],
+      "providerText": "Cam."
+    },
+    "sourceSrc": "/phonics-audio/source-47a9f09841f81fa5fed9b6d2.mp3",
+    "sourceSha256": "89911a967604f91ab2a4a1e84f5efc7f9c6b62824ef104078228f509757c5c53",
+    "durationSeconds": 0.415333,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.415333,
+      "peak": 0.779999,
+      "rms": 0.178742,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "4e98aa8b4ad0a5252a5facc9": {
+    "text": "nho",
+    "src": "/phonics-audio/segment-c59ed0fd09313222701b01d5.wav",
+    "sha256": "c59ed0fd09313222701b01d514f1e4958893f56c729aa74156e4a0d39728e140",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "nho"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.573323,
+        "rms": 0.075718,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.160167,
+        "trailingSilenceSeconds": 1.341458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3124,
+      "retainedSourceEnd": 14653,
+      "providerWordEndSeconds": 0.484208,
+      "gain": 1.360489,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.480375,
+        "peak": 0.78,
+        "rms": 0.203357,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.025,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "nho",
+          "start": 0.102625,
+          "end": 0.484208
+        }
+      ],
+      "providerText": "nho"
+    },
+    "sourceSrc": "/phonics-audio/source-4e98aa8b4ad0a5252a5facc9.mp3",
+    "sourceSha256": "40914524d406d147825386ea76b21f80b5333548843e46e5269e05fc0a6fcfbc",
+    "durationSeconds": 0.480375,
+    "leadingSilenceSeconds": 0.025,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.480375,
+      "peak": 0.779999,
+      "rms": 0.203357,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.025,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "0c7dd2720585a261725b4fc6": {
+    "text": "lờ",
+    "src": "/phonics-audio/segment-adee1cc95f5b8c095a773533.wav",
+    "sha256": "adee1cc95f5b8c095a77353305367288927e1b6fc215d90fa47aaf0b7d5a2a28",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Lờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.528508,
+        "rms": 0.059722,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.356458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 14293,
+      "providerWordEndSeconds": 0.484208,
+      "gain": 1.475854,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.430333,
+        "peak": 0.78,
+        "rms": 0.183835,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.035,
+        "trailingSilenceSeconds": 0.070083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Lờ",
+          "start": 0.128958,
+          "end": 0.484208
+        }
+      ],
+      "providerText": "Lờ."
+    },
+    "sourceSrc": "/phonics-audio/source-0c7dd2720585a261725b4fc6.mp3",
+    "sourceSha256": "0e231efd98f0374fe9ef1b95a9ac1d35e66b37bf705ff68a21ea5d0560a10051",
+    "durationSeconds": 0.430333,
+    "leadingSilenceSeconds": 0.035,
+    "trailingSilenceSeconds": 0.070083,
+    "quality": {
+      "durationSeconds": 0.430333,
+      "peak": 0.779999,
+      "rms": 0.183835,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.035,
+      "trailingSilenceSeconds": 0.070083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "094a6ad14690ca9a13395869": {
+    "text": "bé",
+    "src": "/phonics-audio/segment-2d3cf54c3900f607758c1f15.wav",
+    "sha256": "2d3cf54c3900f607758c1f154c6a981887b41acfdb09a7bdcb3b1091c3a7aa71",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "bé"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.557802,
+        "rms": 0.054785,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185167,
+        "trailingSilenceSeconds": 1.3765,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3724,
+      "retainedSourceEnd": 13812,
+      "providerWordEndSeconds": 0.444749,
+      "gain": 1.398345,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.420333,
+        "peak": 0.78,
+        "rms": 0.16167,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.035,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "bé",
+          "start": 0.128958,
+          "end": 0.444749
+        }
+      ],
+      "providerText": "bé"
+    },
+    "sourceSrc": "/phonics-audio/source-72f398ea01649e0d667d4722.mp3",
+    "sourceSha256": "72f398ea01649e0d667d4722f511341a498681411509117015fa43bf923e66d6",
+    "durationSeconds": 0.420333,
+    "leadingSilenceSeconds": 0.035,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.420333,
+      "peak": 0.779999,
+      "rms": 0.16167,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.035,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "4e84719eb3f5a490063e4ad3": {
+    "text": "be",
+    "src": "/phonics-audio/segment-86d63953c7947898a777803f.wav",
+    "sha256": "86d63953c7947898a777803f5245efe8b4db41d2da7c5ab8bf34371e802c3d54",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "be"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.539023,
+        "rms": 0.06415,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190167,
+        "trailingSilenceSeconds": 1.361458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3844,
+      "retainedSourceEnd": 14173,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.447063,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.430375,
+        "peak": 0.78,
+        "rms": 0.193604,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "be",
+          "start": 0.128958,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "be"
+    },
+    "sourceSrc": "/phonics-audio/source-4e84719eb3f5a490063e4ad3.mp3",
+    "sourceSha256": "1e7447af03405e710b124f08bfe1e31ebaa26f78c8752e793f3047f3122afb47",
+    "durationSeconds": 0.430375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.430375,
+      "peak": 0.779999,
+      "rms": 0.193604,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "3a9900e60488f0e0178415e6": {
+    "text": "chó",
+    "src": "/phonics-audio/segment-6eb5c5a45163d6b2acccbf3a.wav",
+    "sha256": "6eb5c5a45163d6b2acccbf3aef31925f8bdc78f451d293f2d2be015efd097707",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "chó"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.868708,
+        "peak": 0.738519,
+        "rms": 0.066619,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185333,
+        "trailingSilenceSeconds": 1.362708,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3728,
+      "retainedSourceEnd": 14064,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.056168,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.430667,
+        "peak": 0.78,
+        "rms": 0.146566,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.030042,
+        "trailingSilenceSeconds": 0.080125,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "c019688a3f9cdf7d305038b0e761419cecb5b6b0dba3d952d88d2ec1dc1b1eec"
+    },
+    "sourceSrc": "/phonics-audio/source-3a9900e60488f0e0178415e6.mp3",
+    "sourceSha256": "c019688a3f9cdf7d305038b0e761419cecb5b6b0dba3d952d88d2ec1dc1b1eec",
+    "durationSeconds": 0.430667,
+    "leadingSilenceSeconds": 0.030042,
+    "trailingSilenceSeconds": 0.080125,
+    "quality": {
+      "durationSeconds": 0.430667,
+      "peak": 0.779999,
+      "rms": 0.146566,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.030042,
+      "trailingSilenceSeconds": 0.080125,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "2ed449698e883462853f7f78": {
+    "text": "chờ",
+    "src": "/phonics-audio/segment-c9811d8e38a7f8d9524466be.wav",
+    "sha256": "c9811d8e38a7f8d9524466beb11f198d4027f4e8def5c74171f0926f7f355385",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "chờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-22%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.84475,
+        "peak": 0.740412,
+        "rms": 0.077579,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185458,
+        "trailingSilenceSeconds": 1.278292,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3731,
+      "retainedSourceEnd": 15515,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.053467,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.491,
+        "peak": 0.78,
+        "rms": 0.158413,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.030042,
+        "trailingSilenceSeconds": 0.075167,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "e3b895777337634fa73b376df53a9318e20365d5a6ac5f5dcb137e00094b8f42"
+    },
+    "sourceSrc": "/phonics-audio/source-2ed449698e883462853f7f78.mp3",
+    "sourceSha256": "e3b895777337634fa73b376df53a9318e20365d5a6ac5f5dcb137e00094b8f42",
+    "durationSeconds": 0.491,
+    "leadingSilenceSeconds": 0.030042,
+    "trailingSilenceSeconds": 0.075167,
+    "quality": {
+      "durationSeconds": 0.491,
+      "peak": 0.779999,
+      "rms": 0.158413,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.030042,
+      "trailingSilenceSeconds": 0.075167,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "a0304f97aa9a7914ca0ba1b2": {
+    "text": "cho",
+    "src": "/phonics-audio/segment-c3f7ce6567a90f0fa0bc8c41.wav",
+    "sha256": "c3f7ce6567a90f0fa0bc8c412a1370c9c2f9f4bd533c1455703e2e132d329447",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "cho"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.630432,
+        "rms": 0.062929,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.3715,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 13932,
+      "providerWordEndSeconds": 0.444749,
+      "gain": 1.237246,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.415292,
+        "peak": 0.78,
+        "rms": 0.165305,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "cho",
+          "start": 0.128958,
+          "end": 0.444749
+        }
+      ],
+      "providerText": "cho."
+    },
+    "sourceSrc": "/phonics-audio/source-a0304f97aa9a7914ca0ba1b2.mp3",
+    "sourceSha256": "e6ac282f9063629ac0e02862a9532fd1b6bae07943eb506da6798ba0e942b154",
+    "durationSeconds": 0.415292,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.415292,
+      "peak": 0.779999,
+      "rms": 0.165305,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "2a8d8526f3a70a8ec0f6afff": {
+    "text": "gà",
+    "src": "/phonics-audio/segment-7cdba87b8d3d24ef2a230342.wav",
+    "sha256": "7cdba87b8d3d24ef2a2303429b61f449190c210906fc8cb14f6a0e1e9a1f13c4",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "gà"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.735693,
+        "rms": 0.08214,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 0.921,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 24744,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.060225,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.865792,
+        "peak": 0.78,
+        "rms": 0.128056,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "c8f14d93010278bb17006bdccf19c52bc1b196267525905516d3934345c486e9"
+    },
+    "sourceSrc": "/phonics-audio/source-2a8d8526f3a70a8ec0f6afff.mp3",
+    "sourceSha256": "c8f14d93010278bb17006bdccf19c52bc1b196267525905516d3934345c486e9",
+    "durationSeconds": 0.865792,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.865792,
+      "peak": 0.779999,
+      "rms": 0.128056,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "cbf1825f2d663a1d14c71b22": {
+    "text": "gờ",
+    "src": "/phonics-audio/segment-c1df2b90f0fa06f296a6520f.wav",
+    "sha256": "c1df2b90f0fa06f296a6520fe0db03faf4e06340689f5138bfde09082b336098",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "gờ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-22%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.831333,
+        "peak": 0.74588,
+        "rms": 0.09871,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180125,
+        "trailingSilenceSeconds": 1.270958,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3603,
+      "retainedSourceEnd": 15369,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.045744,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.49025,
+        "peak": 0.78,
+        "rms": 0.199509,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080042,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "1011fb5d7a6717e07b37ae360f0eb367978db52b63e580454212c8bd9fb88c64"
+    },
+    "sourceSrc": "/phonics-audio/source-cbf1825f2d663a1d14c71b22.mp3",
+    "sourceSha256": "1011fb5d7a6717e07b37ae360f0eb367978db52b63e580454212c8bd9fb88c64",
+    "durationSeconds": 0.49025,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080042,
+    "quality": {
+      "durationSeconds": 0.49025,
+      "peak": 0.779999,
+      "rms": 0.199509,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080042,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "42f75bdee251c2ba38e64709": {
+    "text": "ga",
+    "src": "/phonics-audio/segment-8110b597687fc4cac78ab635.wav",
+    "sha256": "8110b597687fc4cac78ab635fed027f4a70d3bbf55d8cf2bfd2a8cfcf3b50898",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "ga"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.608397,
+        "rms": 0.065436,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185167,
+        "trailingSilenceSeconds": 1.346458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3724,
+      "retainedSourceEnd": 14533,
+      "providerWordEndSeconds": 0.471083,
+      "gain": 1.282057,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.450375,
+        "peak": 0.78,
+        "rms": 0.171037,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "ga",
+          "start": 0.128958,
+          "end": 0.471083
+        }
+      ],
+      "providerText": "ga."
+    },
+    "sourceSrc": "/phonics-audio/source-42f75bdee251c2ba38e64709.mp3",
+    "sourceSha256": "dd4ad07cf0987f300dbbf8ac9fb31e6abbf0fb99fd26a09a26a88d59c09860ab",
+    "durationSeconds": 0.450375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.450375,
+      "peak": 0.779999,
+      "rms": 0.171037,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "66fb5a8c6af4c13e6f4e9f01": {
+    "text": "vịt",
+    "src": "/phonics-audio/segment-8faaa1f9a48ab3f3039f2a2f.wav",
+    "sha256": "8faaa1f9a48ab3f3039f2a2f48a9f545b42760957e5358207157b6959803248c",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Vịt"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.870542,
+        "peak": 0.738155,
+        "rms": 0.075576,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190042,
+        "trailingSilenceSeconds": 1.480458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3841,
+      "retainedSourceEnd": 11282,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.056688,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.310042,
+        "peak": 0.78,
+        "rms": 0.196157,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080042,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "39dc852b0290ac8af79009e170af8bcae3cd392735bc8ccf017e7ef846748af3"
+    },
+    "sourceSrc": "/phonics-audio/source-66fb5a8c6af4c13e6f4e9f01.mp3",
+    "sourceSha256": "39dc852b0290ac8af79009e170af8bcae3cd392735bc8ccf017e7ef846748af3",
+    "durationSeconds": 0.310042,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080042,
+    "quality": {
+      "durationSeconds": 0.310042,
+      "peak": 0.779999,
+      "rms": 0.196157,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080042,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "aa7efeae710ad893d927c974": {
+    "text": "ít",
+    "src": "/phonics-audio/segment-e3953d6e4c858b0106a2d0de.wav",
+    "sha256": "e3953d6e4c858b0106a2d0dea26279cdc829cb9c7e38144b07f56ca9bd09c9c5",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Ít"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-22%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.843375,
+        "peak": 0.743372,
+        "rms": 0.082312,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180292,
+        "trailingSilenceSeconds": 0.921708,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3607,
+      "retainedSourceEnd": 24040,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.049273,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.851375,
+        "peak": 0.78,
+        "rms": 0.127086,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.030042,
+        "trailingSilenceSeconds": 0.080167,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "7477fbc705e66c76d002fdfe74a2abc70913e7178540b9109776e951683c27eb"
+    },
+    "sourceSrc": "/phonics-audio/source-aa7efeae710ad893d927c974.mp3",
+    "sourceSha256": "7477fbc705e66c76d002fdfe74a2abc70913e7178540b9109776e951683c27eb",
+    "durationSeconds": 0.851375,
+    "leadingSilenceSeconds": 0.030042,
+    "trailingSilenceSeconds": 0.080167,
+    "quality": {
+      "durationSeconds": 0.851375,
+      "peak": 0.779999,
+      "rms": 0.127086,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.030042,
+      "trailingSilenceSeconds": 0.080167,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "a88e3ad49985cb2ccfbead73": {
+    "text": "bò",
+    "src": "/phonics-audio/segment-14700ff1b2182b34d7b812e7.wav",
+    "sha256": "14700ff1b2182b34d7b812e76b59f716d444d7d9f7b5f4e7cc64384150f7486f",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Bò"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.85775,
+        "peak": 0.742851,
+        "rms": 0.078066,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.18525,
+        "trailingSilenceSeconds": 1.306958,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3726,
+      "retainedSourceEnd": 15139,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.050008,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.475542,
+        "peak": 0.78,
+        "rms": 0.162014,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080125,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "47eb9812af6b5054f597a0df2870d5abb53f1d884f5036efcbc2de05239a3519"
+    },
+    "sourceSrc": "/phonics-audio/source-a88e3ad49985cb2ccfbead73.mp3",
+    "sourceSha256": "47eb9812af6b5054f597a0df2870d5abb53f1d884f5036efcbc2de05239a3519",
+    "durationSeconds": 0.475542,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080125,
+    "quality": {
+      "durationSeconds": 0.475542,
+      "peak": 0.779999,
+      "rms": 0.162014,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080125,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "e70ebbbe8de7c2806cb10fe2": {
+    "text": "tôm",
+    "src": "/phonics-audio/segment-7b1364290a497edb99364992.wav",
+    "sha256": "7b1364290a497edb99364992229aebcfd59080d0a7e2327855292d09cc5a707f",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Tôm"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.852792,
+        "peak": 0.7686,
+        "rms": 0.095563,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.18525,
+        "trailingSilenceSeconds": 0.921417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3726,
+      "retainedSourceEnd": 24273,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.014833,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.856125,
+        "peak": 0.78,
+        "rms": 0.142669,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080125,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "e5f3ba38ec276b19d5e09c2fda4352750383317fcd25bcde641c3e5ba5079a88"
+    },
+    "sourceSrc": "/phonics-audio/source-e70ebbbe8de7c2806cb10fe2.mp3",
+    "sourceSha256": "e5f3ba38ec276b19d5e09c2fda4352750383317fcd25bcde641c3e5ba5079a88",
+    "durationSeconds": 0.856125,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080125,
+    "quality": {
+      "durationSeconds": 0.856125,
+      "peak": 0.779999,
+      "rms": 0.142669,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080125,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "1f9dd985841555a966013da4": {
+    "text": "ôm",
+    "src": "/phonics-audio/segment-2685ace7c8b205e5540efd1b.wav",
+    "sha256": "2685ace7c8b205e5540efd1bbe9654fbb1366988208b4d20937c81ae3e831cbd",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "ôm"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-22%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.849958,
+        "peak": 0.741896,
+        "rms": 0.081317,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180458,
+        "trailingSilenceSeconds": 0.9225,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3611,
+      "retainedSourceEnd": 24179,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.05136,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.857,
+        "peak": 0.78,
+        "rms": 0.12561,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.030042,
+        "trailingSilenceSeconds": 0.080208,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "a92daf18174acd737725c133c3471bf0e1edeb20304e3effd93ff3bf75e772fb"
+    },
+    "sourceSrc": "/phonics-audio/source-1f9dd985841555a966013da4.mp3",
+    "sourceSha256": "a92daf18174acd737725c133c3471bf0e1edeb20304e3effd93ff3bf75e772fb",
+    "durationSeconds": 0.857,
+    "leadingSilenceSeconds": 0.030042,
+    "trailingSilenceSeconds": 0.080208,
+    "quality": {
+      "durationSeconds": 0.857,
+      "peak": 0.779999,
+      "rms": 0.125609,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.030042,
+      "trailingSilenceSeconds": 0.080208,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "b7af2cba8c6341ad34ad4e56": {
+    "text": "cua",
+    "src": "/phonics-audio/segment-d5d97fd8b7bedd8ca6295a84.wav",
+    "sha256": "d5d97fd8b7bedd8ca6295a84f340ca488bef8870f6175b945db5aa437bc3d710",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Cua"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.854,
+        "peak": 0.740827,
+        "rms": 0.109565,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185375,
+        "trailingSilenceSeconds": 1.373,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3729,
+      "retainedSourceEnd": 13464,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.052877,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.405625,
+        "peak": 0.78,
+        "rms": 0.246628,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.030042,
+        "trailingSilenceSeconds": 0.080125,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "5e832fdad1b05d6c0aea6ed7c493c51bf46ba094efd360748cf7db3c448615b2"
+    },
+    "sourceSrc": "/phonics-audio/source-b7af2cba8c6341ad34ad4e56.mp3",
+    "sourceSha256": "5e832fdad1b05d6c0aea6ed7c493c51bf46ba094efd360748cf7db3c448615b2",
+    "durationSeconds": 0.405625,
+    "leadingSilenceSeconds": 0.030042,
+    "trailingSilenceSeconds": 0.080125,
+    "quality": {
+      "durationSeconds": 0.405625,
+      "peak": 0.779999,
+      "rms": 0.246628,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.030042,
+      "trailingSilenceSeconds": 0.080125,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "12d7ca800ee8c1f8d68ba76e": {
+    "text": "lá",
+    "src": "/phonics-audio/segment-979d5fc313dfe69bc708ef4a.wav",
+    "sha256": "979d5fc313dfe69bc708ef4a754d5aa90fcb80b66e234826062549e9bd201f92",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "lá"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.737276,
+        "rms": 0.093395,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 0.921,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 24744,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.057949,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.880833,
+        "peak": 0.78,
+        "rms": 0.144044,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "aefdb0d8dbbf995f0c5f748168ab8f64dd2e820cdeb3e46e3b01c5b10b880cf7"
+    },
+    "sourceSrc": "/phonics-audio/source-12d7ca800ee8c1f8d68ba76e.mp3",
+    "sourceSha256": "aefdb0d8dbbf995f0c5f748168ab8f64dd2e820cdeb3e46e3b01c5b10b880cf7",
+    "durationSeconds": 0.880833,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.880833,
+      "peak": 0.779999,
+      "rms": 0.144044,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "abacda330fe6ae52af7a4937": {
+    "text": "la",
+    "src": "/phonics-audio/segment-9d76a604308baaac956ae19e.wav",
+    "sha256": "9d76a604308baaac956ae19e2b82f40359c6be7d54411b0c30a91d5bdca0dc7d",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "la"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.515677,
+        "rms": 0.067053,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.175167,
+        "trailingSilenceSeconds": 1.341458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3484,
+      "retainedSourceEnd": 14653,
+      "providerWordEndSeconds": 0.484207,
+      "gain": 1.512574,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.465375,
+        "peak": 0.78,
+        "rms": 0.203417,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "la",
+          "start": 0.115791,
+          "end": 0.484207
+        }
+      ],
+      "providerText": "la"
+    },
+    "sourceSrc": "/phonics-audio/source-abacda330fe6ae52af7a4937.mp3",
+    "sourceSha256": "ac2366f4aac79c6c2c45dd99f7b93c8cdc6019bd9643b79d18b13a17a9a2ef3b",
+    "durationSeconds": 0.465375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.465375,
+      "peak": 0.779999,
+      "rms": 0.203417,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "dde14047cbd4aca4a383fdb9": {
+    "text": "bút",
+    "src": "/phonics-audio/segment-b826d6d9fa45061f44102e10.wav",
+    "sha256": "b826d6d9fa45061f44102e10f92e754c7daccd5e74272124dc791e964583daa6",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "bút"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-10%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.858042,
+        "peak": 0.742743,
+        "rms": 0.080821,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185292,
+        "trailingSilenceSeconds": 0.921542,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3727,
+      "retainedSourceEnd": 24396,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.050162,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.861208,
+        "peak": 0.78,
+        "rms": 0.124668,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.030042,
+        "trailingSilenceSeconds": 0.080125,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "92a784cd3473a0e91d383882c1083c1bc8e23494366b4c13c3db4ac64ad42537"
+    },
+    "sourceSrc": "/phonics-audio/source-dde14047cbd4aca4a383fdb9.mp3",
+    "sourceSha256": "92a784cd3473a0e91d383882c1083c1bc8e23494366b4c13c3db4ac64ad42537",
+    "durationSeconds": 0.861208,
+    "leadingSilenceSeconds": 0.030042,
+    "trailingSilenceSeconds": 0.080125,
+    "quality": {
+      "durationSeconds": 0.861208,
+      "peak": 0.779999,
+      "rms": 0.124667,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.030042,
+      "trailingSilenceSeconds": 0.080125,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "e581f0ef2d1247161692f173": {
+    "text": "út",
+    "src": "/phonics-audio/segment-e8fe222e6fcada5a95a65259.wav",
+    "sha256": "e8fe222e6fcada5a95a65259842c4847525c22f035e210c9773da3dab35c73de",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "út"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+4Hz",
+    "rate": "-22%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.845375,
+        "peak": 0.743922,
+        "rms": 0.064057,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.18,
+        "trailingSilenceSeconds": 0.920208,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3600,
+      "retainedSourceEnd": 24124,
+      "providerWordEndSeconds": 0.0,
+      "gain": 1.048497,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.855167,
+        "peak": 0.78,
+        "rms": 0.098662,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080042,
+        "silenceRmsThreshold": 0.00025
+      },
+      "reusedVerifiedSourceSha256": "c37497ebe00d11d307ef3fda97649a3d47692bc8b82bf2074def290246f1dde2"
+    },
+    "sourceSrc": "/phonics-audio/source-e581f0ef2d1247161692f173.mp3",
+    "sourceSha256": "c37497ebe00d11d307ef3fda97649a3d47692bc8b82bf2074def290246f1dde2",
+    "durationSeconds": 0.855167,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080042,
+    "quality": {
+      "durationSeconds": 0.855167,
+      "peak": 0.779999,
+      "rms": 0.098662,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080042,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "2883b6ee6c0dfe81da83b969": {
+    "text": "ma",
+    "src": "/phonics-audio/segment-dded933f8753af87343bc9bd.wav",
+    "sha256": "dded933f8753af87343bc9bd506fa40adb7c5dd9f744aaf3e55634373a9d2b66",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "ma"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.573625,
+        "rms": 0.072645,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.175167,
+        "trailingSilenceSeconds": 1.331458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3484,
+      "retainedSourceEnd": 14893,
+      "providerWordEndSeconds": 0.497374,
+      "gain": 1.359773,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.475375,
+        "peak": 0.78,
+        "rms": 0.196022,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.035,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "ma",
+          "start": 0.115791,
+          "end": 0.497374
+        }
+      ],
+      "providerText": "\"ma\""
+    },
+    "sourceSrc": "/phonics-audio/source-2883b6ee6c0dfe81da83b969.mp3",
+    "sourceSha256": "087fb70cdc1c3d97c1eefeb378628a1d7a3baec97e522f322b2718d4018503de",
+    "durationSeconds": 0.475375,
+    "leadingSilenceSeconds": 0.035,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.475375,
+      "peak": 0.779999,
+      "rms": 0.196022,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.035,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "6a7542702bb9c6760c2f52db": {
+    "text": "mà",
+    "src": "/phonics-audio/segment-81a52a1fe98ee6a8e38d3c7d.wav",
+    "sha256": "81a52a1fe98ee6a8e38d3c7d5e7814ac502e828ac4c0b1c59af791c26276b1d1",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "mà"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.495334,
+        "rms": 0.055326,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.190167,
+        "trailingSilenceSeconds": 1.286375,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3844,
+      "retainedSourceEnd": 15975,
+      "providerWordEndSeconds": 0.510541,
+      "gain": 1.574694,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.505458,
+        "peak": 0.78,
+        "rms": 0.167662,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "mà",
+          "start": 0.128958,
+          "end": 0.510541
+        }
+      ],
+      "providerText": "mà"
+    },
+    "sourceSrc": "/phonics-audio/source-6a7542702bb9c6760c2f52db.mp3",
+    "sourceSha256": "2aef921684d2082d635eb6efb8e9cf5e9c26603838b650409ea688120f122d1c",
+    "durationSeconds": 0.505458,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.505458,
+      "peak": 0.779999,
+      "rms": 0.167662,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "d94bc2296783fdc9dd797626": {
+    "text": "má",
+    "src": "/phonics-audio/segment-3c342d31ef04740c9d2c9821.wav",
+    "sha256": "3c342d31ef04740c9d2c98216c80da72e5c9df2d9e22d466237e51d966c93c97",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "má"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.501377,
+        "rms": 0.061918,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.180167,
+        "trailingSilenceSeconds": 1.331458,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3604,
+      "retainedSourceEnd": 14893,
+      "providerWordEndSeconds": 0.484207,
+      "gain": 1.555716,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.470375,
+        "peak": 0.78,
+        "rms": 0.192167,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "má",
+          "start": 0.115791,
+          "end": 0.484207
+        }
+      ],
+      "providerText": "má"
+    },
+    "sourceSrc": "/phonics-audio/source-d94bc2296783fdc9dd797626.mp3",
+    "sourceSha256": "142848eeb47ccb12e50bc9bf0a4fd3b9a4806d3001c184e76587fb5270110869",
+    "durationSeconds": 0.470375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.470375,
+      "peak": 0.779999,
+      "rms": 0.192167,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "8947dbeeef97df7cc633d171": {
+    "text": "mả",
+    "src": "/phonics-audio/segment-52327d0ee688753e8d76385d.wav",
+    "sha256": "52327d0ee688753e8d76385d753b4e92b934c35669e12bd86a4d0018945704f6",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Mả"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.606135,
+        "rms": 0.061899,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.185167,
+        "trailingSilenceSeconds": 1.281375,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3724,
+      "retainedSourceEnd": 16095,
+      "providerWordEndSeconds": 0.549999,
+      "gain": 1.286843,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.515458,
+        "peak": 0.78,
+        "rms": 0.151797,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.075083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Mả",
+          "start": 0.128958,
+          "end": 0.549999
+        }
+      ],
+      "providerText": "Mả."
+    },
+    "sourceSrc": "/phonics-audio/source-8947dbeeef97df7cc633d171.mp3",
+    "sourceSha256": "b99e69115fd96a7d39b0fe9f90a13e96bd9b330488cbeb1b2799ed6826b6251e",
+    "durationSeconds": 0.515458,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.075083,
+    "quality": {
+      "durationSeconds": 0.515458,
+      "peak": 0.779999,
+      "rms": 0.151797,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.075083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "3238b1cf949b5097f2f5f168": {
+    "text": "mã",
+    "src": "/phonics-audio/segment-d6adbc15028a56de31a879e2.wav",
+    "sha256": "d6adbc15028a56de31a879e2d04cae6f361c997094af10e017d411473503e217",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Mã"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.577392,
+        "rms": 0.057253,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.200208,
+        "trailingSilenceSeconds": 1.291417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 4085,
+      "retainedSourceEnd": 15854,
+      "providerWordEndSeconds": 0.523708,
+      "gain": 1.350902,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.490375,
+        "peak": 0.78,
+        "rms": 0.151116,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Mã",
+          "start": 0.128958,
+          "end": 0.523708
+        }
+      ],
+      "providerText": "Mã."
+    },
+    "sourceSrc": "/phonics-audio/source-3238b1cf949b5097f2f5f168.mp3",
+    "sourceSha256": "590e75a15a376d5433c1305e1403ef246fcc5896cabcfc53695837161ff374b9",
+    "durationSeconds": 0.490375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.490375,
+      "peak": 0.779999,
+      "rms": 0.151116,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  },
+  "d107364eaa74603adf8d2bbe": {
+    "text": "mạ",
+    "src": "/phonics-audio/segment-247324960a0ebbd95d885fa4.wav",
+    "sha256": "247324960a0ebbd95d885fa4d2ba0e2302b5d73bb4ae78b4519e7125204d441b",
+    "complete": true,
+    "providerStreamCompleted": true,
+    "providerWords": [
+      "Mạ"
+    ],
+    "voice": "vi-VN-HoaiMyNeural",
+    "pitch": "+0Hz",
+    "rate": "-5%",
+    "requestedPitch": "+0Hz",
+    "requestedRate": "-5%",
+    "profile": 3,
+    "audit": {
+      "source": {
+        "durationSeconds": 1.872,
+        "peak": 0.496032,
+        "rms": 0.055868,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.195208,
+        "trailingSilenceSeconds": 1.311417,
+        "silenceRmsThreshold": 0.00025
+      },
+      "retainedSourceStart": 3965,
+      "retainedSourceEnd": 15374,
+      "providerWordEndSeconds": 0.510541,
+      "gain": 1.57248,
+      "addedLeadingSamples": 0,
+      "addedTrailingSamples": 0,
+      "processed": {
+        "durationSeconds": 0.475375,
+        "peak": 0.78,
+        "rms": 0.174335,
+        "clippedSamples": 0,
+        "leadingSilenceSeconds": 0.03,
+        "trailingSilenceSeconds": 0.080083,
+        "silenceRmsThreshold": 0.00025
+      },
+      "providerTimings": [
+        {
+          "text": "Mạ",
+          "start": 0.128958,
+          "end": 0.510541
+        }
+      ],
+      "providerText": "Mạ."
+    },
+    "sourceSrc": "/phonics-audio/source-d107364eaa74603adf8d2bbe.mp3",
+    "sourceSha256": "43872b25c78b14576db98a1ab3a458596e904719bee059761bbd982ce527a108",
+    "durationSeconds": 0.475375,
+    "leadingSilenceSeconds": 0.03,
+    "trailingSilenceSeconds": 0.080083,
+    "quality": {
+      "durationSeconds": 0.475375,
+      "peak": 0.779999,
+      "rms": 0.174335,
+      "clippedSamples": 0,
+      "leadingSilenceSeconds": 0.03,
+      "trailingSilenceSeconds": 0.080083,
+      "silenceRmsThreshold": 0.00025
+    },
+    "codec": "pcm_s16le",
+    "pcmRevision": 1
+  }
+}

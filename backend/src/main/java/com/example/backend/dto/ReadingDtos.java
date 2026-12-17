@@ -10,11 +10,25 @@ public final class ReadingDtos {
             String sampleText, String illustration, List<String> acceptedTexts, int difficulty, String exampleText) {}
     public record Lesson(String id, String title, String description, String category, List<Item> items) {}
     public record Word(String expected, String recognized, String status) {}
+    public record SyllableMatch(String expected,String recognized,String status,java.util.Map<String,String> expectedParts,
+            java.util.Map<String,String> recognizedParts,int matchingParts,int totalParts,List<String> practiceTips) {}
+    public record ReadingMatch(String version,boolean correct,double percentage,int matchingParts,int totalParts,
+            String expectedText,int decorativeStars,String encouragement,List<SyllableMatch> syllables,List<String> practiceTips) {}
     public record Comparison(boolean matched, double accuracy, String expectedText, String normalizedExpected,
-            String normalizedTranscript, List<Word> words, List<String> matchedWords, List<String> unmatchedWords) {}
+            String normalizedTranscript, List<Word> words, List<String> matchedWords, List<String> unmatchedWords,
+            ReadingMatch readingMatch) {
+        public Comparison(boolean matched,double accuracy,String expectedText,String normalizedExpected,String normalizedTranscript,
+                List<Word> words,List<String> matchedWords,List<String> unmatchedWords) {
+            this(matched,accuracy,expectedText,normalizedExpected,normalizedTranscript,words,matchedWords,unmatchedWords,null);
+        }
+        public Comparison withReadingMatch(ReadingMatch result) {
+            return new Comparison(matched,accuracy,expectedText,normalizedExpected,normalizedTranscript,words,matchedWords,unmatchedWords,result);
+        }
+    }
     public record Attempt(long id, long studentId, String itemId, String expectedText, String transcript,
             Comparison comparison, double durationSeconds, double processingTimeMs, String model,
             LocalDateTime createdAt, String feedback) {}
+    public record RequestState(String status, Attempt attempt) {}
     public record AttemptPage(List<Attempt> content, int page, int totalPages, long totalElements) {}
     public record Progress(String itemId, int attempts, int matchedAttempts, LocalDateTime lastAttemptAt) {}
     public record Day(String date, long attempts, long gameRounds) {}

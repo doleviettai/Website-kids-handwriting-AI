@@ -1,5 +1,27 @@
 # Trạng thái và bàn giao
 
+## Mức khớp từng phần và lỗi gửi animal-dog — 17/12/2026
+
+Yêu cầu mới cho phép thêm mức khớp âm đầu/vần/thanh theo transcript, bốn câu động viên và 1–4 sao trang trí; thay cho giới hạn cũ không đổi thang hiển thị, nhưng vẫn giữ sao thưởng, XP, tiến độ và completion. Đã thêm ReadingMatchEvaluator/readingMatch trong comparison_json, không migration; legacy matched/accuracy vẫn giữ cho tiến độ/trò chơi, lịch sử thiếu readingMatch vẫn đọc được và không chấm lại.
+
+Đã tái hiện lỗi thật trên backend8080 cũ: cùng token PARENT/đúng bé, GET requests403 nhưng POST animal-dog200. Nguyên nhân endpoint tra mã mới chưa được process nạp; không phải bằng chứng tab giáo viên ghi đè token. readingSubmission tương thích lỗi403/404/405 ở tra mã bằng cách xác minh /auth/me PARENT và /students có đúng bé trước khi POST cùng UUID; SecurityConfig/auth/client/Workspace không nới hoặc sửa. Đã gửi lại trên Chrome5173→8080 thành công, fixture UUID được dọn. E2E hai tab login giáo viên thật xác nhận sessionStorage phụ huynh không đổi; teacher vẫn403, hồ sơ khác bị chặn.
+
+Mức khớp từ số phần khớp/tổng phần sau căn chỉnh, không ép các mốc25/50/75; tiếng không âm đầu chỉ có vần/thanh, phần thừa/thiếu bị phạt. Chó/cho và chó/khó66,66%; chó/mèo0; đúng100 mới ghi Đọc đúng. Chọn mức động viên bằng số đếm nguyên, phần trăm cắt xuống2 số lẻ để lỗi không bị làm tròn thành100. Không có lời/lỗi hệ thống không chấm0. Giữ ghi chú đây là cấu trúc lời máy nghe được, không phải điểm phát âm.
+
+27Java/build/lint/bootJar đạt; kết quả E2E cuối và trạng thái runtime ghi trong [KET_QUA_CAI_TIEN_LUYEN_DOC.md](../KET_QUA_CAI_TIEN_LUYEN_DOC.md). Chưa micro/điện thoại thật/đánh giá giọng trẻ. Không commit/push hoặc đổi checkpoint/migration; giữ các thay đổi chưa commit có trước.
+
+
+## Ổn định riêng luyện đọc — 17/12/2026
+
+- Yêu cầu hiện tại chỉ cho cải tiến luyện đọc; không commit/push, không sửa chức năng khác, không đổi cách chấm/XP/sao/hoàn thành hoặc V8/V9. Các chỉ dẫn đồng bộ Git lịch sử bên dưới không tự cấp quyền commit ở lượt này.
+- Baseline: 12/12 Java đạt, build/lint đạt; AI/test speech import lỗi do venv thiếu cv2 rồi onnxruntime (đã có trong requirements). E2E 11/17 đạt: ba lỗi phụ thuộc AI, ba test audio lệch nguồn hiện tại. Cài lại đúng hai dependency thiếu trong venv, không sửa main.py/code chức năng khác hoặc checkpoint.
+- Đã sửa: ưu tiên bản thu người thật trong readingAudio; tra GET /reading/students/{id}/requests/{requestId}, chặn trùng đang suy luận trong process; SPEECH_BUSY có mã/Retry-After; retry 2/4/8 giây có hủy; giữ mã/hash trong sessionStorage theo bài/phiên câu, không lưu audio ở đó; lọc lịch sử backend trước phân trang; lỗi micro rõ hơn, có MP4/AAC, thông báo tự dừng 30 giây; nhãn so khớp lời máy nghe thay vì chấm phát âm.
+- Công cụ mới: complete_reading_samples.py tạo học liệu TTS thật còn thiếu và reading-review.html/json; evaluate_reading_asr.py đo WER/tỉ lệ câu khớp trên audio/lời chép thật, có hướng dẫn và 5 test thuật toán. Không có dữ liệu giọng trẻ, không báo số accuracy.
+- Kiểm tra cuối: **16/16 Java, 23/23 speech, 24/24 E2E đọc (một lượt), 5/5 test thuật toán; build/lint đạt**. Đã xem ảnh kết quả và practice 390px. Test mất phản hồi dùng WAV thật/UUID trình duyệt để khắc phục Playwright route.fetch thiếu binary; chỉ giả nhánh lỗi, không giả transcript thành công. Test tự dừng dùng đồng hồ JS giả sau khi native recorder đã tạo byte.
+- DB kiểm thử riêng trên MySQL8.4.4, V1–V12 đã có sẵn trong source; không áp migration lên database ứng dụng, không thêm/sửa migration. Bộ phát audio là phần dùng chung bắt buộc đổi thứ tự; không sửa API client/exception handler chung hoặc code chức năng khác. Giữ file Story chưa commit của người dùng.
+- Số mẫu trước/sau, nguồn, danh sách file mới, phần còn thiếu và checklist thiết bị thật ở [KET_QUA_CAI_TIEN_LUYEN_DOC.md](../KET_QUA_CAI_TIEN_LUYEN_DOC.md); [BAO_CAO_LUYEN_DOC.md](../BAO_CAO_LUYEN_DOC.md) cập nhật theo code. Mẫu TTS cần con người nghe duyệt; metadata/hashes không chứng minh phát âm chuẩn.
+
+
 ## Đồng bộ nguyenvanhoang đã test vào master — 17/12/2026
 
 - Người dùng xác nhận đã test xong và yêu cầu đồng bộ nguyenvanhoang vào master. Đã fetch origin; master trước merge là e591b64, phần code Hoàng mới nhất là2efa83c. Yêu cầu hiện tại cho phép hoàn tất commit merge và push master, thay cho quy tắc không tự commit của các lượt chỉ khảo sát trước.

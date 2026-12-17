@@ -24,7 +24,8 @@ public class ReadingController {
     @PostMapping(value="/attempts",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     public Attempt submit(@AuthenticationPrincipal Jwt jwt,@RequestParam long studentId,@RequestParam String itemId,@RequestParam String requestId,@RequestPart("file") MultipartFile file){return reading.submit(uid(jwt),studentId,itemId,requestId,file);}
     @GetMapping("/attempts/{id}") public Attempt attempt(@AuthenticationPrincipal Jwt jwt,@PathVariable long id){return persistence.detail(uid(jwt),id);}
-    @GetMapping("/students/{id}/history") public AttemptPage history(@AuthenticationPrincipal Jwt jwt,@PathVariable long id,@RequestParam(defaultValue="0") int page){return persistence.history(uid(jwt),id,page);}
+    @GetMapping("/students/{id}/history") public AttemptPage history(@AuthenticationPrincipal Jwt jwt,@PathVariable long id,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="false") boolean onlyUnmatched){return persistence.history(uid(jwt),id,page,onlyUnmatched);}
+    @GetMapping("/students/{id}/requests/{requestId}") public RequestState requestState(@AuthenticationPrincipal Jwt jwt,@PathVariable long id,@PathVariable String requestId){return reading.status(uid(jwt),id,requestId);}
     @GetMapping("/students/{id}/summary") public Summary summary(@AuthenticationPrincipal Jwt jwt,@PathVariable long id){return persistence.summary(uid(jwt),id);}
     @PostMapping("/students/{id}/activity") public ActivityResult activity(@AuthenticationPrincipal Jwt jwt,@PathVariable long id,@Valid @RequestBody ActivityEvent input){return activity.record(uid(jwt),id,input);}
     @PostMapping("/games") public GameSession createGame(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody CreateGame input){return games.create(uid(jwt),input);}

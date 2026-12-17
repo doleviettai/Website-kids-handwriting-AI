@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 export type RecorderState = 'idle' | 'requesting' | 'recording' | 'ready' | 'error'
 const MAX_BYTES = 10 * 1024 * 1024
-const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
+const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/ogg;codecs=opus', 'audio/webm']
 
 export function useAudioRecorder(maxSeconds = 30) {
   const recorder = useRef<MediaRecorder | null>(null)
@@ -19,6 +19,7 @@ export function useAudioRecorder(maxSeconds = 30) {
   const [url, setUrl] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [seconds, setSeconds] = useState(0)
+  const [notice, setNotice] = useState('')
 
   const publish = useCallback((blob: Blob | null) => {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current)
@@ -54,6 +55,7 @@ export function useAudioRecorder(maxSeconds = 30) {
     setState('idle')
     setSeconds(0)
     setError('')
+    setNotice('')
   }, [publish, release])
 
   const start = useCallback(async () => {
@@ -106,7 +108,7 @@ export function useAudioRecorder(maxSeconds = 30) {
         recorder.current = null
         const elapsed = Math.min(maxSeconds, (performance.now() - startedAt.current) / 1000)
         setSeconds(elapsed)
-        const blob = new Blob(chunks.current, { type: next.mimeType })
+        const blob = new Blob(chunks.current, { type: next.mimeType || mime })
         if (!blob.size || elapsed < 0.25) {
           setState('error')
           setError('Bản ghi quá ngắn hoặc chưa có dữ liệu. Bé đọc rồi thử lại nhé.')
@@ -121,15 +123,25 @@ export function useAudioRecorder(maxSeconds = 30) {
       timer.current = setInterval(() => {
         const elapsed = (performance.now() - startedAt.current) / 1000
         setSeconds(Math.min(maxSeconds, elapsed))
-        if (elapsed >= maxSeconds - 0.1) stop()
+        if (elapsed >= maxSeconds - 0.1) {
+          setNotice('Đã tự dừng ở giới hạn 30 giây. Bé nghe lại và chỉ gửi phần đã ghi; có thể chia bài dài thành nhiều lần.')
+          stop()
+        }
       }, 100)
     } catch (cause) {
       if (!mounted.current || request !== generation.current) return
       release()
       setState('error')
-      setError(cause instanceof DOMException && cause.name === 'NotAllowedError'
+      const name = cause instanceof DOMException ? cause.name : ''
+      setError(name === 'NotAllowedError' || name === 'SecurityError'
         ? 'Chưa được phép dùng micro. Ba mẹ mở quyền micro ở biểu tượng cạnh địa chỉ web nhé.'
-        : 'Chưa mở được micro. Ba mẹ kiểm tra thiết bị hoặc chọn file ghi âm có sẵn nhé.')
+        : name === 'NotFoundError' || name === 'OverconstrainedError'
+          ? 'Không tìm thấy micro phù hợp. Ba mẹ kết nối micro hoặc chọn file ghi âm có sẵn nhé.'
+          : name === 'NotReadableError'
+            ? 'Micro đang bận hoặc chưa dùng được. Ba mẹ đóng ứng dụng đang dùng micro rồi thử lại nhé.'
+            : cause instanceof Error && cause.message === 'UNSUPPORTED_RECORDER'
+              ? 'Trình duyệt chưa ghi được định dạng audio phù hợp. Ba mẹ thử Chrome hoặc Safari mới, hoặc chọn file có sẵn.'
+              : 'Chưa mở được micro. Ba mẹ kiểm tra thiết bị hoặc chọn file ghi âm có sẵn nhé.')
     } finally {
       if (request === generation.current) pending.current = false
     }
@@ -185,5 +197,5 @@ export function useAudioRecorder(maxSeconds = 30) {
     }
   }, [cancelPending, invalidate, release, stop])
 
-  return { state, audio, url, error, seconds, start, stop, reset, selectFile }
+  return { state, audio, url, error, notice, seconds, start, stop, reset, selectFile }
 }

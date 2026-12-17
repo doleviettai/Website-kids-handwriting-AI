@@ -1,5 +1,25 @@
 # Nghiệm thu module học đọc — 30/11/2026
 
+## Mức khớp luyện đọc — 17/12/2026
+
+Bản hiện tại đã bổ sung mức khớp cấu trúc từng tiếng trong transcript, tính ở backend; có bốn mức động viên, 1–4 sao trang trí và nút nghe/đọc lại. Bộ mới đạt **27 test Java và 30 E2E**, cùng build/lint/bootJar; đã gửi bài thật ở web5173/backend8080 và xác nhận “cho” → bài “chó” hiện66,66%, lưu2/3 phần khớp và không tăng sao thưởng. Nguồn: [kết quả mới](../KET_QUA_CAI_TIEN_LUYEN_DOC.md), [ReadingMatchTests](../backend/src/test/java/com/example/backend/ReadingMatchTests.java), [reading-permissions.spec.ts](../frontend/e2e/reading-permissions.spec.ts).
+
+Lỗi gửi trước đây được tái hiện do backend8080 cũ chưa nạp API tra mã; SecurityConfig không nới. Frontend xác minh PARENT/hồ sơ khi tương thích endpoint cũ; hai tab PARENT/TEACHER đã kiểm tra không ghi đè sessionStorage. Backend8080 đã được nạp JAR cuối, không có migration mới; cần đăng nhập lại sau restart. Model chỉ nhận audio, không nhận đáp án.
+
+Các kết quả24E2E/16Java và mô tả chỉ đối chiếu nguyên tiếng bên dưới là lịch sử. Trường legacy vẫn giữ cho tiến độ/trò chơi, mức mới ở readingMatch không đổi XP/sao/hoàn thành. Chưa kiểm micro vật lý/điện thoại hoặc độ chính xác giọng trẻ.
+
+
+## Cập nhật ổn định luyện đọc — 17/12/2026
+
+Đã chạy lại dịch vụ trên cổng QA riêng với schema MySQL thử riêng; không sửa database ứng dụng, V8/V9, cách chấm, thưởng hoặc định nghĩa hoàn thành. Kết quả cuối: **16 test Java, 23 test speech, 24 E2E đọc và 5 test thuật toán WER đạt; frontend build/lint đạt**. Các kết quả ngày 30/11–01/12 bên dưới là lịch sử.
+
+Bản thu người thật ưu tiên khi trùng văn bản. Giao diện tra trạng thái mã lượt, retry SPEECH_BUSY 3 lần sau 2/4/8 giây, có hủy chờ; mã/hash được giữ trong sessionStorage theo bé/nội dung và phiên/câu trò đọc. Hủy không hứa dừng suy luận trên server. Lịch sử hỗ trợ onlyUnmatched=true, lọc SQL trước phân trang; không còn chỉ lọc trang hiện tại.
+
+Đã bổ sung công cụ tạo đúng các mẫu đọc còn thiếu qua Edge TTS, có danh sách file mới/trang nghe duyệt; số liệu sau cùng và văn bản chưa tạo được xem [KET_QUA_CAI_TIEN_LUYEN_DOC.md](../KET_QUA_CAI_TIEN_LUYEN_DOC.md). Nguồn được ghi là giọng tổng hợp, không gán CC0 hoặc coi metadata là duyệt ngữ âm. Công cụ WER đọc dữ liệu thật, chưa công bố độ chính xác giọng trẻ.
+
+Giới hạn còn lại: micro vật lý, Android/iPhone/Safari thật, nghe duyệt chuyên môn và đánh giá tập giọng trẻ. Chi tiết thay đổi, lỗi test cũ đã loại trừ và checklist tại [kết quả cải tiến](../KET_QUA_CAI_TIEN_LUYEN_DOC.md), báo cáo mô tả tại [BAO_CAO_LUYEN_DOC.md](../BAO_CAO_LUYEN_DOC.md).
+
+
 ## Cập nhật chặng âm đọc mẫu — 01/12/2026
 
 Đã thêm 8 MP3 giọng người thật CC0, ưu tiên phát local trước khi dùng TTS: ba, bò, chim, chó, cá, giày, hoa, mèo. Nguồn và checksum tại `frontend/public/reading-samples/manifest.json`/`SOURCES.md`; script tải/kiểm tra tại `ai-server/tools/fetch_reading_samples.py`. Không cần voice Việt của hệ điều hành để phát tám bản này. Chưa có đầy đủ: còn 117/125 văn bản mẫu/ví dụ; Wikimedia trả HTTP 429 nên script đã dừng, không thay từ hay dấu để giả đủ học liệu.

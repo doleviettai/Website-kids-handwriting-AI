@@ -124,13 +124,13 @@ Luồng chính: multipart `file`, `studentId`, `itemId`, `requestId` → `POST /
 
 Trò chơi tạo phiên từ backend rồi gửi đáp án theo câu. Ghép chữ dùng chạm hoặc kéo thả; nối hình/từ có thao tác nút bằng bàn phím. Hai trò đọc tên/đọc theo gửi `readingAttemptId` của bài đọc thật; ghi lại hoặc đổi file sẽ vô hiệu kết quả cũ. Thưởng và đối chiếu được server xác minh. ID phiên được giữ trong sessionStorage theo bé/loại trò để tải lại có thể tiếp tục; điểm thưởng không được tự lưu ở frontend.
 
-`useReadingAudio` quản lý tiếng đọc mẫu tiếng Việt, tiếng con vật, hiệu ứng Web Audio tự tạo, nhạc nền chọn bật bằng thao tác và âm lượng/tắt tiếng đồng bộ giữa các màn. Tiếng con vật được phục vụ từ `/reading-audio/`, giấy phép ở [SOURCES.md](public/reading-audio/SOURCES.md); đây là tiếng kêu, khác với phát âm tên. TTS chỉ dùng khi thiết bị có giọng Việt; nếu thiếu hoặc file âm thanh không tải được, UI báo đúng lỗi để phụ huynh hỗ trợ. Không tự phát khi mở trang, không coi có nút nghe là đã kiểm chứng nghe được trên mọi thiết bị. Nghe mẫu/ghi âm/rời màn dừng âm thanh đang phát.
+`useReadingAudio` quản lý tiếng đọc mẫu tiếng Việt, tiếng con vật, hiệu ứng Web Audio tự tạo, nhạc nền chọn bật bằng thao tác và âm lượng/tắt tiếng đồng bộ giữa các màn. Tiếng con vật được phục vụ từ `/reading-audio/`, giấy phép ở [SOURCES.md](public/reading-audio/SOURCES.md); đây là tiếng kêu, khác với phát âm tên. Giọng tổng hợp trên thiết bị chỉ dùng khi thiết bị có giọng Việt; nếu thiếu hoặc file âm thanh không tải được, UI báo đúng lỗi để phụ huynh hỗ trợ. Không tự phát khi mở trang, không coi có nút nghe là đã kiểm chứng nghe được trên mọi thiết bị. Nghe mẫu/ghi âm/rời màn dừng âm thanh đang phát.
 
 Kết quả đọc chỉ là transcript và độ khớp nội dung, không phải đánh giá âm vị/thanh điệu hay điểm phát âm. Sao, XP và huy hiệu ghi nhận hoạt động thật. Độ chính xác ASR với giọng trẻ và khả năng nghe mẫu trên thiết bị đích cần được kiểm chứng riêng.
 
 ### Bản đọc mẫu local — 01/12/2026
 
-Nút nghe ưu tiên MP3 giọng người thật trong `public/reading-samples/manifest.json`, khớp nguyên văn sau chuẩn hóa NFC/hoa thường. Hiện có **8 bản CC0**: ba, bò, chim, chó, cá, giày, hoa, mèo; nguồn/tác giả/hash tại [SOURCES.md](public/reading-samples/SOURCES.md). Không cần thiết bị có voice Việt để nghe các bản này. Những nội dung chưa có vẫn thử TTS tiếng Việt, sau đó báo rõ nếu không phát được. Chưa có bộ thu đầy đủ: còn **117/125 văn bản mẫu/ví dụ**; không dùng từ khác hoặc âm khác dấu để lấp chỗ trống.
+Nút nghe ưu tiên MP3 giọng người thật trong `public/reading-samples/manifest.json`, khớp nguyên văn sau chuẩn hóa NFC/hoa thường. Hiện có **8 bản CC0**: ba, bò, chim, chó, cá, giày, hoa, mèo; nguồn/tác giả/hash tại [SOURCES.md](public/reading-samples/SOURCES.md). Không cần thiết bị có voice Việt để nghe các bản này. Chưa có bản thu người thật thì dùng đoạn âm local trong phonics-audio, tiếp theo file TTS trong learning-voice; chỉ khi không có/phát lỗi mới thử giọng Việt thiết bị. 117/125 là số thiếu **bản thu người thật**, không phải số thiếu của mọi nguồn âm hiện tại. Số đếm sau bổ sung TTS và file mới để nghe duyệt tại [KET_QUA_CAI_TIEN_LUYEN_DOC.md](../KET_QUA_CAI_TIEN_LUYEN_DOC.md); không thay từ hoặc dấu để giả đủ học liệu.
 
 Controller `src/audio/readingAudio.ts` dùng chung cho mọi màn: đổi nguồn hủy cả yêu cầu đang chờ, native player nghe lại được quản lý cùng mẫu/tiếng con vật/nhạc, âm lượng và mute tác động ngay. Quyền micro tới muộn khi tab đã ẩn không được bật ghi âm; lỗi của yêu cầu cũ không dừng bản ghi mới. Lỗi mạng khi mở lại trò chơi giữ phiên để thử lại, không bắt chơi từ đầu.
 
@@ -183,3 +183,20 @@ Test `e2e/recognition.spec.ts` cần FastAPI/model thật, gửi cả ba task r�
 `e2e/lesson-cascade.spec.ts` tạo riêng bài/nội dung và lịch sử fixture, kiểm tra hộp xác nhận xóa, quyền ADMIN, bài/nét/lỗi/tiến độ đã biến mất và hồ sơ bé vẫn còn. Chỉ dọn dữ liệu UUID của chính test. Có thể chạy riêng `npm run test:e2e -- admin-content.spec.ts lesson-cascade.spec.ts family.spec.ts` để kiểm tra thay đổi xóa bài mà không cần nạp model AI.
 
 Khi deploy, cấu hình proxy `/api` tới backend và fallback đường dẫn ứng dụng về `index.html`; proxy dev của Vite không áp dụng vào thư mục `dist/`.
+
+
+### Ổn định luyện đọc 17/12/2026
+
+Trước gửi, giao diện tra mã lượt đã lưu/đang xử lý. SPEECH_BUSY được thử lại tối đa 3 lần, giãn 2/4/8 giây; nút Hủy chờ giữ bản ghi/mã lượt và không hứa dừng server. Khi mất phản hồi, tra lại trước khi POST; sessionStorage giữ mã/hash theo bé/bài hoặc phiên/câu trò đọc, không giữ audio. Sau reload cần chọn lại cùng file. Lịch sử gửi onlyUnmatched=true và backend lọc toàn bộ trước phân trang.
+
+Thông báo micro phân biệt từ chối quyền, thiếu thiết bị, thiết bị bận và định dạng không hỗ trợ; tự dừng ở 30 giây có giải thích. E2E kiểm Chrome/micro ảo; backend giải mã WebM/Opus và MP4/AAC; chưa xác minh Safari/iPhone/Android hoặc micro thật. Luôn ghi rõ kết quả là so khớp lời máy nghe được, không chấm phát âm.
+
+Tạo tiếp học liệu từ ai-server bằng tools/complete_reading_samples.py. Danh sách file mới và bộ nghe duyệt: [reading-review.json](public/learning-voice/reading-review.json), [reading-review.html](public/learning-voice/reading-review.html). Tất cả file mới là giọng tổng hợp Microsoft Edge; cần nghe duyệt, không tự gọi là CC0 hoặc chuẩn phát âm. Kết quả kiểm thử hiện tại xem [báo cáo cải tiến](../KET_QUA_CAI_TIEN_LUYEN_DOC.md); không lấy số test lịch sử làm kết quả mới.
+
+### Mức khớp theo các phần — 17/12/2026
+
+Kết quả mới có comparison.readingMatch do backend tính. UI chỉ định dạng phần trăm; không tự chấm hay làm tròn lên 100. Chỉ correct=true mới ghi Đọc đúng. Có gợi ý phần cần luyện, Nghe mẫu và Đọc lại; 1–4 sao là trang trí và có nhãn không cộng vào thưởng. JSON cũ thiếu readingMatch vẫn xem được, không tự tạo phần trăm.
+
+Khi API tra mã trả403/404/405 do backend cũ, readingSubmission xác minh /auth/me phải là PARENT và /students có đúng bé trước khi POST cùng UUID. Không thay client/auth/sessionStorage hay nới phân quyền. Test thật hai tab login giáo viên không ghi đè phụ huynh; teacher vẫn bị chặn.
+
+Xem công thức, các mốc, kiểm tra và giới hạn tại [kết quả mới](../KET_QUA_CAI_TIEN_LUYEN_DOC.md). Backend8080 đã nạp bản JAR đã kiểm thử; sau restart cần đăng nhập lại.

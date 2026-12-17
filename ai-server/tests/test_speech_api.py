@@ -102,6 +102,25 @@ class AudioTests(unittest.TestCase):
             decode_audio(self.webm_bytes(31), "audio/webm")
         self.assertEqual(raised.exception.code, "AUDIO_TOO_LONG")
 
+    def test_mp4_aac_audio_decodes_for_safari_recordings(self):
+        import av
+        import numpy as np
+        output = io.BytesIO()
+        with av.open(output, "w", format="mp4") as container:
+            stream = container.add_stream("aac", rate=48000)
+            stream.layout = "mono"
+            samples = (0.15 * np.sin(2*np.pi*440*np.arange(48000)/48000)).astype(np.float32)[None,:]
+            frame = av.AudioFrame.from_ndarray(samples, format="fltp", layout="mono")
+            frame.sample_rate = 48000
+            for packet in stream.encode(frame):
+                container.mux(packet)
+            for packet in stream.encode(None):
+                container.mux(packet)
+        audio = decode_audio(output.getvalue(), "audio/mp4; codecs=mp4a.40.2")
+        self.assertEqual(audio.samples.dtype.name, "float32")
+        self.assertGreaterEqual(audio.duration, 0.95)
+        self.assertLessEqual(audio.duration, 1.1)
+
     def test_mp4_video_is_rejected(self):
         import av
         import numpy as np

@@ -148,6 +148,64 @@ class ReadingApiTests {
         mvc.perform(post("/api/reading/students/"+child.getId()+"/activity").header("Authorization","Bearer "+jwt.issue(other)).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("sessionId",first,"event","PULSE")))).andExpect(status().isNotFound());
         mvc.perform(post("/api/reading/students/"+child.getId()+"/activity").header("Authorization",token).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("sessionId",first,"event","INFLATE","seconds",999999)))).andExpect(status().isBadRequest());
     }
+    @Test void historyFiltersAllAttemptsBeforePagination() throws Exception {
+        for(int i=0;i<45;i++) {
+            when(speech.transcribe(any())).thenReturn(recognized(i<25?"chó":"mèo"));
+            submit("animal-cat",UUID.randomUUID().toString(),"history-"+i);
+        }
+        String url="/api/reading/students/"+child.getId()+"/history?onlyUnmatched=true";
+        mvc.perform(get(url).header("Authorization",token)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(25)).andExpect(jsonPath("$.totalPages").value(2))
+            .andExpect(jsonPath("$.content.length()").value(20)).andExpect(jsonPath("$.content[0].comparison.matched").value(false));
+        mvc.perform(get(url+"&page=1").header("Authorization",token)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.length()").value(5));
+        mvc.perform(get("/api/reading/students/"+child.getId()+"/history").header("Authorization",token))
+            .andExpect(jsonPath("$.totalElements").value(45)).andExpect(jsonPath("$.content[0].comparison.matched").value(true));
+    }
+    @Test void looksUpSavedRequestAndPreservesBusyCodeWithoutSavingFailure() throws Exception {
+        String id=UUID.randomUUID().toString();
+        String url="/api/reading/students/"+child.getId()+"/requests/"+id;
+        mvc.perform(get(url).header("Authorization",token)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("NOT_FOUND"));
+        when(speech.transcribe(any())).thenThrow(new com.example.backend.exception.SpeechApiException("Busy test"));
+        mvc.perform(multipart("/api/reading/attempts").file(audio("busy")).param("studentId",child.getId().toString())
+            .param("itemId","animal-cat").param("requestId",id).header("Authorization",token))
+            .andExpect(status().isServiceUnavailable()).andExpect(header().string("Retry-After","2"))
+            .andExpect(jsonPath("$.code").value("SPEECH_BUSY"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reading_attempts WHERE student_id=?",Long.class,child.getId())).isZero();
+        doReturn(recognized("mèo")).when(speech).transcribe(any());
+        Attempt saved=submit("animal-cat",id,"busy");
+        mvc.perform(get(url).header("Authorization",token)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("SAVED")).andExpect(jsonPath("$.attempt.id").value(saved.id()));
+        User other=new User();other.setEmail("lookup-"+UUID.randomUUID()+"@example.test");other.setPasswordHash("test-only");users.saveAndFlush(other);
+        mvc.perform(get(url).header("Authorization","Bearer "+jwt.issue(other))).andExpect(status().isNotFound());
+    }
+    @Test void newReadingMatchPersistsWithoutChangingProgressOrRewardsAndOldJsonStillLoads() throws Exception {
+        when(speech.transcribe(any())).thenReturn(recognized("cho"));
+        Attempt saved=submit("animal-dog",UUID.randomUUID().toString(),"partial-dog");
+        assertThat(saved.comparison().readingMatch().percentage()).isEqualTo(66.66);
+        assertThat(saved.comparison().readingMatch().correct()).isFalse();
+        assertThat(saved.feedback()).isEqualTo("Bé làm được một nửa rồi đó! Đọc chậm thêm chút nha.");
+        mvc.perform(get("/api/reading/attempts/"+saved.id()).header("Authorization",token))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.comparison.readingMatch.percentage").value(66.66));
+        mvc.perform(get("/api/reading/students/"+child.getId()+"/summary").header("Authorization",token))
+            .andExpect(jsonPath("$.attempts").value(1)).andExpect(jsonPath("$.matchedAttempts").value(0))
+            .andExpect(jsonPath("$.stars").value(0)).andExpect(jsonPath("$.xp").value(2));
+        String old="{\"matched\":false,\"accuracy\":0,\"expectedText\":\"chó\",\"normalizedExpected\":\"chó\",\"normalizedTranscript\":\"cho\",\"words\":[],\"matchedWords\":[],\"unmatchedWords\":[]}";
+        jdbc.update("UPDATE reading_attempts SET comparison_json=? WHERE id=?",old,saved.id());
+        mvc.perform(get("/api/reading/attempts/"+saved.id()).header("Authorization",token)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.comparison.readingMatch").doesNotExist());
+    }
+    @Test void teachersCannotSubmitOrLookupAndOtherParentsCannotUseThisChild() throws Exception {
+        User teacher=new User();teacher.setEmail("teacher-reading-"+UUID.randomUUID()+"@example.test");
+        teacher.setRole(UserRole.TEACHER);teacher.setPasswordHash("test-only");users.saveAndFlush(teacher);
+        String teacherToken="Bearer "+jwt.issue(teacher);
+        mvc.perform(get("/api/reading/students/"+child.getId()+"/requests/"+UUID.randomUUID()).header("Authorization",teacherToken)).andExpect(status().isForbidden());
+        mvc.perform(multipart("/api/reading/attempts").file(audio("role-boundary")).param("studentId",child.getId().toString())
+            .param("itemId","animal-dog").param("requestId",UUID.randomUUID().toString()).header("Authorization",teacherToken)).andExpect(status().isForbidden());
+        mvc.perform(multipart("/api/reading/attempts").file(audio("missing-token")).param("studentId",child.getId().toString())
+            .param("itemId","animal-dog").param("requestId",UUID.randomUUID().toString())).andExpect(status().isUnauthorized());
+        verifyNoInteractions(speech);
+    }
     private Attempt submit(String item,String request,String bytes) throws Exception {
         String body=mvc.perform(multipart("/api/reading/attempts").file(audio(bytes)).param("studentId",child.getId().toString()).param("itemId",item).param("requestId",request).param("expectedText","injected client answer ignored").header("Authorization",token)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();return json.readValue(body,Attempt.class);
     }

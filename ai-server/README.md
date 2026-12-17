@@ -23,7 +23,7 @@ Git chỉ đồng bộ code và file requirements, không cài thư viện vào 
 
 Không cài gói tên `cv2`; OpenCV dùng gói `opencv-python-headless` cho server. Ngày17/12/2026, venv local thiếu ba gói trên; sau khi cài, import app và HTTP startup đã đạt, ba model viết và cả hai model ONNX sẵn sàng. Kiểm tra riêng `/speech/health`: máy này chưa có bộ `model/phowhisper-vivos-final-clean/`, nên học đọc báo `SPEECH_MODEL_MISSING` dù server chạy. Cài thư viện không tự tạo hoặc tải checkpoint; xem phần PhoWhisper dưới đây để cấu hình bộ model local và dependencies speech.
 
-## PhoWhisper — Giai đoạn 2
+## PhoWhisper — nhận dạng luyện đọc
 
 Module `app/speech/` dùng bộ model local `model/phowhisper-vivos-final-clean/`.
 Không huấn luyện, không tải model/tokenizer từ Internet, không đọc `training_args.bin`.
@@ -158,3 +158,10 @@ FastAPI phục vụ backend trên loopback/mạng nội bộ; frontend gọi Spr
 10 test: load/predict ba model thật, đáp án không làm đổi nhận dạng, preview/decoder, validation/CAMERA, NULL khi thiếu mẫu, geometry/alignment, fail-closed và chính sách đối chiếu word. Test parity nạp trực tiếp các file demo bên source train (nếu có trên máy), gửi cùng nét ở hai kích thước và xác nhận text/confidence khớp. Chỉ test chính sách so sánh word dùng fixture cố định để tách khỏi chất lượng OCR, không dùng fixture trong runtime. Đây là kiểm tra kỹ thuật, không phải benchmark accuracy trên tập trẻ thực tế.
 
 TensorFlow/Keras pin cùng bản artifact. Thay checkpoint phải mang labels/preprocessing/custom source đúng run, cập nhật version/provenance và restart; không chỉ thay `.keras` rồi giữ mapping cũ. Loader kiểm tra hash checkpoint và artifact của run, readiness báo lỗi khi không khớp. SHA-256 trên health là bản đã nạp lúc startup.
+
+
+## Công cụ riêng cho luyện đọc — 17/12/2026
+
+- Tạo đúng mẫu còn thiếu: tools/complete_reading_samples.py; dùng lại edge-tts/Hoài My, không thay model ASR hoặc gửi bản ghi trẻ. Có --verify-only và --limit; có thể chạy lại để resume. File mới và phần thiếu nằm trong frontend/public/learning-voice/reading-review.json, trang nghe duyệt reading-review.html.
+- Đánh giá ASR: tools/evaluate_reading_asr.py; đọc thư mục audio và references.jsonl, tính WER/tỉ lệ câu khớp, không phải điểm phát âm. Hướng dẫn tại [READING_ASR_EVALUATION.md](tools/READING_ASR_EVALUATION.md). Chưa có dữ liệu giọng trẻ nên chưa báo độ chính xác.
+- Lượt QA hiện tại phải bổ sung cv2 và onnxruntime vì venv thiếu hai dependency đã được requirements khai báo; không sửa main.py hoặc code các chức năng khác. Speech checkpoint local nạp thật và 23 test speech đạt; số liệu trước/sau/giới hạn ở [kết quả](../KET_QUA_CAI_TIEN_LUYEN_DOC.md).

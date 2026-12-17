@@ -46,8 +46,7 @@ test.afterAll(() => {
 
 test('a local Vietnamese recording plays without any installed Vietnamese TTS voice', async ({ page, request }) => {
   await page.goto('/hoc-doc/luyen-doc/animal-cat')
-  const teaching = await request.get('/learning-voice/manifest.json')
-  const manifest = teaching.ok() && teaching.headers()['content-type']?.includes('json') ? await teaching.json() : await (await request.get('/reading-samples/manifest.json')).json()
+  const manifest = await (await request.get('/reading-samples/manifest.json')).json()
   const cat = manifest.entries.find((entry: { text: string }) => entry.text === 'mèo')
   expect(cat, 'A sourced recording for mèo is available').toBeTruthy()
   const received = page.waitForResponse((response) => response.url().endsWith(cat.src))
@@ -206,6 +205,7 @@ test('a rejection from an old permission request cannot stop the new recording',
 test('missing recordings report an honest fallback and primary touch controls remain accessible', async ({ page }) => {
   await page.route('**/reading-samples/*.mp3', (route) => route.abort())
   await page.route('**/learning-voice/*.mp3', (route) => route.abort())
+  await page.route('**/phonics-audio/*.wav', (route) => route.abort())
   await page.goto('/hoc-doc/luyen-doc/animal-cat')
   await page.getByRole('button', { name: 'Nghe đọc mẫu', exact: true }).click()
   await expect(page.locator('.rd-audio-message')).toContainText('chưa có giọng tiếng Việt')
@@ -255,6 +255,9 @@ test('the Vietnamese female teaching voice plays all priority words and the whol
   const texts=['mèo','bò','chim','chó','cá','quả táo','bông hoa','Con mèo đang nằm ngủ']
   const response=await request.get('/learning-voice/manifest.json');expect(response.ok()).toBeTruthy()
   const manifest=await response.json()
+  // Isolate the TTS provider assets; human-priority selection is verified separately.
+  await page.route('**/reading-samples/manifest.json', route => route.fulfill({json:{version:1,entries:[]}}))
+  await page.route('**/phonics-audio/segments-manifest.json', route => route.fulfill({json:{version:1,entries:[]}}))
   await page.goto('/hoc-doc/luyen-doc/animal-cat')
   await page.getByText('Nghe thử giọng đọc',{exact:true}).click()
   expect(await page.evaluate(()=>(window as TestWindow).readingAudioElements?.every(element=>element.paused))).toBeTruthy()
@@ -271,4 +274,31 @@ test('the Vietnamese female teaching voice plays all priority words and the whol
     expect(ended).toBeTruthy();expect(ended!.duration).toBeCloseTo(entry.durationSeconds,1);expect(ended!.current).toBeCloseTo(ended!.duration,1);expect(ended!.rate).toBe(.88)
   }
   await page.screenshot({path:'test-results/voice-female-full-sentence.png',fullPage:true,animations:'disabled'})
+})
+
+for (const [name, message] of [['NotFoundError', 'Không tìm thấy micro'], ['NotReadableError', 'Micro đang bận']] as const) {
+  test('microphone error ' + name + ' has a specific recovery message', async ({ page }) => {
+    await page.addInitScript(errorName => {
+      navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Error-path test', errorName) }
+    }, name)
+    await page.goto('/hoc-doc/luyen-doc/animal-cat')
+    await page.getByRole('button', { name: 'Bắt đầu ghi âm', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText(message)
+    await expect(page.getByTestId('reading-result')).toHaveCount(0)
+  })
+}
+
+test('recording stops at the duration limit and explains the retained partial recording', async ({ page, context }) => {
+  await context.grantPermissions(['microphone'])
+  await page.clock.install()
+  await page.goto('/hoc-doc/luyen-doc/animal-cat')
+  await page.getByRole('button', { name: 'Bắt đầu ghi âm', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Dừng ghi âm', exact: true })).toBeVisible()
+  // Let native MediaRecorder produce actual chunks before advancing only JS time.
+  await page.waitForTimeout(500)
+  // Simulated clock tests the stop limit, not the acoustic duration or model accuracy.
+  await page.clock.fastForward(30100)
+  await expect(page.locator('.rd-audio-message')).toContainText('Đã tự dừng ở giới hạn 30 giây')
+  await expect(page.getByRole('button', { name: 'Dừng ghi âm', exact: true })).toHaveCount(0)
+  await expect(page.getByTestId('reading-send')).toBeVisible()
 })

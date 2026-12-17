@@ -291,7 +291,11 @@ test('both voice games require real saved PhoWhisper attempts before advancing',
     for (let index = 0; index < 5; index++) {
       await expect(page.getByRole('button', { name: /Gửi kết quả và sang câu tiếp/ })).toHaveCount(0)
       await page.locator('input[type=file]').setInputFiles(captureFile)
-      const received = page.waitForResponse((value) => value.url().includes('/api/reading/attempts') && value.request().method() === 'POST', { timeout: 180000 })
+      const received = page.waitForResponse(async value => {
+        if (!value.url().includes('/api/reading/attempts') || value.request().method() !== 'POST') return false
+        // Busy is expected to retry; every other error still fails the assertion below.
+        return value.status() !== 503 || (await value.json()).code !== 'SPEECH_BUSY'
+      }, { timeout: 180000 })
       await page.getByRole('button', { name: 'Gửi bài đọc của bé', exact: true }).click()
       const recording = await received
       expect(recording.ok(), await recording.text()).toBeTruthy()
@@ -333,4 +337,94 @@ test('visible reading activity is timed by the server separately from recordings
   await page.goto('/hoc-doc/ba-me')
   await expect(page.locator('.reading-module')).toContainText('Thời gian học đang hoạt động')
   await page.screenshot({ path: 'test-results/reading-parent-activity.png', fullPage: true, animations: 'disabled' })
+})
+
+test('busy retries retain one request ID and repeated clicks only save one real attempt', async ({ page, request }) => {
+  test.setTimeout(90000)
+  await page.goto('/hoc-doc/luyen-doc/animal-cat')
+  await page.evaluate(id => sessionStorage.removeItem('netxinh.reading.request.' + id + '.animal-cat'), studentId)
+  const before = await (await request.get('/api/reading/students/' + studentId + '/summary', { headers: headers() })).json()
+  const ids: string[] = []
+  await page.route('**/api/reading/attempts', async route => {
+    const body = route.request().postDataBuffer()?.toString() ?? ''
+    ids.push(body.match(/name="requestId"\r\n\r\n([a-f0-9-]+)/)?.[1] ?? '')
+    if (ids.length <= 2) await route.fulfill({ status: 503, json: { code: 'SPEECH_BUSY', message: 'Busy boundary test', retryAfterSeconds: 2 } })
+    else await route.continue()
+  })
+  await page.locator('input[type=file]').setInputFiles(captureFile)
+  await page.getByTestId('reading-send').evaluate((button: HTMLButtonElement) => { button.click(); button.click(); button.click() })
+  await expect(page.locator('.rd-record-state')).toContainText('Pip đang bận')
+  await expect(page.getByTestId('reading-result')).toBeVisible({ timeout: 45000 })
+  expect(ids).toHaveLength(3); expect(ids[0]).not.toBe(''); expect(new Set(ids).size).toBe(1)
+  const after = await (await request.get('/api/reading/students/' + studentId + '/summary', { headers: headers() })).json()
+  expect(after.attempts).toBe(before.attempts + 1)
+})
+
+test('lost successful response and reload recover the saved request without posting a new attempt', async ({ page, request }) => {
+  test.setTimeout(60000)
+  await page.goto('/hoc-doc/luyen-doc/animal-cat')
+  await page.evaluate(id => sessionStorage.removeItem('netxinh.reading.request.' + id + '.animal-cat'), studentId)
+  const before = await (await request.get('/api/reading/students/' + studentId + '/summary', { headers: headers() })).json()
+  let posts = 0
+  await page.route('**/api/reading/attempts', async route => {
+    posts++
+    // Chromium's intercepted upload body can omit binary parts in route.fetch().
+    // Reconstruct this test's actual licensed WAV with the exact browser UUID.
+    const id = route.request().postDataBuffer()?.toString().match(/name="requestId"\r\n\r\n([a-f0-9-]+)/)?.[1]
+    expect(id).toBeTruthy()
+    const real = await request.post('/api/reading/attempts', { headers: headers(), multipart: {
+      studentId: String(studentId), itemId: 'animal-cat', requestId: id!,
+      file: {name:'reading-speech.wav',mimeType:'audio/wav',buffer:readFileSync(captureFile)},
+    } })
+    expect(real.ok(), await real.text()).toBeTruthy()
+    await route.abort('connectionreset') // only lose the response; actual ASR/persistence already succeeded
+  })
+  await page.locator('input[type=file]').setInputFiles(captureFile)
+  await page.getByTestId('reading-send').click()
+  await expect(page.getByTestId('reading-result')).toBeVisible({ timeout: 30000 })
+  const firstText = await page.locator('.rd-transcript').innerText()
+  await page.reload()
+  await page.locator('input[type=file]').setInputFiles(captureFile)
+  await page.getByTestId('reading-send').click()
+  await expect(page.getByTestId('reading-result')).toBeVisible()
+  expect(await page.locator('.rd-transcript').innerText()).toBe(firstText)
+  expect(posts).toBe(1)
+  const after = await (await request.get('/api/reading/students/' + studentId + '/summary', { headers: headers() })).json()
+  expect(after.attempts).toBe(before.attempts + 1)
+})
+
+test('cancel stops busy backoff and manual retry keeps the original recording and request ID', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.goto('/hoc-doc/luyen-doc/animal-cat')
+  await page.evaluate(id => sessionStorage.removeItem('netxinh.reading.request.' + id + '.animal-cat'), studentId)
+  const ids: string[] = []
+  let busy = true
+  await page.route('**/api/reading/attempts', async route => {
+    ids.push(route.request().postDataBuffer()?.toString().match(/name="requestId"\r\n\r\n([a-f0-9-]+)/)?.[1] ?? '')
+    if (busy) await route.fulfill({status:503,json:{code:'SPEECH_BUSY'}})
+    else await route.continue()
+  })
+  await page.locator('input[type=file]').setInputFiles(captureFile)
+  await page.getByTestId('reading-send').click()
+  await expect(page.locator('.rd-record-state')).toContainText('Pip đang bận')
+  await page.getByRole('button', { name: 'Hủy chờ', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Đã dừng chờ')
+  await page.waitForTimeout(2300)
+  expect(ids).toHaveLength(1)
+  busy = false
+  await page.getByRole('button', { name: 'Thử gửi lại', exact: true }).click()
+  await expect(page.getByTestId('reading-result')).toBeVisible({ timeout: 30000 })
+  expect(ids).toHaveLength(2); expect(ids[0]).toBe(ids[1])
+})
+
+test('history filter requests all unmatched records from the server and resets pagination', async ({ page }) => {
+  await page.goto('/hoc-doc/hanh-trinh')
+  const response = page.waitForResponse(value => {
+    const url = new URL(value.url())
+    return url.pathname.endsWith('/history') && url.searchParams.get('onlyUnmatched') === 'true'
+  })
+  await page.getByRole('checkbox', { name: 'Chỉ xem bài chưa khớp trong toàn bộ lịch sử' }).check()
+  const result = await (await response).json()
+  expect(result.page).toBe(0)
+  expect(result.content.every((attempt: {comparison:{matched:boolean}}) => !attempt.comparison.matched)).toBeTruthy()
 })

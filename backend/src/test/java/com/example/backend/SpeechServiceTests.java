@@ -42,5 +42,14 @@ class SpeechServiceTests {
         assertThatThrownBy(()->service.transcribe(new MockMultipartFile("file",new byte[0]))).isInstanceOf(ApiException.class);
         assertThat(hits.get()).isZero();
     }
+    @Test void busyRemainsDistinctFromUnavailableAndInternalBodyIsHidden() {
+        status.set(503);body.set("{\"error\":{\"code\":\"SPEECH_BUSY\",\"message\":\"internal/private/path\"}}");
+        assertThatThrownBy(()->service.transcribe(audio("audio/wav")))
+            .isInstanceOf(com.example.backend.exception.SpeechApiException.class)
+            .hasMessageNotContaining("internal").hasMessageContaining("đợi");
+        body.set("{\"error\":{\"code\":\"SPEECH_MODEL_UNAVAILABLE\"}}");
+        assertThatThrownBy(()->service.transcribe(audio("audio/wav")))
+            .isInstanceOf(ApiException.class).isNotInstanceOf(com.example.backend.exception.SpeechApiException.class);
+    }
     private MockMultipartFile audio(String mime){return new MockMultipartFile("file","unsafe\"\r\nname.wav",mime,"audio-fixture".getBytes(StandardCharsets.UTF_8));}
 }

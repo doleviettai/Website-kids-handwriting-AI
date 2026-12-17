@@ -437,3 +437,15 @@
 .rd-unified-goal p { font-size:11px;color:#58704e;line-height:1.8 }
 .rd-unified-goal .rd-text-link { white-space:nowrap;font-size:11px;min-height:44px;display:flex;align-items:center }
 @media(max-width:600px) { .rd-learning-links { gap:8px }.rd-learning-links>a { flex-wrap:wrap;padding:11px 10px;font-size:9px;gap:6px;border-radius:12px }.rd-learning-links>a>b { display:none }.rd-learning-links>a>span { height:25px;min-width:25px;font-size:13px }.rd-unified-progress { padding:21px 17px;border-radius:21px }.rd-unified-progress h2 { font-size:22px }.rd-unified-cards { grid-template-columns:1fr;gap:11px }.rd-unified-cards>a { padding:15px 17px }.rd-unified-cards strong { font-size:27px }.rd-unified-cards p { font-size:11px }.rd-unified-goal { display:block;padding:14px 15px }.rd-unified-goal .rd-text-link { margin-top:8px } }
+
+/* Reading match is separate from earned rewards. */
+.rd-match-summary{display:grid;grid-template-columns:minmax(150px,.55fr) 1.45fr;gap:24px;align-items:start;margin-bottom:24px}
+.rd-match-percent{display:flex;flex-direction:column;gap:8px;padding:20px;background:var(--surface,#fff);border-radius:24px;color:var(--text,#343c79)}
+.rd-match-percent>span{font-weight:800}.rd-match-percent>strong{font-size:clamp(2rem,5vw,3.25rem);line-height:1.1;color:#63518a}
+.rd-match-percent>b{font-size:1rem}.rd-match-percent>small{line-height:1.6}
+.rd-decorative-stars{display:block;color:#9c641b;font-size:1.7rem;letter-spacing:.2em;margin-bottom:8px}
+.rd-match-encouragement h3{font-size:1.2rem;line-height:1.6;margin:0 0 12px}
+.rd-match-encouragement ul{padding-left:22px;line-height:1.8;margin:12px 0}
+.rd-match-encouragement>small{display:block;line-height:1.6}
+.rd-result-actions{margin:20px 0}
+@media(max-width:620px){.rd-match-summary{grid-template-columns:1fr;gap:16px}.rd-match-percent>strong{font-size:2.5rem}.rd-result-actions{flex-wrap:wrap}.rd-result-actions .rd-button{flex:1;min-height:48px}}

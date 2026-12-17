@@ -50,14 +50,21 @@ public class ReadingPersistence {
         },key);
         jdbc.update("INSERT INTO reading_progress (student_id,item_id,attempts,matched_attempts,last_attempt_at) VALUES (?,?,1,?,?) ON DUPLICATE KEY UPDATE attempts=attempts+1,matched_attempts=matched_attempts+?,last_attempt_at=?",
                 studentId,item.id(),comparison.matched()?1:0,Timestamp.valueOf(now),comparison.matched()?1:0,Timestamp.valueOf(now));
-        return new Attempt(Objects.requireNonNull(key.getKey()).longValue(),studentId,item.id(),item.text(),result.transcript(),comparison,result.durationSeconds(),result.processingTimeMs(),result.model(),now,feedback(comparison.matched()));
+        return new Attempt(Objects.requireNonNull(key.getKey()).longValue(),studentId,item.id(),item.text(),result.transcript(),comparison,result.durationSeconds(),result.processingTimeMs(),result.model(),now,feedback(comparison));
     }
     @Transactional(readOnly=true)
-    public AttemptPage history(long parentId,long studentId,int page) {
+    public AttemptPage history(long parentId,long studentId,int page,boolean onlyUnmatched) {
         requireOwned(parentId,studentId);if(page<0||page>100000)throw new ApiException(HttpStatus.BAD_REQUEST,"Trang lịch sử chưa hợp lệ.");
-        long total=jdbc.queryForObject("SELECT COUNT(*) FROM reading_attempts WHERE student_id=?",Long.class,studentId);
-        var rows=jdbc.queryForList("SELECT * FROM reading_attempts WHERE student_id=? ORDER BY created_at DESC,id DESC LIMIT 20 OFFSET ?",studentId,(long)page*20);
+        String filter=onlyUnmatched?" AND is_matched=false":"";
+        long total=jdbc.queryForObject("SELECT COUNT(*) FROM reading_attempts WHERE student_id=?"+filter,Long.class,studentId);
+        var rows=jdbc.queryForList("SELECT * FROM reading_attempts WHERE student_id=?"+filter+" ORDER BY created_at DESC,id DESC LIMIT 20 OFFSET ?",studentId,(long)page*20);
         return new AttemptPage(rows.stream().map(this::attempt).toList(),page,(int)((total+19)/20),total);
+    }
+    @Transactional(readOnly=true)
+    public Attempt byRequest(long parentId,long studentId,String requestId) {
+        requireOwned(parentId,studentId);
+        var rows=jdbc.queryForList("SELECT * FROM reading_attempts WHERE student_id=? AND request_id=?",studentId,requestId);
+        return rows.isEmpty()?null:attempt(rows.getFirst());
     }
     @Transactional(readOnly=true)
     public Attempt detail(long parentId,long id) {
@@ -100,8 +107,8 @@ public class ReadingPersistence {
         Comparison comparison=json.readValue(row.get("comparison_json").toString(),Comparison.class);
         Object timestamp=row.get("created_at");LocalDateTime created=timestamp instanceof Timestamp t?t.toLocalDateTime():(LocalDateTime)timestamp;
         return new Attempt(((Number)row.get("id")).longValue(),((Number)row.get("student_id")).longValue(),row.get("item_id").toString(),row.get("expected_text").toString(),row.get("transcript").toString(),comparison,
-                ((Number)row.get("duration_seconds")).doubleValue(),((Number)row.get("processing_time_ms")).doubleValue(),row.get("model_name").toString(),created,feedback(comparison.matched()));
+                ((Number)row.get("duration_seconds")).doubleValue(),((Number)row.get("processing_time_ms")).doubleValue(),row.get("model_name").toString(),created,feedback(comparison));
     }
-    private String feedback(boolean matched){return matched?"Lời đọc được nhận diện khớp nội dung rồi! Bé tiếp tục khám phá nhé.":"Có từ chưa khớp trong bản nhận diện. Bé nghe mẫu và thử lại nhé; ba mẹ có thể cùng kiểm tra.";}
+    private String feedback(Comparison comparison){if(comparison.readingMatch()!=null)return comparison.readingMatch().encouragement();return comparison.matched()?"Lời đọc được nhận diện khớp nội dung rồi! Bé tiếp tục khám phá nhé.":"Có từ chưa khớp trong bản nhận diện. Bé nghe mẫu và thử lại nhé; ba mẹ có thể cùng kiểm tra.";}
     private ApiException missing(){return new ApiException(HttpStatus.NOT_FOUND,"Không tìm thấy hồ sơ của bé trong tài khoản.");}
 }

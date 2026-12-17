@@ -63,6 +63,12 @@ public class SpeechService {
                 validate(result);
                 return result;
             }
+            if (response.statusCode() == 503) {
+                String code = "";
+                try { code = json.readTree(response.body()).path("error").path("code").asText(); } catch (Exception ignored) {}
+                if ("SPEECH_BUSY".equals(code)) throw new com.example.backend.exception.SpeechApiException(
+                        "Pip đang nghe một bài đọc khác. Bản ghi của bé vẫn được giữ; mình đợi một chút nhé.");
+            }
             if (response.statusCode() == 400 || response.statusCode() == 413
                     || response.statusCode() == 415 || response.statusCode() == 422) {
                 String code="";

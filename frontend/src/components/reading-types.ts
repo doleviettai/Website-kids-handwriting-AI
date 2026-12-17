@@ -12,13 +12,19 @@ export type ReadingItem = {
 }
 export type ReadingLesson = { id: string; title: string; description: string; category: string; items: ReadingItem[] }
 export type ReadingWord = { expected: string; recognized: string; status: 'MATCH' | 'SUBSTITUTION' | 'MISSING' | 'EXTRA' }
+export type ReadingMatch = {
+  version: string; correct: boolean; percentage: number; matchingParts: number; totalParts: number
+  expectedText: string; decorativeStars: number; encouragement: string; practiceTips: string[]
+  syllables: { expected: string; recognized: string; status: string; matchingParts: number; totalParts: number
+    expectedParts: Record<string, string>; recognizedParts: Record<string, string>; practiceTips: string[] }[]
+}
 export type ReadingAttempt = {
   id: number
   studentId: number
   itemId: string
   expectedText: string
   transcript: string
-  comparison: { matched: boolean; accuracy: number; words: ReadingWord[]; matchedWords: string[]; unmatchedWords: string[] }
+  comparison: { readingMatch?: ReadingMatch | null; matched: boolean; accuracy: number; words: ReadingWord[]; matchedWords: string[]; unmatchedWords: string[] }
   durationSeconds: number
   processingTimeMs: number
   model: string

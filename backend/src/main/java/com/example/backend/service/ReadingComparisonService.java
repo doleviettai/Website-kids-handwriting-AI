@@ -18,7 +18,8 @@ public class ReadingComparisonService {
         if(actual.isEmpty()) throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,"Chưa nhận ra lời đọc. Bé đọc rõ hơn rồi thử lại nhé.");
         if(actual.split(" ").length>500) throw new ApiException(HttpStatus.BAD_GATEWAY,"Bản nhận diện quá dài. Bé chia nhỏ bài đọc nhé.");
         List<String> accepted=item.acceptedTexts()==null||item.acceptedTexts().isEmpty()?List.of(item.sampleText()):item.acceptedTexts();
-        return accepted.stream().map(expected->align(expected,actual)).max(Comparator.comparingDouble(Comparison::accuracy)).orElseThrow();
+        Comparison legacy=accepted.stream().map(expected->align(expected,actual)).max(Comparator.comparingDouble(Comparison::accuracy)).orElseThrow();
+        return legacy.withReadingMatch(ReadingMatchEvaluator.evaluate(accepted,actual));
     }
     private Comparison align(String expected,String actual) {
         String normalized=normalize(expected);

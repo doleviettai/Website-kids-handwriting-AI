@@ -169,7 +169,8 @@ Học liệu có phiên bản trong `src/main/resources/reading/catalog.json`: 9
 | `GET /api/reading/lessons`, `/lessons/{id}`, `/items/{id}` | JWT: đọc học liệu từ catalog server |
 | `POST /api/reading/attempts` | PARENT: multipart `file`, `studentId`, `itemId`, `requestId` UUID; nhận dạng, đối chiếu và lưu |
 | `GET /api/reading/attempts/{id}` | PARENT sở hữu: chi tiết lượt đọc |
-| `GET /api/reading/students/{id}/history?page=0` | PARENT sở hữu: lịch sử 20 lượt/trang |
+| `GET /api/reading/students/{id}/history?page=0&onlyUnmatched=true` | PARENT sở hữu: lọc toàn bộ lịch sử chưa khớp trước phân trang, 20 lượt/trang; bỏ onlyUnmatched để xem tất cả |
+| `GET /api/reading/students/{id}/requests/{requestId}` | PARENT sở hữu: SAVED/PENDING/NOT_FOUND và bản đã lưu nếu có |
 | `GET /api/reading/students/{id}/summary` | PARENT sở hữu: tiến độ, thời lượng bản ghi, 7 ngày, streak, phần thưởng và bộ sưu tập |
 | `POST /api/reading/students/{id}/activity` | PARENT sở hữu: JSON `sessionId` UUID và `event` START/PULSE/END, ghi thời gian bằng đồng hồ server |
 | `POST /api/reading/games` | PARENT: JSON `studentId`, `type`, `difficulty` 1–3; tạo 5 câu hỏi server-owned |
@@ -208,3 +209,18 @@ Domain `NUMBERS` hỗ trợ COUNT, MATCH, COMPARE, ORDER_ASC, ORDER_DESC, LISTEN
 Domain `VIETNAMESE` hỗ trợ INITIAL_SOUND, RHYME, BLEND, IMAGE_WORD, AUDIO_MEMORY, MISSING_LETTER, MISSING_NUMBER và DAILY_CHALLENGE. `reading/phonics.json` lưu âm đầu/vần/các bước đánh vần, bao gồm tên dấu thanh khi cần; nhận xét chỉ nói về đáp án hoạt động, không tạo điểm âm vị/phát âm bằng PhoWhisper. Thẻ AUDIO_MEMORY ẩn nội dung trước khi lật, giữ cặp đã khớp; hai thẻ chưa khớp được đóng khi lật thẻ tiếp theo. Server chỉ tự hoàn thành câu khi đã ghép đủ; câu có lần nhầm không được tính đúng tuyệt đối. Client không thể gọi `/answers` để tự báo hoàn thành memory. Trò hoàn thành 5 câu mới nhận XP/sao theo cùng quy tắc 5 + 5 × số câu đúng; không thưởng theo thời gian.
 
 `summary.dailyActiveMinutes` lấy từ các phiên heartbeat server của ngày; `recommendedRemainingMinutes` là gợi ý nghỉ/học tiếp theo tùy chọn phụ huynh, không khẳng định đo sự tập trung hay chặn cứng. `practicedItems` là số nội dung/khái niệm đã luyện, không phải tuyên bố trẻ đã thành thạo từng số. Phụ huynh không xóa hồ sơ có phiên học mới; xóa tài khoản ADMIN dọn dữ liệu V10/V11 theo FK cascade.
+
+
+### Luyện đọc: trạng thái mã lượt và AI bận — 17/12/2026
+
+GET /api/reading/students/{id}/requests/{requestId} kiểm tra đúng hồ sơ, trả SAVED kèm attempt, PENDING nếu process đang xử lý mã đó, hoặc NOT_FOUND. Request trùng đang chạy không gọi speech lần nữa; cùng mã khác payload trả 409. PENDING trong RAM có phạm vi process, không phải queue nhiều instance. Dữ liệu đã lưu vẫn được chống trùng bằng khóa database và transaction.
+
+HTTP 503 do SPEECH_BUSY được controller đọc/speech trả code=SPEECH_BUSY và Retry-After: 2; không đưa error body nội bộ ra web. Frontend tự retry có giãn cách/có hủy và tra kết quả trước khi gửi lại; lỗi khác không bị gán bừa là busy. Lịch sử onlyUnmatched=true lọc trong SQL trước COUNT/LIMIT/OFFSET. Không đổi migration, công thức so sánh, sao/XP hoặc quy tắc hoàn thành.
+
+### Mức khớp âm đầu/vần/thanh của transcript — 17/12/2026
+
+ReadingMatchEvaluator căn chỉnh các tiếng rồi tính phần trăm từ tổng phần khớp/tổng phần; tiếng không có âm đầu không tạo thêm phần âm đầu. Thiếu/thừa tiếng mất điểm toàn bộ phần tương ứng. Chọn đáp án tốt nhất từ acceptedTexts, giữ dấu nguyên âm và tách riêng thanh; phần trăm cắt xuống2 số lẻ, chỉ đủ mọi phần mới correct=true/100.
+
+readingMatch có version được lưu trong comparison_json hiện có; không migration. matched/accuracy legacy tiếp tục dùng cho tiến độ/trò chơi; phần trăm mới và sao trang trí không thay XP/sao thưởng/hoàn thành. JSON cũ đọc được với readingMatch=null, không chấm lại bài cũ. Model vẫn chỉ nhận file audio.
+
+ReadingMatchTests kiểm chó/chó, cho, khó, mèo, thiếu/thừa tiếng, chữ cái, không âm đầu, im lặng/không lời, các mốc49/50/74/75/99/100 và ngăn làm tròn thành100. Kết quả mới:27Java/30E2E/build/lint/bootJar đạt, xem [báo cáo](../KET_QUA_CAI_TIEN_LUYEN_DOC.md).

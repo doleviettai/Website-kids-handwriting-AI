@@ -65,7 +65,7 @@ export function preloadReadingSamples(): Promise<Map<string, Sample>> {
     loadSamples('/reading-samples/manifest.json', '/reading-samples/', false),
     loadSamples('/learning-voice/manifest.json', '/learning-voice/', true),
     loadSamples('/phonics-audio/segments-manifest.json', '/phonics-audio/', true),
-  ]).then(([recordings, teachingVoice, pronunciation]) => new Map([...recordings, ...teachingVoice, ...pronunciation]))
+  ]).then(([recordings, teachingVoice, pronunciation]) => new Map([...teachingVoice, ...pronunciation, ...recordings]))
   return samples
 }
 

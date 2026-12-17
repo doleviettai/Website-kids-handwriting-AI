@@ -1,5 +1,25 @@
 # Kid Handwriting AI — ngữ cảnh hiện tại
 
+## Mức khớp từng phần và lỗi gửi animal-dog — 17/12/2026
+
+Yêu cầu mới cho phép thêm mức khớp âm đầu/vần/thanh theo transcript, bốn câu động viên và 1–4 sao trang trí; thay cho giới hạn cũ không đổi thang hiển thị, nhưng vẫn giữ sao thưởng, XP, tiến độ và completion. Đã thêm ReadingMatchEvaluator/readingMatch trong comparison_json, không migration; legacy matched/accuracy vẫn giữ cho tiến độ/trò chơi, lịch sử thiếu readingMatch vẫn đọc được và không chấm lại.
+
+Đã tái hiện lỗi thật trên backend8080 cũ: cùng token PARENT/đúng bé, GET requests403 nhưng POST animal-dog200. Nguyên nhân endpoint tra mã mới chưa được process nạp; không phải bằng chứng tab giáo viên ghi đè token. readingSubmission tương thích lỗi403/404/405 ở tra mã bằng cách xác minh /auth/me PARENT và /students có đúng bé trước khi POST cùng UUID; SecurityConfig/auth/client/Workspace không nới hoặc sửa. Đã gửi lại trên Chrome5173→8080 thành công, fixture UUID được dọn. E2E hai tab login giáo viên thật xác nhận sessionStorage phụ huynh không đổi; teacher vẫn403, hồ sơ khác bị chặn.
+
+Mức khớp từ số phần khớp/tổng phần sau căn chỉnh, không ép các mốc25/50/75; tiếng không âm đầu chỉ có vần/thanh, phần thừa/thiếu bị phạt. Chó/cho và chó/khó66,66%; chó/mèo0; đúng100 mới ghi Đọc đúng. Chọn mức động viên bằng số đếm nguyên, phần trăm cắt xuống2 số lẻ để lỗi không bị làm tròn thành100. Không có lời/lỗi hệ thống không chấm0. Giữ ghi chú đây là cấu trúc lời máy nghe được, không phải điểm phát âm.
+
+27Java/build/lint/bootJar đạt; kết quả E2E cuối và trạng thái runtime ghi trong [KET_QUA_CAI_TIEN_LUYEN_DOC.md](../KET_QUA_CAI_TIEN_LUYEN_DOC.md). Chưa micro/điện thoại thật/đánh giá giọng trẻ. Không commit/push hoặc đổi checkpoint/migration; giữ các thay đổi chưa commit có trước.
+
+
+## Luyện đọc sau ổn định — 17/12/2026
+
+Yêu cầu hiện tại chỉ cải tiến luyện đọc và không commit/push; các quyền đồng bộ Git cũ trong lịch sử không áp dụng tự động. Giữ nguyên điểm so khớp, thưởng và quy tắc hoàn thành; không sửa V8/V9 hay checkpoint.
+
+Bộ phát nghe mẫu ưu tiên bản thu người thật khi trùng khóa. Request luyện đọc có API trạng thái SAVED/PENDING/NOT_FOUND, retry bận 2/4/8 giây và hủy chờ; metadata mã/hash giữ trong sessionStorage theo bé/nội dung hoặc phiên/câu trò đọc, không lưu audio. PENDING/chặn suy luận trùng có phạm vi process backend, bản đã lưu vẫn dùng unique key trong DB; chưa có hàng đợi phân tán. Bộ lọc onlyUnmatched được thực hiện trên SQL trước phân trang.
+
+Có công cụ tạo học liệu TTS còn thiếu kèm trang nghe duyệt, và công cụ WER cho dữ liệu thật. Đã chạy **16 Java, 23 speech, 24 E2E đọc, 5 test WER, build/lint đạt** trên QA riêng; chưa kiểm micro/điện thoại thật hoặc đánh giá giọng trẻ. Xem số liệu âm thanh cuối cùng, giới hạn và phạm vi tại [KET_QUA_CAI_TIEN_LUYEN_DOC.md](../KET_QUA_CAI_TIEN_LUYEN_DOC.md). Những số 85 mẫu thiếu, nguồn audio ưu tiên khác và “chưa chạy” ở các mục lịch sử phải đọc theo thời điểm.
+
+
 ## Đồng bộ mới nhất sau khi người dùng test — 17/12/2026
 
 Người dùng đã test nguyenvanhoang và yêu cầu đồng bộ vào master/GitHub. Đã gộp bản code2efa83c cùng commit ghi chú venvb20cc52 vào mastere591b64, giữ cả lịch sử tài liệu hai phía, báo cáo và DBML. Yêu cầu đồng bộ hiện tại cho phép commit/push để hoàn thành, không áp dụng điểm dừng không tự commit của lượt khảo sát cũ. BackendcompileTestJava/bootJar và frontendbuild/lint sau merge đều đạt; trạng thái commit/remote thực tế xem Git, kết quả và giới hạn ở đầu STATUS.md.
